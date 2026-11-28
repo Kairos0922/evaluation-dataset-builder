@@ -48,6 +48,10 @@ class SemanticOverlapAuditTests(unittest.TestCase):
         self.assertTrue(all(pair["review_status"] == "HUMAN_REVIEW_REQUIRED" for pair in report["candidate_pairs"]))
         self.assertEqual(report["metrics"]["pairwise_comparisons"], 3)
 
+    def test_threshold_out_of_range_is_rejected(self):
+        with self.assertRaises(ValueError):
+            audit_cases([], "empty", threshold=1.5)
+
     def test_empty_dataset_has_null_rates_and_no_false_score(self):
         report = audit_cases([], "empty")
         self.assertEqual(report["status"], "SCREENED_NO_HIGH_OVERLAP_CANDIDATE")
