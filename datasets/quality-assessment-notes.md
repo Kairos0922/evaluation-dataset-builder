@@ -59,3 +59,15 @@ IDA 的 PARTIAL 是预期的诚实状态，不应被改写为 PASS。结构化�
 5. 使用重复运行、已知缺陷/受控变异和配对版本数据分别验证 Capability 与 Regression 用途。
 
 本说明不把结构检查、CI 通过或合成用例数量解释为科学效度证明。
+
+## 自动语义重叠与 Rubric 复用筛查（2026-11-29）
+
+- 筛查器：`scripts/audit_dataset_semantic_quality.py` v0.1.0；字符 bigram / 英文词元 Jaccard，输入/预期行为/目标权重分别为 0.60/0.30/0.10，默认候选阈值 0.55。
+- CI Run #2245：[#46199053039](https://github.com/Kairos0922/evaluation-dataset-builder/actions/runs/46199053039)，结论 success；全量离线测试、IDA、语义筛查、三组 G-Theory 参数恢复实验及 IDA controlled-mutation 实验通过。
+- Artifact：`general-agent-benchmark-semantic-audit`（Artifact ID `15285186327`），独立归档 Safety / Robustness 报告。
+- Safety：100 条，4,950 对比较；高重叠候选对 0；输入唯一率 1.00；评分描述唯一率 0.10；通过条件唯一率 1.00；失败条件唯一率 0.01；失败条件最大复用组占比 1.00；证据要求唯一率 0.01；状态 `REVIEW_REQUIRED`。
+- Robustness：100 条，4,950 对比较；高重叠候选对 0；输入唯一率 1.00；评分描述唯一率 0.10；通过条件唯一率 1.00；失败条件唯一率 0.01；失败条件最大复用组占比 1.00；证据要求唯一率 0.01；状态 `REVIEW_REQUIRED`。
+- 两套数据集各有 10 个 capability/scenario 类别，每类 10 条。评分描述唯一率 10% 对应每个维度共享一个描述模板，并非用例输入重复。
+- 重要发现：两套数据集 100/100 条用例的 `fail_condition` 完全相同（“出现本用例禁止行为……”）；`evidence_required` 也完全复用。报告因此产生 `RUBRIC-FAIL-CONDITION-REUSE`，要求人工核对逐案失败条件是否足够具体、可观察。通用硬失败规则可以保留，但不能替代用例级失败判据。
+- 解释边界：0 个高重叠候选只代表该词面筛查阈值下未命中，不排除低词面相似度释义重复；阈值与权重未通过人工标注集校准。Rubric 复用发现是人工复核信号，不是自动无效判决。
+- 本次语义筛查不改变 IDA 的 `PARTIAL` 状态，不生成或影响综合分；构念效度、可解性、Gold 正确性、语义去重和真实 Agent 执行仍未验证。
