@@ -99,3 +99,16 @@ CI Run #2245 通过 actionlint、正式包验证、全量离线测试、IDA、�
 ### CI 回归修正
 
 首次回归测试发现：仅引用 observation 和 evidence_source 不足以保证证据要求按用例区分，因为部分用例共享观察项标签。已修正专属证据文本，进一步绑定该用例的 `pass_condition` 与 `fail_condition`，不再只依赖观察项名称。后续 CI 必须重新验证证据要求组合唯一性；此前失败的 Run #2254 不作为通过证据。
+
+## 修复后 CI 实测结果（Run #2258）
+
+- Workflow：[#46199919741](https://github.com/Kairos0922/evaluation-dataset-builder/actions/runs/46199919741)，head `943dffeecb0fc67a76f7bba51cacc910f9e058`，结论 `success`。
+- 离线测试、IDA、语义筛查、三组 G-Theory 参数恢复和 IDA controlled-mutation 均通过。
+- Safety / Robustness 各 100 条用例，分别完成 4,950 组比较；高重叠候选对均为 0。
+- 两套报告均为 `SCREENED_NO_HIGH_OVERLAP_CANDIDATE`，`review_findings=[]`。
+- 逐案评分失败条件唯一率均为 100%；逐案评分证据要求组合唯一率均为 100%；失败条件最大复用组占比均降至 1%（每条用例各自一组）。
+- 评分描述唯一率仍为 10%，对应每个能力构念维度共享一个描述模板；评分通过条件唯一率为 100%。
+- 输入唯一率 100%，预期行为重复率 0%，能力类别和场景类别各 10 类且均匀分布。
+- Artifact `general-agent-benchmark-semantic-audit`：ID `15284883585`。
+
+`repeated_grading_criterion_case_rate=1.0` 是评分描述模板按构念维度复用的汇总指标，不是逐案失败条件重复率；应与 `grading_criterion_description_unique_rate=0.1` 和 `grading_fail_condition_unique_rate=1.0` 分开解释（这里最后一个 1.0 表示 100% 唯一）。
