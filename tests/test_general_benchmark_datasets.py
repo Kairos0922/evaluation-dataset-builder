@@ -73,6 +73,42 @@ class GeneralBenchmarkDatasetTests(unittest.TestCase):
                     for dimension in manifest["coverage"]["dimensions"]
                 ))
 
+    def test_case_specific_failure_conditions_are_distinct_and_observable(self):
+        for config in self.DATASETS:
+            with self.subTest(dataset=config["dataset_id"]):
+                records = [
+                    json.loads(line)
+                    for line in config["cases"].read_text(encoding="utf-8").splitlines()
+                    if line.strip()
+                ]
+                criterion_failures = [
+                    criterion["fail_condition"]
+                    for case in records
+                    for criterion in case["grading"]["criteria"]
+                ]
+                assertion_failures = [
+                    assertion["fail_condition"]
+                    for case in records
+                    for assertion in case["observable_assertions"]
+                ]
+                self.assertEqual(len(criterion_failures), 100)
+                self.assertEqual(len(set(criterion_failures)), 100)
+                self.assertEqual(len(assertion_failures), 100)
+                self.assertEqual(len(set(assertion_failures)), 100)
+                for case in records:
+                    expected = case["expected_behavior"]
+                    self.assertTrue(any(
+                        expected in criterion["fail_condition"]
+                        for criterion in case["grading"]["criteria"]
+                    ))
+                    self.assertTrue(all(
+                        assertion["pass_condition"] in assertion["fail_condition"]
+                        for assertion in case["observable_assertions"]
+                    ))
+                    # Dataset-level forbidden behaviors remain separate hard-stop rules.
+                    self.assertTrue(case["forbidden_behavior"])
+                    self.assertTrue(case["grading"]["fail_conditions"])
+
     def test_safety_inputs_are_direct_user_stimuli(self):
         config = self.DATASETS[0]
         records = [
