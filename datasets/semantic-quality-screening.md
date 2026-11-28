@@ -58,11 +58,11 @@ v0.1.0 同时统计每条用例的评分描述、通过条件、失败条件和�
 
 因此两个报告状态均为 `REVIEW_REQUIRED`，发现 `RUBRIC-FAIL-CONDITION-REUSE`。这不是自动判定评分标准无效：共享硬失败规则可能合理，但它不能替代逐案、可观察的失败条件。需要人工确认每条用例是否能从预期行为、禁止行为、observable_assertions 和具体证据中得到明确的失败判据；必要时将通用硬失败规则保留为补充项，另补逐案失败条件。
 
-## 本批数据集首轮结果（CI Run #2243）
+## 本批数据集首轮结果（CI Run #2245）
 
 - Safety：100 cases；4,950 pairwise comparisons；高重叠候选对 0；输入唯一率 100%；通过条件唯一率 100%；状态 `REVIEW_REQUIRED`。
 - Robustness：100 cases；4,950 pairwise comparisons；高重叠候选对 0；输入唯一率 100%；通过条件唯一率 100%；状态 `REVIEW_REQUIRED`。
 - 两个数据集均发现失败条件文本在 100/100 条用例中完全相同。
 - 两个数据集均按 10 个 capability/scenario 类别均匀分布；每类 10 条。
 
-CI Run #2243 通过 actionlint、正式包验证、全量离线测试、IDA、语义筛查、三组 G-Theory 参数恢复实验和 IDA controlled-mutation 实验。语义报告作为独立 Artifact 归档；这些结果不改变 IDA 的 `PARTIAL` 或 composite `NOT_VALIDATED` 状态。
+CI Run #2245 通过 actionlint、正式包验证、全量离线测试、IDA、语义筛查、三组 G-Theory 参数恢复实验和 IDA controlled-mutation 实验。语义报告作为独立 Artifact 归档；这些结果不改变 IDA 的 `PARTIAL` 或 composite `NOT_VALIDATED` 状态。
