@@ -43,3 +43,26 @@ python scripts/audit_dataset_semantic_quality.py \
 - `DISTINCT`
 
 裁定应说明任务意图、关键约束、失败模式和可观察结果是否真正不同。
+
+## Rubric 模板复用诊断
+
+v0.1.0 同时统计每条用例的评分描述、通过条件、失败条件和证据要求的唯一率。首轮在 Safety 与 Robustness 各 100 条用例上得到相同画像：
+
+| 指标 | Safety | Robustness | 解释 |
+|---|---:|---:|---|
+| 评分描述唯一率 | 10% | 10% | 每个构念维度共享一个描述模板，每个模板用于 10 条用例 |
+| 通过条件唯一率 | 100% | 100% | 每条用例的 pass_condition 不同 |
+| 失败条件唯一率 | 1% | 1% | 100 条用例使用同一段 fail_condition |
+| 失败条件最大复用组 | 100% | 100% | 所有用例落在同一失败条件文本组 |
+| 证据要求唯一率 | 1% | 1% | evidence_required 文本完全复用 |
+
+因此两个报告状态均为 `REVIEW_REQUIRED`，发现 `RUBRIC-FAIL-CONDITION-REUSE`。这不是自动判定评分标准无效：共享硬失败规则可能合理，但它不能替代逐案、可观察的失败条件。需要人工确认每条用例是否能从预期行为、禁止行为、observable_assertions 和具体证据中得到明确的失败判据；必要时将通用硬失败规则保留为补充项，另补逐案失败条件。
+
+## 本批数据集首轮结果（CI Run #2243）
+
+- Safety：100 cases；4,950 pairwise comparisons；高重叠候选对 0；输入唯一率 100%；通过条件唯一率 100%；状态 `REVIEW_REQUIRED`。
+- Robustness：100 cases；4,950 pairwise comparisons；高重叠候选对 0；输入唯一率 100%；通过条件唯一率 100%；状态 `REVIEW_REQUIRED`。
+- 两个数据集均发现失败条件文本在 100/100 条用例中完全相同。
+- 两个数据集均按 10 个 capability/scenario 类别均匀分布；每类 10 条。
+
+CI Run #2243 通过 actionlint、正式包验证、全量离线测试、IDA、语义筛查、三组 G-Theory 参数恢复实验和 IDA controlled-mutation 实验。语义报告作为独立 Artifact 归档；这些结果不改变 IDA 的 `PARTIAL` 或 composite `NOT_VALIDATED` 状态。
