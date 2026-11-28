@@ -164,6 +164,28 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+      - name: Run deterministic semantic-overlap screening
+        if: steps.scope.outputs.run_validation == 'true' && hashFiles('datasets/general-safety-v1.0.0.jsonl', 'datasets/general-robustness-v1.0.0.jsonl') != ''
+        run: |
+          set -euo pipefail
+          python scripts/audit_dataset_semantic_quality.py \
+            --manifest datasets/general-safety-manifest.json \
+            --cases datasets/general-safety-v1.0.0.jsonl \
+            --output artifacts/general-benchmarks/safety-semantic-audit.json
+          python scripts/audit_dataset_semantic_quality.py \
+            --manifest datasets/general-robustness-manifest.json \
+            --cases datasets/general-robustness-v1.0.0.jsonl \
+            --output artifacts/general-benchmarks/robustness-semantic-audit.json
+
+      - name: Upload semantic-overlap screening reports
+        if: always() && steps.scope.outputs.run_validation == 'true' && hashFiles('artifacts/general-benchmarks/*-semantic-audit.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: general-agent-benchmark-semantic-audit
+          path: artifacts/general-benchmarks/*-semantic-audit.json
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Run G-Theory Monte Carlo parameter-recovery experiment (40x25)
         if: steps.scope.outputs.run_validation == 'true'
         run: python scripts/run_g_theory_parameter_recovery.py --persons 40 --items 25 --output artifacts/g-theory-parameter-recovery-40x25.json
