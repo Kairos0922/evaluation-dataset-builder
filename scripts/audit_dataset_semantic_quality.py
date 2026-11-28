@@ -126,6 +126,40 @@ def audit_cases(cases: list[dict], dataset_id: str, threshold: float = DEFAULT_T
     inputs = [item["input_text"] for item in prepared]
     criteria = [item["criterion_text"] for item in prepared if item["criterion_text"]]
     expected = [item["pass_text"] for item in prepared if item["pass_text"]]
+    rubric_fields = {}
+    for field in ("description", "pass_condition", "fail_condition", "evidence_required"):
+        values = []
+        for case in cases:
+            grading = case.get("grading", {}) if isinstance(case.get("grading"), dict) else {}
+            criterion_items = grading.get("criteria", []) if isinstance(grading.get("criteria", []), list) else []
+            text_value = normalized_text([
+                criterion.get(field, "") for criterion in criterion_items
+                if isinstance(criterion, dict)
+            ])
+            values.append(text_value)
+        rubric_fields[field] = values
+    rubric_counts = {
+        field: Counter(value for value in values if value)
+        for field, values in rubric_fields.items()
+    }
+    rubric_review_findings = []
+    fail_counts = rubric_counts["fail_condition"]
+    largest_fail_group = max(fail_counts.values(), default=0)
+    largest_fail_share = largest_fail_group / len(cases) if cases else 0.0
+    if largest_fail_share >= 0.80:
+        rubric_review_findings.append({
+            "finding_id": "RUBRIC-FAIL-CONDITION-REUSE",
+            "severity": "high",
+            "description": (
+                f"The same fail_condition text is reused by {largest_fail_group}/{len(cases)} cases "
+                f"({largest_fail_share:.1%})."
+            ),
+            "recommendation": (
+                "Review whether each case has explicit, case-specific observable failure conditions. "
+                "Keep shared policy-level prohibitions only as supplementary hard-fail rules."
+            ),
+            "review_status": "HUMAN_REVIEW_REQUIRED"
+        })
     capability_counts = Counter(
         capability for case in cases
         for capability in (case.get("capability_keys", []) if isinstance(case.get("capability_keys"), list) else [])
@@ -152,7 +186,7 @@ def audit_cases(cases: list[dict], dataset_id: str, threshold: float = DEFAULT_T
                 "This screen cannot establish construct validity, task solvability, rubric validity or content validity."
             ]
         },
-        "status": "REVIEW_REQUIRED" if pairs else "SCREENED_NO_HIGH_OVERLAP_CANDIDATE",
+        "status": "REVIEW_REQUIRED" if pairs or rubric_review_findings else "SCREENED_NO_HIGH_OVERLAP_CANDIDATE",
         "metrics": {
             "pairwise_comparisons": len(cases) * (len(cases) - 1) // 2,
             "high_overlap_candidate_pairs": len(pairs),
@@ -160,12 +194,28 @@ def audit_cases(cases: list[dict], dataset_id: str, threshold: float = DEFAULT_T
             "repeated_input_case_rate": duplicate_rate(inputs),
             "repeated_expected_behavior_case_rate": duplicate_rate(expected),
             "repeated_grading_criterion_case_rate": duplicate_rate(criteria),
+            "grading_criterion_description_unique_rate": (
+                len(set(rubric_fields["description"])) / len(cases) if cases else None
+            ),
+            "grading_pass_condition_unique_rate": (
+                len(set(rubric_fields["pass_condition"])) / len(cases) if cases else None
+            ),
+            "grading_fail_condition_unique_rate": (
+                len(set(rubric_fields["fail_condition"])) / len(cases) if cases else None
+            ),
+            "grading_fail_condition_largest_group_share": (
+                round(largest_fail_share, 6) if cases else None
+            ),
+            "grading_evidence_requirement_unique_rate": (
+                len(set(rubric_fields["evidence_required"])) / len(cases) if cases else None
+            ),
             "unique_capability_count": len(capability_counts),
             "capability_distribution": dict(sorted(capability_counts.items())),
             "unique_scenario_count": len(scenario_counts),
             "largest_scenario_share": round(top_scenario_share, 6) if top_scenario_share is not None else None
         },
         "candidate_pairs": pairs,
+        "review_findings": rubric_review_findings,
         "review_protocol": [
             "Review each flagged pair blind to the computed score where practical.",
             "Decide whether the cases test distinct user intents, constraints, failure modes and observable outcomes.",
@@ -173,7 +223,7 @@ def audit_cases(cases: list[dict], dataset_id: str, threshold: float = DEFAULT_T
             "Sample unflagged pairs to estimate false-negative risk before setting a release decision.",
             "Do not delete intentionally repeated cases without documenting their distinct perturbation or sampling purpose."
         ],
-        "decision_boundary": "A zero-candidate result means only that this heuristic found no pair above the configured lexical threshold; it is not evidence that semantic duplicates are absent."
+        "decision_boundary": "A zero-candidate result means only that this heuristic found no pair above the configured lexical threshold; it is not evidence that semantic duplicates are absent. Rubric template findings are separate human-review signals, not semantic duplicate verdicts."
     }
 
 
