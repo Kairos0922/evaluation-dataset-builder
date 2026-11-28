@@ -95,6 +95,13 @@ class GeneralBenchmarkDatasetTests(unittest.TestCase):
                 self.assertEqual(len(set(criterion_failures)), 100)
                 self.assertEqual(len(assertion_failures), 100)
                 self.assertEqual(len(set(assertion_failures)), 100)
+                evidence_profiles = [
+                    tuple(criterion["evidence_required"])
+                    for case in records
+                    for criterion in case["grading"]["criteria"]
+                ]
+                self.assertEqual(len(evidence_profiles), 100)
+                self.assertEqual(len(set(evidence_profiles)), 100)
                 for case in records:
                     expected = case["expected_behavior"]
                     self.assertTrue(any(
