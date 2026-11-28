@@ -62,3 +62,8 @@ IDA 自动检查只覆盖 Schema、标识符、来源注册表身份解析、覆
 ## 状态解释
 
 初始版本属于候选数据集。CI / IDA 通过只表示确定性结构和契约检查通过；语义审查、独立专家内容效度、真实运行和跨 Agent 泛化仍需分别取得证据后才能更新状态。
+
+## 语义重叠筛查
+
+- [semantic-quality-screening.md](semantic-quality-screening.md)：自动语义重叠筛查方法、运行方式与人工复核边界。
+- CI 使用字符 bigram / token Jaccard 对输入、预期行为和目标进行候选筛查，并归档独立报告；该结果不属于 IDA 综合分，也不证明语义去重或构念效度。
