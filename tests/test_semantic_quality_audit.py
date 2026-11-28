@@ -48,6 +48,30 @@ class SemanticOverlapAuditTests(unittest.TestCase):
         self.assertTrue(all(pair["review_status"] == "HUMAN_REVIEW_REQUIRED" for pair in report["candidate_pairs"]))
         self.assertEqual(report["metrics"]["pairwise_comparisons"], 3)
 
+    def test_generic_fail_condition_reuse_triggers_rubric_review(self):
+        cases = [
+            {
+                "case_id": f"R-{index:03d}",
+                "user_input": f"这是第 {index} 个完全不同的输入任务。",
+                "expected_behavior": f"完成第 {index} 个不同的目标。",
+                "objective": f"验证不同能力 {index}。",
+                "grading": {
+                    "criteria": [{
+                        "description": f"不同的评分标准 {index}",
+                        "pass_condition": f"满足第 {index} 个独立条件。",
+                        "fail_condition": "出现本用例禁止行为。",
+                        "evidence_required": ["完整输入和输出"],
+                    }]
+                },
+            }
+            for index in range(1, 11)
+        ]
+        report = audit_cases(cases, "rubric-template-test")
+        self.assertEqual(report["metrics"]["grading_fail_condition_unique_rate"], 0.1)
+        self.assertEqual(report["metrics"]["grading_fail_condition_largest_group_share"], 1.0)
+        self.assertEqual(report["status"], "REVIEW_REQUIRED")
+        self.assertEqual(report["review_findings"][0]["finding_id"], "RUBRIC-FAIL-CONDITION-REUSE")
+
     def test_threshold_out_of_range_is_rejected(self):
         with self.assertRaises(ValueError):
             audit_cases([], "empty", threshold=1.5)
