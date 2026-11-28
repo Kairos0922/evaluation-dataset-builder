@@ -82,3 +82,13 @@ IDA 的 PARTIAL 是预期的诚实状态，不应被改写为 PASS。结构化�
 修改后的预期结构结果：Safety 与 Robustness 各自 100/100 条评分失败条件唯一、可观察失败条件唯一，且评分证据要求组合唯一。新增回归测试锁定这些约束。以上是结构可区分性，不是 Rubric 正确性、内容效度或评分者间信度的证明；须待 CI 回归通过，并进一步开展双人盲评。
 
 CI 回归注意：Run #2254 首次执行时，新增测试发现专属证据要求仅绑定 observation / evidence_source，仍有重复（两套数据集各 1 组重复组合）。已修正为同时绑定逐案 pass_condition 与 fail_condition。Run #2254 结论为 failure，不得引用为通过；需以修复后新一轮完整 CI 结果为准。
+
+## 逐案 Rubric 修复最终 CI 证据（2026-11-29）
+
+- 修复后完整 CI：Run #2258，[#46199919741](https://github.com/Kairos0922/evaluation-dataset-builder/actions/runs/46199919741)，head `943dffeecb0fc67a76f7bba51cacc910f9e058`，结论 success。
+- 全量离线测试、IDA、语义重叠筛查、G-Theory 三组参数恢复和 IDA controlled-mutation 实验通过。
+- Safety / Robustness 两份语义报告均为 `SCREENED_NO_HIGH_OVERLAP_CANDIDATE`，每份各比较 4,950 对，0 个高重叠候选。
+- 两套数据集逐案评分失败条件唯一率 100%，逐案证据要求组合唯一率 100%，失败条件最大复用组占比 1%。
+- 输入唯一率 100%；预期行为重复率 0%；评分描述唯一率 10%（按 10 个构念维度复用模板）；评分通过条件唯一率 100%。
+- 语义报告 Artifact ID `15284883585`。报告没有 Rubric 复用 review finding。
+- 解释边界：这些结果验证了结构区分性和自动筛查运行成功，不证明判据内容正确、构念效度或评分者间信度。IDA 综合状态仍应以 IDA 报告为准，不因语义筛查通过而自动升级。
