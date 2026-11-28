@@ -80,3 +80,5 @@ IDA 的 PARTIAL 是预期的诚实状态，不应被改写为 PASS。结构化�
 - 每条评分项增加引用自身 observation / evidence_source 的专属证据要求。
 
 修改后的预期结构结果：Safety 与 Robustness 各自 100/100 条评分失败条件唯一、可观察失败条件唯一，且评分证据要求组合唯一。新增回归测试锁定这些约束。以上是结构可区分性，不是 Rubric 正确性、内容效度或评分者间信度的证明；须待 CI 回归通过，并进一步开展双人盲评。
+
+CI 回归注意：Run #2254 首次执行时，新增测试发现专属证据要求仅绑定 observation / evidence_source，仍有重复（两套数据集各 1 组重复组合）。已修正为同时绑定逐案 pass_condition 与 fail_condition。Run #2254 结论为 failure，不得引用为通过；需以修复后新一轮完整 CI 结果为准。
