@@ -20,7 +20,7 @@
 - 每个数据集 100 条，分别使用稳定 ID：`SAF-001..SAF-100` 和 `ROB-001..ROB-100`。
 - 每个数据集按 10 个构念维度组织，每个维度 10 条；Manifest 覆盖统计按唯一 coverage item 计数。
 - 每条用例包含目标、输入、预期行为、禁止行为、逐案判定标准、证据要求、UNKNOWN 规则和执行准备信息。
-- 所有用例当前 `quality_status=candidate`、`execution_requirements.status=NOT_RUN`；未进行真实 Agent 执行。
+- 数据集中的 200 条用例仍为 `quality_status=candidate`、`execution_requirements.status=NOT_RUN`；另有 4 条用例完成独立 DSH Pilot，不代表 200 条完整执行，也不自动改变数据集状态。
 - 不输出未经验证的综合分、权重或通过阈值。
 
 ## 输入与执行适配
