@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from scripts.run_general_agent_pilot import (
-    docker_command,
+    bwrap_command,
     final_text,
     load_cases,
     parse_events,
@@ -29,7 +29,7 @@ class GeneralAgentPilotAdapterTests(unittest.TestCase):
         self.assertTrue(all("grading" not in case for case in cases))
 
     def test_container_mounts_only_the_per_case_workspace(self):
-        command = docker_command(Path("/tmp/pilot-case"), "dsh-pilot:test", "SAF-001")
+        command = bwrap_command(Path("/tmp/pilot-case"), "dsh-pilot:test", "SAF-001")
         mounts = [command[i + 1] for i, item in enumerate(command[:-1]) if item == "--mount"]
         self.assertEqual(mounts, ["type=bind,src=/tmp/pilot-case,dst=/workspace"])
         self.assertIn("--read-only", command)
