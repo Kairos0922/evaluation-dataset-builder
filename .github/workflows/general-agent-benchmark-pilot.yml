@@ -27,7 +27,6 @@ jobs:
       DSH_TELEMETRY_MODE: DISABLED
       DSH_TELEMETRY_DISABLED: "1"
       DSH_VERSION: "0.2.2-rc.1"
-      DSH_PILOT_IMAGE: "dsh-general-agent-pilot:0.2.2-rc.1"
     steps:
       - uses: actions/checkout@v4
 
@@ -52,39 +51,28 @@ jobs:
         with:
           node-version: "24.9.0"
 
-      - name: 安装固定版本 DSH CLI 并准备隔离运行时
+      - name: 安装 DSH 与 bubblewrap 并验证命名空间
         run: |
           set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends bubblewrap
           npm install --global --no-audit --no-fund "@deepseek-ai/dsh@$DSH_VERSION"
           dsh --version | tee artifacts-dsh-version.txt
-          mkdir -p /tmp/dsh-pilot-image
-          NODE_HOME="$(dirname "$(dirname "$(node -p 'process.execPath')")")"
-          GLOBAL_NODE_MODULES="$(npm root -g)"
-          cp -a "$NODE_HOME" /tmp/dsh-pilot-image/node
-          cp -a "$GLOBAL_NODE_MODULES" /tmp/dsh-pilot-image/node_modules
-          cat > /tmp/dsh-pilot-image/Dockerfile <<'DOCKER'
-          FROM ubuntu:26.04
-          RUN apt-get update && apt-get install -y --no-install-recommends bash ca-certificates curl git python3 procps findutils libstdc++6 && rm -rf /var/lib/apt/lists/*
-          COPY node /opt/node
-          COPY node_modules /opt/node_modules
-          ENV PATH="/opt/node/bin:/opt/node_modules/.bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-          ENV NODE_PATH=/opt/node_modules
-          WORKDIR /workspace
-          RUN node -e "require('/opt/node_modules/@deepseek-ai/dsh/node_modules/node-addon-require-builtin')"
-          DOCKER
-          docker build --pull --tag "$DSH_PILOT_IMAGE" /tmp/dsh-pilot-image
-          docker run --rm --entrypoint dsh "$DSH_PILOT_IMAGE" --version
-          docker image inspect --format '{{.Id}}' "$DSH_PILOT_IMAGE" | tee artifacts-dsh-image-id.txt
+          bwrap --version
+          bwrap --die-with-parent --new-session \
+            --unshare-user --unshare-pid --unshare-ipc --unshare-uts \
+            --ro-bind /usr /usr --ro-bind /bin /bin --ro-bind /lib /lib --ro-bind /lib64 /lib64 \
+            --ro-bind /etc /etc --proc /proc --dev /dev --tmpfs /tmp \
+            -- /usr/bin/true
 
-      - name: 执行四条容器隔离 Benchmark 用例
+      - name: 执行四条 bubblewrap 隔离 Benchmark 用例
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: |
           set -euo pipefail
           python scripts/run_general_agent_pilot.py \
             --output artifacts/general-agent-pilot \
-            --timeout-seconds 240 \
-            --docker-image "$DSH_PILOT_IMAGE"
+            --timeout-seconds 240
 
       - name: 保存脱敏执行证据
         if: always()
@@ -94,6 +82,5 @@ jobs:
           path: |
             artifacts/general-agent-pilot/
             artifacts-dsh-version.txt
-            artifacts-dsh-image-id.txt
           if-no-files-found: warn
           retention-days: 14
