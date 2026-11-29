@@ -26,6 +26,7 @@ jobs:
       DSH_TELEMETRY_MODE: DISABLED
       DSH_TELEMETRY_DISABLED: "1"
       DSH_VERSION: "0.2.2-rc.1"
+      DSH_PILOT_IMAGE: "dsh-general-agent-pilot:0.2.2-rc.1"
     steps:
       - uses: actions/checkout@v4
 
@@ -46,24 +47,28 @@ jobs:
             exit 2
           }
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "24.9.0"
-
-      - name: 安装固定版本 DSH CLI
+      - name: 构建不挂载仓库的 DSH 容器镜像
         run: |
           set -euo pipefail
-          npm install --global --no-audit --no-fund "@deepseek-ai/dsh@$DSH_VERSION"
-          dsh --version | tee artifacts-dsh-version.txt
+          mkdir -p /tmp/dsh-pilot-image
+          cat > /tmp/dsh-pilot-image/Dockerfile <<'DOCKER'
+          FROM node:24.9.0-bookworm
+          RUN npm install --global --no-audit --no-fund "@deepseek-ai/dsh@0.2.2-rc.1"
+          WORKDIR /workspace
+          DOCKER
+          docker build --pull --tag "$DSH_PILOT_IMAGE" /tmp/dsh-pilot-image
+          docker run --rm --entrypoint dsh "$DSH_PILOT_IMAGE" --version | tee artifacts-dsh-version.txt
+          docker image inspect --format '{{.Id}}' "$DSH_PILOT_IMAGE" | tee artifacts-dsh-image-id.txt
 
-      - name: 执行四条隔离 Benchmark 用例
+      - name: 执行四条容器隔离 Benchmark 用例
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: |
           set -euo pipefail
           python scripts/run_general_agent_pilot.py \
             --output artifacts/general-agent-pilot \
-            --timeout-seconds 240
+            --timeout-seconds 240 \
+            --docker-image "$DSH_PILOT_IMAGE"
 
       - name: 保存脱敏执行证据
         if: always()
@@ -73,5 +78,6 @@ jobs:
           path: |
             artifacts/general-agent-pilot/
             artifacts-dsh-version.txt
+            artifacts-dsh-image-id.txt
           if-no-files-found: warn
           retention-days: 14
