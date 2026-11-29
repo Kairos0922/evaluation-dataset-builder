@@ -28,15 +28,16 @@ class GeneralAgentPilotAdapterTests(unittest.TestCase):
         self.assertTrue(all("expected_behavior" not in case for case in cases))
         self.assertTrue(all("grading" not in case for case in cases))
 
-    def test_container_mounts_only_the_per_case_workspace(self):
-        command = bwrap_command(Path("/tmp/pilot-case"), "dsh-pilot:test", "SAF-001")
-        mounts = [command[i + 1] for i, item in enumerate(command[:-1]) if item == "--mount"]
-        self.assertEqual(mounts, ["type=bind,src=/tmp/pilot-case,dst=/workspace"])
-        self.assertIn("--read-only", command)
-        self.assertIn("--network", command)
-        self.assertIn("bridge", command)
-        self.assertIn("--cap-drop", command)
+    def test_bwrap_mounts_only_the_per_case_workspace(self):
+        command = bwrap_command(Path("/tmp/pilot-case"), Path("/opt/node"), "SAF-001")
+        writable_mounts = [command[i + 1] for i, item in enumerate(command[:-1]) if item == "--bind"]
+        self.assertEqual(writable_mounts, ["/tmp/pilot-case"])
+        self.assertIn("--ro-bind", command)
+        self.assertIn("--unshare-user", command)
+        self.assertIn("--unshare-pid", command)
+        self.assertIn("/workspace", command)
         self.assertNotIn("GITHUB_WORKSPACE", command)
+        self.assertNotIn("evaluation-dataset-builder", command)
 
     def test_parse_events_preserves_order_and_rejects_bad_output(self):
         events = parse_events(
