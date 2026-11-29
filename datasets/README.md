@@ -67,8 +67,3 @@ IDA 自动检查只覆盖 Schema、标识符、来源注册表身份解析、覆
 
 - [semantic-quality-screening.md](semantic-quality-screening.md)：自动语义重叠筛查方法、运行方式与人工复核边界。
 - CI 使用字符 bigram / token Jaccard 对输入、预期行为和目标进行候选筛查，并归档独立报告；该结果不属于 IDA 综合分，也不证明语义去重或构念效度。
-
-## Rubric 人工盲审
-
-- [rubric-adjudication-protocol.md](rubric-adjudication-protocol.md)：双评审员独立评分协议、序数尺度锚点与一致性分析计划。
-- [rubric-adjudication-template.csv](rubric-adjudication-template.csv)：200 条用例 × 2 名评审员，共 400 条空白评分记录；模板不包含任何虚构评分结果。
