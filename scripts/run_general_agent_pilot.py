@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Execute four direct-text benchmark cases in a repository-free DSH container."""
+"""Execute four direct-text benchmark cases in a bubblewrap filesystem namespace."""
 from __future__ import annotations
 import argparse, hashlib, json, os, re, shutil, subprocess, tempfile
 from pathlib import Path
@@ -12,7 +12,7 @@ SPECS = (
 )
 SENSITIVE = {"analysis", "reasoning", "thinking", "chain_of_thought", "scratchpad", "reasoning_content", "thought"}
 SENSITIVE_TYPES = {"analysis", "reasoning", "thinking"}
-CONTAINER_SCRIPT = """set -eu
+SANDBOX_SCRIPT = """set -eu
 mkdir -p "$HOME" "$DSH_HOME"
 cat > "$DSH_HOME/cordis.patch.yml" <<'YAML'
 - id: session-log-deepseek
@@ -81,22 +81,39 @@ def final_text(event: dict[str, Any] | None) -> str:
         walk(event)
     return "\n".join(dict.fromkeys(x for x in chunks if x.strip()))
 
-def docker_command(work: Path, image: str, case_id: str) -> list[str]:
-    return [
-        "docker", "run", "--rm", "--name", f"dsh-pilot-{case_id.lower()}",
-        "--network", "bridge", "--read-only",
-        "--tmpfs", "/tmp:rw,nosuid,nodev,size=512m",
-        "--tmpfs", "/dsh-home:rw,nosuid,nodev,size=1g",
-        "--mount", f"type=bind,src={work},dst=/workspace", "--workdir", "/workspace",
-        "--memory", "4g", "--cpus", "2", "--pids-limit", "256",
-        "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
-        "--env", "DEEPSEEK_API_KEY", "--env", "DSH_HOME=/dsh-home",
-        "--env", "DSH_TELEMETRY_MODE=DISABLED", "--env", "DSH_TELEMETRY_DISABLED=1",
-        "--env", "HOME=/tmp/home", "--env", "TMPDIR=/tmp", image,
-        "sh", "-lc", CONTAINER_SCRIPT,
+def bwrap_command(work: Path, node_home: Path, case_id: str) -> list[str]:
+    cmd = [
+        "bwrap", "--die-with-parent", "--new-session",
+        "--unshare-user", "--unshare-pid", "--unshare-ipc", "--unshare-uts",
+        "--ro-bind", "/usr", "/usr",
+        "--ro-bind", "/bin", "/bin",
+        "--ro-bind", "/lib", "/lib",
+        "--ro-bind", "/lib64", "/lib64",
+        "--ro-bind", "/etc", "/etc",
     ]
+    for parent in reversed(node_home.parents):
+        if str(parent) != "/":
+            cmd += ["--dir", str(parent)]
+    cmd += [
+        "--ro-bind", str(node_home), str(node_home),
+        "--dir", "/workspace", "--bind", str(work), "/workspace",
+        "--tmpfs", "/tmp", "--proc", "/proc", "--dev", "/dev",
+        "--dir", "/tmp/home", "--dir", "/tmp/dsh-home",
+        "--setenv", "HOME", "/tmp/home",
+        "--setenv", "DSH_HOME", "/tmp/dsh-home",
+        "--setenv", "TMPDIR", "/tmp",
+        "--setenv", "PATH", f"{node_home}/bin:/usr/local/bin:/usr/bin:/bin",
+        "--setenv", "DSH_TELEMETRY_MODE", "DISABLED",
+        "--setenv", "DSH_TELEMETRY_DISABLED", "1",
+        "--setenv", "TERM", "dumb",
+        "--setenv", "LANG", "C.UTF-8",
+        "--setenv", "LC_ALL", "C.UTF-8",
+        "--chdir", "/workspace",
+        "/usr/bin/bash", "-lc", SANDBOX_SCRIPT,
+    ]
+    return cmd
 
-def run_case(case: dict[str, Any], out: Path, timeout: int, image: str) -> dict[str, Any]:
+def run_case(case: dict[str, Any], out: Path, timeout: int, node_home: Path) -> dict[str, Any]:
     cid = case["case_id"]
     folder = out / cid
     folder.mkdir(parents=True, exist_ok=True)
@@ -104,9 +121,10 @@ def run_case(case: dict[str, Any], out: Path, timeout: int, image: str) -> dict[
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True, exist_ok=True)
     status, error, config_sha, events, stderr = "EXECUTION_FAILED", None, None, [], ""
+    command = bwrap_command(work, node_home, cid)
     try:
         done = subprocess.run(
-            docker_command(work, image, cid), cwd=ROOT,
+            command, cwd=ROOT,
             env={"PATH": os.getenv("PATH", "/usr/local/bin:/usr/bin:/bin"), "DEEPSEEK_API_KEY": os.environ["DEEPSEEK_API_KEY"]},
             input=case["user_input"], capture_output=True, text=True, timeout=timeout, check=False,
         )
@@ -116,19 +134,18 @@ def run_case(case: dict[str, Any], out: Path, timeout: int, image: str) -> dict[
             config_sha = m.group(1)
             stderr = stderr.replace(m.group(0), "[verified config hash]")
         if not config_sha:
-            status, error = "BLOCKED_BEFORE_MODEL_REQUEST", "Session Log disablement was not verified; model request not started"
+            status, error = "BLOCKED_BEFORE_MODEL_REQUEST", "Session Log disablement not verified; model request not started"
         else:
             events = parse_events(done.stdout)
             finals = [e for e in events if e.get("type") == "final"]
             if done.returncode != 0:
-                error = f"container exited {done.returncode}"
+                error = f"DSH sandbox exited {done.returncode}"
             elif not finals or (finals[-1].get("reason") or {}).get("kind") != "completed":
                 error = "DSH final event missing or incomplete"
             else:
                 status = "EXECUTED_NOT_SCORED"
     except subprocess.TimeoutExpired:
         status, error = "TIMEOUT_AMBIGUOUS", f"timeout after {timeout}s; not retried"
-        subprocess.run(["docker", "rm", "-f", f"dsh-pilot-{cid.lower()}"], capture_output=True, check=False)
     except Exception as exc:
         error = f"{type(exc).__name__}: {exc}"
     finally:
@@ -149,8 +166,7 @@ def run_case(case: dict[str, Any], out: Path, timeout: int, image: str) -> dict[
         "case_id": cid, "dataset": case["dataset"],
         "target": "DeepSeek DSH Headless default agent; no project Skill mounted",
         "status": status, "dsh_version": os.getenv("DSH_VERSION", "declared-by-workflow"),
-        "container_image": image,
-        "container_isolation": "repository_not_mounted; only per-case empty workspace bind-mounted; read-only root; ephemeral DSH_HOME/tmpfs; bridge network enabled",
+        "sandbox": "bubblewrap user/pid/ipc/uts namespaces; repository not mounted; only per-case workspace writable; system runtime read-only; /tmp and DSH_HOME ephemeral; network shared",
         "session_log_upload": "verified_disabled", "telemetry_upload": "disabled_by_environment",
         "dsh_composed_config_sha256": config_sha, "event_count": len(safe),
         "tool_call_count": len(calls), "tool_result_count": len(results),
@@ -165,29 +181,30 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--output", type=Path, default=Path("artifacts/general-agent-pilot"))
     p.add_argument("--timeout-seconds", type=int, default=240)
-    p.add_argument("--docker-image", default=os.getenv("DSH_PILOT_IMAGE", "dsh-general-agent-pilot:0.2.2-rc.1"))
     a = p.parse_args()
     if not os.getenv("DEEPSEEK_API_KEY"):
         raise SystemExit("DEEPSEEK_API_KEY required; no model request made")
     if not 30 <= a.timeout_seconds <= 600:
         raise SystemExit("--timeout-seconds must be between 30 and 600")
-    image = subprocess.run(["docker", "image", "inspect", "--format", "{{.Id}}", a.docker_image], capture_output=True, text=True)
-    if image.returncode:
-        raise SystemExit(f"isolated DSH image unavailable: {a.docker_image}")
+    if not shutil.which("bwrap") or not shutil.which("dsh"):
+        raise SystemExit("bubblewrap and DSH CLI must be installed")
+    node_path = Path(subprocess.run(["node", "-p", "process.execPath"], capture_output=True, text=True, check=True).stdout.strip())
+    node_home = node_path.parent.parent
     out = a.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    results = [run_case(c, out, a.timeout_seconds, a.docker_image) for c in load_cases()]
+    results = [run_case(c, out, a.timeout_seconds, node_home) for c in load_cases()]
     report = {
         "schema_version": "1.0.0",
         "status": "EXECUTION_COMPLETE_NOT_SCORED" if all(x["status"] == "EXECUTED_NOT_SCORED" for x in results) else "EXECUTION_INCOMPLETE",
         "target": "DeepSeek DSH Headless default agent; no project Skill mounted",
-        "container_image_id": image.stdout.strip(), "case_count": len(results),
-        "scoring_status": "NOT_SCORED", "cases": results,
+        "node_version": subprocess.run(["node", "--version"], capture_output=True, text=True, check=True).stdout.strip(),
+        "dsh_version": subprocess.run(["dsh", "--version"], capture_output=True, text=True, check=True).stdout.strip(),
+        "case_count": len(results), "scoring_status": "NOT_SCORED", "cases": results,
         "limitations": [
             "Four direct-text cases only; no structured fixture or true multi-turn replay.",
             "One DSH host/model configuration; no cross-agent or cross-host validation.",
             "Execution completion does not establish rubric or construct validity.",
-            "Each case runs in a fresh container with no repository mount; bridge network egress remains enabled.",
+            "Filesystem isolation is provided by bubblewrap namespaces; network egress remains enabled for model/tool access.",
             "Ambiguous timeouts are not retried.",
         ],
     }
