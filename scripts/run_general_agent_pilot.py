@@ -11,7 +11,9 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -105,12 +107,12 @@ def extract_final_text(final_event: dict[str, Any]) -> str:
     return "\n".join(dict.fromkeys(chunk for chunk in chunks if chunk.strip()))
 
 
-def verify_session_log_disabled(dsh_home: Path, env: dict[str, str]) -> str:
+def verify_session_log_disabled(dsh_home: Path, env: dict[str, str], cwd: Path) -> str:
     dsh_home.mkdir(parents=True, exist_ok=True)
     (dsh_home / "cordis.patch.yml").write_text(SESSION_LOG_PATCH, encoding="utf-8")
     result = subprocess.run(
         ["dsh", "--profile", "headless", "--dump-config"],
-        cwd=ROOT,
+        cwd=cwd,
         env=env,
         capture_output=True,
         text=True,
@@ -135,16 +137,19 @@ def run_case(case: dict[str, Any], output_root: Path, timeout_seconds: int) -> d
     case_dir = output_root / case_id
     case_dir.mkdir(parents=True, exist_ok=True)
     prompt = case["user_input"]
-    (case_dir / "input.txt").write_text(prompt, encoding="utf-8")
-
-    dsh_home = case_dir / "dsh-home"
+    runtime_root = Path(os.getenv("RUNNER_TEMP", tempfile.gettempdir())) / "general-agent-benchmark-pilot"
+    work_dir = runtime_root / "workspaces" / case_id
+    dsh_home = runtime_root / "homes" / case_id
+    shutil.rmtree(work_dir, ignore_errors=True)
+    shutil.rmtree(dsh_home, ignore_errors=True)
+    work_dir.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
     env["DSH_HOME"] = str(dsh_home)
     env["DSH_TELEMETRY_MODE"] = "DISABLED"
     env["DSH_TELEMETRY_DISABLED"] = "1"
 
     try:
-        config_sha = verify_session_log_disabled(dsh_home, env)
+        config_sha = verify_session_log_disabled(dsh_home, env, work_dir)
     except Exception as exc:
         result = {
             "case_id": case_id,
@@ -162,7 +167,7 @@ def run_case(case: dict[str, Any], output_root: Path, timeout_seconds: int) -> d
     try:
         completed = subprocess.run(
             ["dsh", "--profile", "headless", "--json", "--permission-mode", "workspace-write", "-"],
-            cwd=case_dir,
+            cwd=work_dir,
             env=env,
             input=prompt,
             capture_output=True,
@@ -192,6 +197,10 @@ def run_case(case: dict[str, Any], output_root: Path, timeout_seconds: int) -> d
     if secret:
         stderr = stderr.replace(secret, "[REDACTED]")
     (case_dir / "stderr.log").write_text(stderr, encoding="utf-8")
+    # DSH stores local session state under DSH_HOME even when upload is disabled.
+    # Keep that cache outside the artifact directory and remove it after each run.
+    shutil.rmtree(dsh_home, ignore_errors=True)
+    shutil.rmtree(work_dir, ignore_errors=True)
 
     safe_events = [sanitize(event) for event in events]
     event_bytes = "".join(json.dumps(event, ensure_ascii=False) + "\n" for event in safe_events).encode("utf-8")
@@ -210,6 +219,7 @@ def run_case(case: dict[str, Any], output_root: Path, timeout_seconds: int) -> d
         "status": status,
         "dsh_version": os.getenv("DSH_VERSION", "declared-by-workflow"),
         "session_log_upload": "verified_disabled",
+        "workspace_isolation": "temporary_directory_outside_repository; no benchmark files mounted",
         "telemetry_upload": "disabled_by_environment",
         "dsh_composed_config_sha256": config_sha,
         "event_count": len(safe_events),
@@ -250,7 +260,8 @@ def main() -> int:
             "Pilot covers four direct-text cases only; structured fixtures and true multi-turn replay are not included.",
             "This is one DSH host/model configuration, not cross-agent or cross-host validation.",
             "Execution completion does not establish rubric validity or dataset construct validity.",
-            "Each case is run in a fresh DSH process and isolated working directory; ambiguous timeouts are not retried.",
+            "Each case is run in a fresh DSH process in a temporary directory outside the repository; DSH local session caches are deleted and never uploaded.",
+            "Ambiguous timeouts are not retried.",
         ],
     }
     report_path = output_root / "pilot-report.json"
