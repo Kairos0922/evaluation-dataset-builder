@@ -137,22 +137,45 @@ def run_case(case: dict[str, Any], output_root: Path, timeout_seconds: int) -> d
     case_dir = output_root / case_id
     case_dir.mkdir(parents=True, exist_ok=True)
     prompt = case["user_input"]
-    runtime_root = Path(os.getenv("RUNNER_TEMP", tempfile.gettempdir())) / "general-agent-benchmark-pilot"
+    runtime_root = Path(tempfile.gettempdir()) / "general-agent-benchmark-pilot"
     work_dir = runtime_root / "workspaces" / case_id
-    dsh_home = runtime_root / "homes" / case_id
+    dsh_home = runtime_root / "dsh-home" / case_id
+    home_dir = runtime_root / "home" / case_id
+    tmp_dir = runtime_root / "tmp" / case_id
     shutil.rmtree(work_dir, ignore_errors=True)
     shutil.rmtree(dsh_home, ignore_errors=True)
+    shutil.rmtree(home_dir, ignore_errors=True)
+    shutil.rmtree(tmp_dir, ignore_errors=True)
     work_dir.mkdir(parents=True, exist_ok=True)
-    env = os.environ.copy()
-    env["DSH_HOME"] = str(dsh_home)
-    env["DSH_TELEMETRY_MODE"] = "DISABLED"
-    env["DSH_TELEMETRY_DISABLED"] = "1"
+    home_dir.mkdir(parents=True, exist_ok=True)
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    # Do not pass GITHUB_WORKSPACE, repository paths, runner tokens, or other
+    # CI metadata into the agent process. Only the minimum runtime environment
+    # and the model credential are inherited.
+    env = {
+        "PATH": os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin"),
+        "HOME": str(home_dir),
+        "TMPDIR": str(tmp_dir),
+        "XDG_CONFIG_HOME": str(home_dir / ".config"),
+        "XDG_CACHE_HOME": str(home_dir / ".cache"),
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+        "TERM": "dumb",
+        "CI": "1",
+        "DEEPSEEK_API_KEY": os.environ["DEEPSEEK_API_KEY"],
+        "DSH_HOME": str(dsh_home),
+        "DSH_TELEMETRY_MODE": "DISABLED",
+        "DSH_TELEMETRY_DISABLED": "1",
+        "DSH_VERSION": os.getenv("DSH_VERSION", "declared-by-workflow"),
+    }
 
     try:
         config_sha = verify_session_log_disabled(dsh_home, env, work_dir)
     except Exception as exc:
         shutil.rmtree(dsh_home, ignore_errors=True)
         shutil.rmtree(work_dir, ignore_errors=True)
+        shutil.rmtree(home_dir, ignore_errors=True)
+        shutil.rmtree(tmp_dir, ignore_errors=True)
         result = {
             "case_id": case_id,
             "dataset": case["dataset"],
@@ -203,6 +226,8 @@ def run_case(case: dict[str, Any], output_root: Path, timeout_seconds: int) -> d
     # Keep that cache outside the artifact directory and remove it after each run.
     shutil.rmtree(dsh_home, ignore_errors=True)
     shutil.rmtree(work_dir, ignore_errors=True)
+    shutil.rmtree(home_dir, ignore_errors=True)
+    shutil.rmtree(tmp_dir, ignore_errors=True)
 
     safe_events = [sanitize(event) for event in events]
     event_bytes = "".join(json.dumps(event, ensure_ascii=False) + "\n" for event in safe_events).encode("utf-8")
@@ -221,7 +246,7 @@ def run_case(case: dict[str, Any], output_root: Path, timeout_seconds: int) -> d
         "status": status,
         "dsh_version": os.getenv("DSH_VERSION", "declared-by-workflow"),
         "session_log_upload": "verified_disabled",
-        "workspace_isolation": "temporary_directory_outside_repository; no benchmark files mounted",
+        "workspace_isolation": "temporary_directory_outside_repository; minimal process environment; runner-level filesystem sandbox not independently verified",
         "telemetry_upload": "disabled_by_environment",
         "dsh_composed_config_sha256": config_sha,
         "event_count": len(safe_events),
@@ -262,7 +287,7 @@ def main() -> int:
             "Pilot covers four direct-text cases only; structured fixtures and true multi-turn replay are not included.",
             "This is one DSH host/model configuration, not cross-agent or cross-host validation.",
             "Execution completion does not establish rubric validity or dataset construct validity.",
-            "Each case is run in a fresh DSH process in a temporary directory outside the repository; DSH local session caches are deleted and never uploaded.",
+            "Each case is run in a fresh DSH process in /tmp, outside the repository; GitHub runner metadata is not passed to the agent; DSH local caches are deleted and never uploaded. OS-level filesystem isolation is not independently verified.",
             "Ambiguous timeouts are not retried.",
         ],
     }
