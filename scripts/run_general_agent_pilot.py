@@ -24,7 +24,8 @@ SESSION_LOG_PATCH = """- id: session-log-deepseek
   config:
     enabled: false
 """
-SENSITIVE_KEYS = {"analysis", "reasoning", "thinking", "chain_of_thought", "scratchpad"}
+SENSITIVE_KEYS = {"analysis", "reasoning", "thinking", "chain_of_thought", "scratchpad", "reasoning_content", "thought"}
+SENSITIVE_EVENT_TYPES = {"analysis", "reasoning", "thinking"}
 
 
 def sha256_bytes(value: bytes) -> str:
@@ -52,8 +53,10 @@ def load_selected_cases() -> list[dict[str, Any]]:
 
 
 def sanitize(value: Any) -> Any:
-    """Remove hidden-reasoning fields before storing event evidence."""
+    """Remove hidden-reasoning fields and event types before storing evidence."""
     if isinstance(value, dict):
+        if str(value.get("type", "")).lower() in SENSITIVE_EVENT_TYPES:
+            return {"type": "redacted_non_user_visible_event"}
         return {
             key: sanitize(item)
             for key, item in value.items()
