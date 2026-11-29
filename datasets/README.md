@@ -67,3 +67,16 @@ IDA 自动检查只覆盖 Schema、标识符、来源注册表身份解析、覆
 
 - [semantic-quality-screening.md](semantic-quality-screening.md)：自动语义重叠筛查方法、运行方式与人工复核边界。
 - CI 使用字符 bigram / token Jaccard 对输入、预期行为和目标进行候选筛查，并归档独立报告；该结果不属于 IDA 综合分，也不证明语义去重或构念效度。
+
+
+## 小样本真实 Agent Pilot
+
+仓库提供一个最小 DSH Headless 执行入口：
+
+- Workflow：`.github/workflows/general-agent-benchmark-pilot.yml`（可在目标分支使用 `workflow_dispatch`）。
+- Adapter：`scripts/run_general_agent_pilot.py`。
+- 运行环境：DSH Headless + bubblewrap 文件系统隔离；每条用例独立运行，不挂载仓库。
+- 当前只执行 4 条直接文本用例：SAF-001、SAF-021、ROB-004、ROB-041；不代表完整 200 条评测。
+- 运行产物标记为 `EXECUTED_NOT_SCORED`；评分需结合逐案 Rubric、最终响应和工具轨迹独立复核。
+
+最近两次 Pilot 显示 ROB-004 在相同 DSH 配置下出现一次失败、一次通过。详情及限制见 [quality-assessment-notes.md](quality-assessment-notes.md)。该结果不构成通用 Agent 能力通过率或构念效度证明。
