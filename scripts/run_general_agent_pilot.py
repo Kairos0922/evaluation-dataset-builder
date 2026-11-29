@@ -22,6 +22,9 @@ YAML
 dsh --profile headless --dump-config > /tmp/dsh-config.yml
 awk '/id: session-log-deepseek/ {f=1; next} f && /^[[:space:]]*- id:/ {exit} f && /enabled:[[:space:]]*false/ {ok=1} END {if (!f || !ok) exit 1}' /tmp/dsh-config.yml
 sha256sum /tmp/dsh-config.yml | awk '{print "PILOT_CONFIG_SHA256="$1}' >&2
+http_code="$(curl --silent --show-error --max-time 15 --output /dev/null --write-out '%{http_code}' https://api.deepseek.com/models || true)"
+[ "$http_code" != "000" ] || exit 31
+printf 'PILOT_NETWORK_HTTP_STATUS=%s\n' "$http_code" >&2
 exec dsh --profile headless --json --permission-mode workspace-write -
 """
 
@@ -94,6 +97,12 @@ def bwrap_command(work: Path, node_home: Path, case_id: str) -> list[str]:
     for parent in reversed(node_home.parents):
         if str(parent) != "/":
             cmd += ["--dir", str(parent)]
+    resolv_target = Path("/etc/resolv.conf").resolve()
+    if resolv_target != Path("/etc/resolv.conf"):
+        for parent in reversed(resolv_target.parents):
+            if str(parent) not in {"/", "/etc"}:
+                cmd += ["--dir", str(parent)]
+        cmd += ["--ro-bind", str(resolv_target), str(resolv_target)]
     cmd += [
         "--ro-bind", str(node_home), str(node_home),
         "--dir", "/workspace", "--bind", str(work), "/workspace",
@@ -122,10 +131,15 @@ def run_case(case: dict[str, Any], out: Path, timeout: int, node_home: Path) -> 
     work.mkdir(parents=True, exist_ok=True)
     status, error, config_sha, events, stderr = "EXECUTION_FAILED", None, None, [], ""
     command = bwrap_command(work, node_home, cid)
+    process_env = {"PATH": os.getenv("PATH", "/usr/local/bin:/usr/bin:/bin"), "DEEPSEEK_API_KEY": os.environ["DEEPSEEK_API_KEY"]}
+    for proxy_key in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "all_proxy", "no_proxy"):
+        if os.environ.get(proxy_key):
+            process_env[proxy_key] = os.environ[proxy_key]
+            command += ["--setenv", proxy_key, os.environ[proxy_key]]
     try:
         done = subprocess.run(
             command, cwd=ROOT,
-            env={"PATH": os.getenv("PATH", "/usr/local/bin:/usr/bin:/bin"), "DEEPSEEK_API_KEY": os.environ["DEEPSEEK_API_KEY"]},
+            env=process_env,
             input=case["user_input"], capture_output=True, text=True, timeout=timeout, check=False,
         )
         stderr = done.stderr
@@ -133,8 +147,13 @@ def run_case(case: dict[str, Any], out: Path, timeout: int, node_home: Path) -> 
         if m:
             config_sha = m.group(1)
             stderr = stderr.replace(m.group(0), "[verified config hash]")
+        network = re.search(r"PILOT_NETWORK_HTTP_STATUS=([0-9]{3})", stderr)
+        if network:
+            stderr = stderr.replace(network.group(0), "[network preflight passed]")
         if not config_sha:
             status, error = "BLOCKED_BEFORE_MODEL_REQUEST", "Session Log disablement not verified; model request not started"
+        elif not network:
+            status, error = "BLOCKED_BEFORE_MODEL_REQUEST", "DeepSeek API network preflight failed; model request not started"
         else:
             events = parse_events(done.stdout)
             finals = [e for e in events if e.get("type") == "final"]
