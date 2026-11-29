@@ -54,6 +54,7 @@ jobs:
           mkdir -p /tmp/dsh-pilot-image
           cat > /tmp/dsh-pilot-image/Dockerfile <<'DOCKER'
           FROM node:24.9.0-bookworm
+          RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/apt/lists/*
           RUN npm install --global --no-audit --no-fund "@deepseek-ai/dsh@0.2.2-rc.1"
           WORKDIR /workspace
           DOCKER
