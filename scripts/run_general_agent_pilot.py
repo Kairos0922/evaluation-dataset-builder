@@ -151,6 +151,8 @@ def run_case(case: dict[str, Any], output_root: Path, timeout_seconds: int) -> d
     try:
         config_sha = verify_session_log_disabled(dsh_home, env, work_dir)
     except Exception as exc:
+        shutil.rmtree(dsh_home, ignore_errors=True)
+        shutil.rmtree(work_dir, ignore_errors=True)
         result = {
             "case_id": case_id,
             "dataset": case["dataset"],
