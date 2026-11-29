@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: general-agent-benchmark-pilot-\${{ github.ref }}
+  group: general-agent-benchmark-pilot-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -38,7 +38,7 @@ jobs:
 
       - name: 检查模型凭证
         env:
-          DEEPSEEK_API_KEY: \${{ secrets.DEEPSEEK_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: |
           set -euo pipefail
           test -n "$DEEPSEEK_API_KEY" || {
@@ -58,7 +58,7 @@ jobs:
 
       - name: 执行四条隔离 Benchmark 用例
         env:
-          DEEPSEEK_API_KEY: \${{ secrets.DEEPSEEK_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: |
           set -euo pipefail
           python scripts/run_general_agent_pilot.py \
@@ -69,7 +69,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: general-agent-benchmark-pilot-\${{ github.run_id }}
+          name: general-agent-benchmark-pilot-${{ github.run_id }}
           path: |
             artifacts/general-agent-pilot/
             artifacts-dsh-version.txt
