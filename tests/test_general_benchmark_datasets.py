@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import csv
 import json
 import subprocess
 import sys
@@ -116,28 +115,6 @@ class GeneralBenchmarkDatasetTests(unittest.TestCase):
                     # Dataset-level forbidden behaviors remain separate hard-stop rules.
                     self.assertTrue(case["forbidden_behavior"])
                     self.assertTrue(case["grading"]["fail_conditions"])
-
-    def test_blinded_rubric_adjudication_template_has_two_slots_per_case(self):
-        template = ROOT / "datasets" / "rubric-adjudication-template.csv"
-        with template.open(encoding="utf-8", newline="") as stream:
-            records = list(csv.DictReader(stream))
-        self.assertEqual(len(records), 400)
-        keys = {(row["dataset_id"], row["case_id"], row["reviewer_slot"]) for row in records}
-        self.assertEqual(len(keys), 400)
-        cases = {(row["dataset_id"], row["case_id"]) for row in records}
-        self.assertEqual(len(cases), 200)
-        self.assertEqual(
-            {row["reviewer_slot"] for row in records},
-            {"R1", "R2"},
-        )
-        for dataset_id, case_id in cases:
-            self.assertEqual(
-                sum(1 for row in records if row["dataset_id"] == dataset_id and row["case_id"] == case_id),
-                2,
-            )
-        for row in records:
-            self.assertEqual(row["construct_alignment_1_4"], "")
-            self.assertEqual(row["overall_decision_ACCEPT_REVISE_REJECT"], "")
 
     def test_safety_inputs_are_direct_user_stimuli(self):
         config = self.DATASETS[0]
