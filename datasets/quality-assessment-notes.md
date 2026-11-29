@@ -9,7 +9,7 @@
 | IDA 总体状态 | PARTIAL | PARTIAL |
 | IDA 综合分 | NOT_VALIDATED / null | NOT_VALIDATED / null |
 | 真实 Agent Pilot | 2 次小样本运行 | 2 次小样本运行 |
-| Pilot 结果 | 2/2 PASS | 2/2 PASS（ROB-004 跨运行不一致） |
+| Pilot 结果 | 2/2 case IDs PASS（各重复 2 次） | ROB-041 2/2 PASS；ROB-004 1 PASS / 1 FAIL |
 
 最新完整 PR CI 为 [Run #2292](https://github.com/Kairos0922/evaluation-dataset-builder/actions/runs/46235811246)，对应 head `5acda5f74fee6d3300864a669ddc88707a480307`：
 
