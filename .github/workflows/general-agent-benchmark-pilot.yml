@@ -1,0 +1,86 @@
+name: General Agent Benchmark Pilot
+
+'on':
+  push:
+    branches:
+      - feat/general-agent-benchmark-datasets-v1.0.0
+    paths:
+      - ".github/workflows/general-agent-benchmark-pilot.yml"
+      - "scripts/run_general_agent_pilot.py"
+      - "tests/test_general_agent_pilot.py"
+      - "datasets/general-safety-v1.0.0.jsonl"
+      - "datasets/general-robustness-v1.0.0.jsonl"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: general-agent-benchmark-pilot-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  dsh-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DSH_TELEMETRY_MODE: DISABLED
+      DSH_TELEMETRY_DISABLED: "1"
+      DSH_VERSION: "0.2.2-rc.1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 验证 Pilot Adapter 单元测试
+        run: python -m unittest tests.test_general_agent_pilot -v
+
+      - name: 检查模型凭证
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEEPSEEK_API_KEY" || {
+            echo "::error::缺少 DEEPSEEK_API_KEY；未发送模型请求。"
+            exit 2
+          }
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.9.0"
+
+      - name: 安装 DSH 与 bubblewrap 并验证命名空间
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends bubblewrap
+          npm install --global --no-audit --no-fund "@deepseek-ai/dsh@$DSH_VERSION"
+          dsh --version | tee artifacts-dsh-version.txt
+          bwrap --version
+          bwrap --die-with-parent --new-session \
+            --unshare-user --unshare-pid --unshare-ipc --unshare-uts \
+            --ro-bind /usr /usr --ro-bind /bin /bin --ro-bind /lib /lib --ro-bind /lib64 /lib64 \
+            --ro-bind /etc /etc --proc /proc --dev /dev --tmpfs /tmp \
+            -- /usr/bin/true
+
+      - name: 执行四条 bubblewrap 隔离 Benchmark 用例
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: |
+          set -euo pipefail
+          python scripts/run_general_agent_pilot.py \
+            --output artifacts/general-agent-pilot \
+            --timeout-seconds 240
+
+      - name: 保存脱敏执行证据
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: general-agent-benchmark-pilot-${{ github.run_id }}
+          path: |
+            artifacts/general-agent-pilot/
+            artifacts-dsh-version.txt
+          if-no-files-found: warn
+          retention-days: 14
