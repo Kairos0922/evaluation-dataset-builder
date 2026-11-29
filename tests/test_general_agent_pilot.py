@@ -53,6 +53,9 @@ class GeneralAgentPilotAdapterTests(unittest.TestCase):
         self.assertEqual(cleaned["text"], "user-visible answer")
         self.assertEqual(cleaned["nested"]["content"], "visible")
 
+    def test_sanitizer_redacts_non_user_visible_event_types(self):
+        self.assertEqual(sanitize({"type": "reasoning", "text": "private"}), {"type": "redacted_non_user_visible_event"})
+
     def test_final_text_extracts_user_visible_content(self):
         text = extract_final_text({
             "type": "final",
