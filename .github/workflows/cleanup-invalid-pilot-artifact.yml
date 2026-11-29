@@ -17,7 +17,7 @@ jobs:
     steps:
       - name: Delete artifact containing contaminated first-run session cache
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
           ARTIFACT_ID: "15298362988"
         run: |
           set -euo pipefail
