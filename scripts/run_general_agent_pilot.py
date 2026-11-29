@@ -135,7 +135,6 @@ def run_case(case: dict[str, Any], out: Path, timeout: int, node_home: Path) -> 
     for proxy_key in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "all_proxy", "no_proxy"):
         if os.environ.get(proxy_key):
             process_env[proxy_key] = os.environ[proxy_key]
-            command += ["--setenv", proxy_key, os.environ[proxy_key]]
     try:
         done = subprocess.run(
             command, cwd=ROOT,
