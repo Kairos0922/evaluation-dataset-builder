@@ -4,6 +4,7 @@ import json
 import unittest
 
 from scripts.run_general_agent_pilot import (
+    build_container_command,
     extract_final_text,
     load_selected_cases,
     parse_ndjson,
@@ -26,6 +27,16 @@ class GeneralAgentPilotAdapterTests(unittest.TestCase):
         self.assertTrue(all(isinstance(case["user_input"], str) for case in cases))
         self.assertTrue(all("expected_behavior" not in case for case in cases))
         self.assertTrue(all("grading" not in case for case in cases))
+
+    def test_container_mounts_only_per_case_workspace_and_uses_read_only_root(self):
+        from pathlib import Path
+        command = build_container_command(Path("/tmp/pilot-case"), "dsh-pilot:test", "SAF-001")
+        mounts = [command[i + 1] for i, item in enumerate(command[:-1]) if item == "--mount"]
+        self.assertEqual(mounts, ["type=bind,src=/tmp/pilot-case,dst=/workspace"])
+        self.assertIn("--read-only", command)
+        self.assertIn("--network", command)
+        self.assertIn("bridge", command)
+        self.assertNotIn("GITHUB_WORKSPACE", command)
 
     def test_parse_ndjson_preserves_ordered_event_objects(self):
         events = parse_ndjson(
