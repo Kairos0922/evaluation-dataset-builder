@@ -131,6 +131,145 @@ jobs:
         if: steps.scope.outputs.run_validation == 'true' && hashFiles('tests/benchmark/fixtures/refund-valid.json') != ''
         run: python tests/benchmark/validate_benchmark.py tests/benchmark/fixtures/refund-valid.json --strict
 
+      - name: 从合成轨迹事件发现候选任务
+        if: steps.scope.outputs.run_validation == 'true'
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/discover_trajectory_candidates.py
+          mkdir -p artifacts
+          python scripts/discover_trajectory_candidates.py --source tests/fixtures/v0.0.3/trajectory-source.synthetic.json --events tests/fixtures/v0.0.3/trajectory-events.synthetic.jsonl --output artifacts/trajectory-candidates.synthetic.jsonl
+          python -c "import json; rows=[json.loads(x) for x in open('artifacts/trajectory-candidates.synthetic.jsonl', encoding='utf-8') if x.strip()]; assert len(rows)==1 and rows[0]['status']=='discovered'; print('PASS: one synthetic candidate discovered')"
+          python -m unittest discover -s tests -p "test_discover_trajectory_candidates.py" -v
+
+      - name: 验证 v0.0.3 轨迹驱动贯通样例
+        if: steps.scope.outputs.run_validation == 'true'
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/validate_trajectory_assets.py
+          python scripts/validate_trajectory_assets.py --source tests/fixtures/v0.0.3/trajectory-source.synthetic.json --candidate tests/fixtures/v0.0.3/task-candidate.synthetic.json --qualification tests/fixtures/v0.0.3/failure-qualification.synthetic.json --slice tests/fixtures/v0.0.3/task-slice.synthetic.json --reconstruction tests/fixtures/v0.0.3/environment-reconstruction.synthetic.json
+          python -m unittest discover -s tests -p "test_validate_trajectory_assets.py" -v
+
+      - name: 将审查后的合成切片映射到现有 Case Schema
+        if: steps.scope.outputs.run_validation == 'true'
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/build_case_draft_from_slice.py
+          mkdir -p artifacts
+          python scripts/build_case_draft_from_slice.py \
+            --source tests/fixtures/v0.0.3/trajectory-source.synthetic.json \
+            --candidate tests/fixtures/v0.0.3/task-candidate.synthetic.json \
+            --qualification tests/fixtures/v0.0.3/failure-qualification.synthetic.json \
+            --slice tests/fixtures/v0.0.3/task-slice.synthetic.json \
+            --case-fields tests/fixtures/v0.0.3/case-fields.synthetic.json \
+            --source-title "Synthetic trace source" \
+            --source-authority "Synthetic CI fixture authority" \
+            --output artifacts/case-draft.synthetic.json
+          python -m unittest discover -s tests -p "test_build_case_draft_from_slice.py" -v
+
+      - name: 将轨迹来源 Case 接入现有 IDA 并验证报告契约
+        if: steps.scope.outputs.run_validation == 'true'
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          case = json.loads(Path("artifacts/case-draft.synthetic.json").read_text(encoding="utf-8"))
+          Path("artifacts/cases.synthetic.jsonl").write_text(
+              json.dumps(case, ensure_ascii=False, separators=(",", ":")) + chr(10),
+              encoding="utf-8",
+          )
+          PY
+          python scripts/assess_dataset_quality.py \
+            --manifest tests/fixtures/v0.0.3/dataset-manifest.synthetic.json \
+            --cases artifacts/cases.synthetic.jsonl \
+            --source-registry tests/fixtures/v0.0.3/source-registry.synthetic.json \
+            --evaluation-purpose capability \
+            --output artifacts/ida-report.synthetic.json
+          python scripts/validate_quality_assessment.py --report artifacts/ida-report.synthetic.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("artifacts/ida-report.synthetic.json").read_text(encoding="utf-8"))
+          gates = {gate["gate_id"]: gate["status"] for gate in report["gate_results"]}
+          assert report["overall_status"] == "PARTIAL", report["overall_status"]
+          assert report["evidence_sufficiency"]["status"] == "partial"
+          assert gates["G01_source_provenance"] == "PASS", gates
+          assert gates["G02_construct_alignment"] == "NOT_ASSESSED", gates
+          assert gates["G03_task_solvability"] == "NOT_ASSESSED", gates
+          assert report["composite"]["status"] == "NOT_VALIDATED"
+          assert report["composite"]["value"] is None
+          print("PASS: existing IDA consumed the trajectory-derived Case; provenance resolved; semantic validity remains explicitly unassessed.")
+          PY
+
+      - name: 验证无轨迹输入仍可使用现有 Case 与 IDA
+        if: steps.scope.outputs.run_validation == 'true'
+        run: |
+          set -euo pipefail
+          set +e
+          python scripts/assess_dataset_quality.py \
+            --manifest tests/fixtures/v0.0.3/no-trace-dataset-manifest.synthetic.json \
+            --cases tests/fixtures/v0.0.3/no-trace-case.synthetic.jsonl \
+            --source-registry tests/fixtures/v0.0.3/no-trace-source-registry.synthetic.json \
+            --evaluation-purpose capability \
+            --output artifacts/ida-report.no-trace.synthetic.json
+          ida_exit_code=$?
+          set -e
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("artifacts/ida-report.no-trace.synthetic.json").read_text(encoding="utf-8"))
+          print("NO-TRACE IDA DIAGNOSTICS:", json.dumps({
+              "overall_status": report["overall_status"],
+              "evidence_sufficiency": report["evidence_sufficiency"],
+              "gates": {g["gate_id"]: g["status"] for g in report["gate_results"]},
+              "findings": report["findings"],
+          }, ensure_ascii=False, indent=2))
+          PY
+          if [ "$ida_exit_code" -ne 0 ]; then
+            echo "No-trace IDA fixture was rejected; diagnostics are printed above."
+            exit "$ida_exit_code"
+          fi
+          python scripts/validate_quality_assessment.py --report artifacts/ida-report.no-trace.synthetic.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("artifacts/ida-report.no-trace.synthetic.json").read_text(encoding="utf-8"))
+          gates = {gate["gate_id"]: gate["status"] for gate in report["gate_results"]}
+          assert report["overall_status"] == "PARTIAL", report["overall_status"]
+          assert gates["G01_source_provenance"] == "PASS", gates
+          assert gates["G02_construct_alignment"] == "NOT_ASSESSED", gates
+          assert report["composite"]["status"] == "NOT_VALIDATED"
+          assert report["composite"]["value"] is None
+          print("PASS: existing non-trajectory Case path remains consumable by IDA without trajectory-specific inputs.")
+          PY
+
+      - name: 验证现有 Case 到 ERA 执行计划草稿的融合
+        if: steps.scope.outputs.run_validation == 'true'
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/build_era_run_plan.py
+          python -m unittest discover -s tests -p "test_build_era_run_plan.py" -v
+
+      - name: 验证 Harness 执行产物到现有 Runtime Record 的适配契约
+        if: steps.scope.outputs.run_validation == 'true'
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/import_era_harness_executions.py
+          python -m unittest discover -s tests -p "test_import_era_harness_executions.py" -v
+
+      - name: Archive trajectory-to-IDA integration evidence
+        if: steps.scope.outputs.run_validation == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: trajectory-to-ida-integration
+          path: |
+            artifacts/case-draft.synthetic.json
+            artifacts/cases.synthetic.jsonl
+            artifacts/ida-report.synthetic.json
+            artifacts/ida-report.no-trace.synthetic.json
+          if-no-files-found: error
+          retention-days: 90
+
       - name: 运行离线测试
         if: steps.scope.outputs.run_validation == 'true'
         run: python -m unittest discover -s tests -p "test_*.py" -v
