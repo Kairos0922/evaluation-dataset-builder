@@ -48,6 +48,8 @@ python scripts/validate_target_runtime_report.py \
 
 逐平台认证时，必须使用真实报告并传入 `--require-pass`；如已下载证据包，再传入 `--evidence-dir <目录>` 核对文件 SHA-256。该矩阵记录 v0.0.1 阶段的宿主兼容性验证政策，不构成 v0.0.2 的发布门禁。当前版本如需作出特定宿主兼容性承诺，仍须基于真实报告和证据单独认证。
 
+E1 配对 2×2 设计模拟器的离线契约测试位于 `tests/test_e1_factorial_simulation.py`；工具用法、数据生成假设和限制见 `docs/skill-engineering-evaluation/e1-factorial-simulation-tool.md`。模拟输出仅标记为 `SIMULATION_ONLY`，不能替代真实 E1 数据或 preregistration。
+
 ## 外部行为评测
 
 外部行为评测运行器保留 v0.0.1 行为验收流程的要求：针对精确候选 SHA 运行，报告须满足两次完整运行、匹配基线、行为/触发阈值、稳定性和完整可判定性要求。不要将这套旧版行为门禁误认为 v0.0.2 的 IDA/ERA 科学效度验证。发布候选发生变化后，应重新执行受影响的门禁；未执行或证据不完整的结果必须标记为 NOT_RUN/UNKNOWN，不能报告为通过。
