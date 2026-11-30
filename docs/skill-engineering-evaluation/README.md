@@ -77,6 +77,7 @@ Report raw counts, denominators, uncertainty, exclusions, and failure examples. 
 | Expert content-validity evidence | NOT_RUN unless raw independent ratings are archived |
 | E1 pilot registration pack | DRAFT_NOT_PREREGISTERED; P1–P3 BLOCKED; no generation authorized |
 | E1 statistical analysis plan | DRAFT_NOT_PREREGISTERED; analysis method specified, no data analyzed |
+| E1 factorial simulation tool | Offline code and contract tests; SIMULATION_ONLY; no real E1 data or sample-size decision |
 | E1 task-frame intake | Schema and procedure committed; zero real source items registered; P1 BLOCKED |
 | Real Agent/Skill execution-effectiveness experiment | NOT_RUN |
 | Cross-host compatibility | Out of scope for this research branch |
