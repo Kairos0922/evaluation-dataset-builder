@@ -307,6 +307,37 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "eligibility_decision": {
+            "const": "include"
+          }
+        },
+        "required": [
+          "eligibility_decision"
+        ]
+      },
+      "then": {
+        "properties": {
+          "authorization_status": {
+            "enum": [
+              "approved",
+              "approved_with_conditions"
+            ]
+          },
+          "data_handling_status": {
+            "enum": [
+              "deidentified_reviewed",
+              "not_applicable_synthetic"
+            ]
+          }
+        },
+        "required": [
+          "permitted_purposes"
+        ]
+      }
     }
   ]
 }
