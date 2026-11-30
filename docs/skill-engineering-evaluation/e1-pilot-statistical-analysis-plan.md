@@ -5,7 +5,7 @@
 **Parent protocol:** [experiment-protocols.md](experiment-protocols.md) v1.0.0  
 **Registration pack:** [e1-pilot-registration-pack.md](e1-pilot-registration-pack.md) v0.1.0  
 **Purpose:** Specify estimands, analysis units, clustering, uncertainty, missingness, reviewer effects, and decision logic for the E1 2×2 factorial feasibility pilot and any later confirmatory study.  
-**Execution boundary:** This SAP does not authorize source ingestion, model calls, expert recruitment, generation, or Agent execution. No empirical result is reported here.
+**Execution boundary:** This SAP does not authorize source ingestion, model calls, expert recruitment, generation, or Agent execution. No empirical result is reported here. The companion [factorial design simulation tool](e1-factorial-simulation-tool.md) is a DGP-specific planning diagnostic only.
 
 > This is an analysis specification, not a preregistration. Confirmatory use requires the unresolved design fields in the registration pack to be approved, the exact analysis implementation and dependencies to be frozen, and the protocol/SAP/data-frame identities to be hashed before outcomes are inspected.
 
@@ -246,7 +246,7 @@ The feasibility pilot estimates nuisance quantities, not success:
 
 Use these estimates to simulate the planned paired factorial design and produce a precision/power curve over plausible numbers of independent source-family clusters and briefs per family. The simulation must preserve the observed nesting, pairing, candidate-count variability, reviewer allocation, and expected missingness. Report assumptions and sensitivity ranges; do not plug in one optimistic point estimate.
 
-The confirmation sample size should be chosen to achieve a product-approved interval width / power target for the smallest effect of interest, subject to a feasible resource cap. The actual target, `Δmin`, risk guardrails, and cost boundary remain decisions for the product/risk owners. They must be set before confirmatory data are collected. Do not derive (Delta_{min}) from the pilot's observed treatment effect.
+The confirmation sample size should be chosen to achieve a product-approved interval width / power target for the smallest effect of interest, subject to a feasible resource cap. The actual target, `Δmin`, risk guardrails, and cost boundary remain decisions for the product/risk owners. They must be set before confirmatory data are collected. Do not derive `Δmin` from the pilot's observed treatment effect.
 
 ## 10. Decision framework
 
@@ -301,6 +301,10 @@ The analysis package must include:
 The next legitimate transition is not to run the pilot prematurely. It is to complete authorized task-frame intake and resolve the preregistration decisions in Section 12, then freeze the final protocol, registration pack, SAP, randomization schedule, and analysis implementation before generation.
 
 ---
+
+## 14. Executable design diagnostic
+
+A standard-library simulation tool is documented in [e1-factorial-simulation-tool.md](e1-factorial-simulation-tool.md) and implemented at `scripts/simulate_e1_factorial_design.py`. It can vary the number of source-family clusters and report mean interval width, empirical coverage under its declared bounded additive-probability DGP, and interval-excludes-zero frequency. It does not model variable candidate counts, reviewer error, missingness, or cost; it therefore cannot by itself select the real study sample size. Its outputs must remain labeled `SIMULATION_ONLY`.
 
 ## Analysis integrity checklist
 
