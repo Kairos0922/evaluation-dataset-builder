@@ -223,7 +223,8 @@ def run_simulation(args: argparse.Namespace) -> dict:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--clusters", type=int, default=20, help="independent source-family clusters")
+    parser.add_argument("--clusters", type=int, default=20, help="independent source-family clusters for a single design point")
+    parser.add_argument("--cluster-grid", help="comma-separated source-family cluster counts; emits a precision/power curve")
     parser.add_argument("--briefs-per-cluster", type=int, default=2)
     parser.add_argument("--candidates-per-arm", type=int, default=10)
     parser.add_argument("--replications", type=int, default=200)
