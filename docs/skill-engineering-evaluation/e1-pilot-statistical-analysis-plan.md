@@ -96,9 +96,9 @@ On the risk-difference scale:
 \Delta_{CG} = (\mu_D-\mu_C)-(\mu_B-\mu_A)
 ]
 
-- (Delta_C): average C main effect across G=0 and G=1.
-- (Delta_G): average G main effect across C=0 and C=1.
-- (Delta_{CG}): difference-in-differences interaction; positive values indicate complementarity on the additive scale, negative values indicate sub-additivity/antagonism.
+- `ΔC`: average C main effect across G=0 and G=1.
+- `ΔG`: average G main effect across C=0 and C=1.
+- `ΔCG`: difference-in-differences interaction; positive values indicate complementarity on the additive scale, negative values indicate sub-additivity/antagonism.
 
 Report all four arm means and all three contrasts. Do not interpret a main effect in isolation when a material interaction is present. The additive risk-difference scale is the prespecified primary scale because it is directly interpretable as additional valid cases per 100 generated candidates; ratio-scale contrasts may be secondary.
 
@@ -246,7 +246,7 @@ The feasibility pilot estimates nuisance quantities, not success:
 
 Use these estimates to simulate the planned paired factorial design and produce a precision/power curve over plausible numbers of independent source-family clusters and briefs per family. The simulation must preserve the observed nesting, pairing, candidate-count variability, reviewer allocation, and expected missingness. Report assumptions and sensitivity ranges; do not plug in one optimistic point estimate.
 
-The confirmation sample size should be chosen to achieve a product-approved interval width / power target for the smallest effect of interest, subject to a feasible resource cap. The actual target, (Delta_{min}), risk guardrails, and cost boundary remain decisions for the product/risk owners. They must be set before confirmatory data are collected. Do not derive (Delta_{min}) from the pilot's observed treatment effect.
+The confirmation sample size should be chosen to achieve a product-approved interval width / power target for the smallest effect of interest, subject to a feasible resource cap. The actual target, `Δmin`, risk guardrails, and cost boundary remain decisions for the product/risk owners. They must be set before confirmatory data are collected. Do not derive (Delta_{min}) from the pilot's observed treatment effect.
 
 ## 10. Decision framework
 
@@ -284,7 +284,7 @@ The analysis package must include:
 | Target population / frame and strata | PENDING; P1 BLOCKED | Product + frame owner |
 | Pilot vs confirmatory role and separation | Pilot only until new independent confirmation | Research lead |
 | Primary contrast / multiplicity option | PENDING | Statistical reviewer + product owner |
-| (Delta_{min}) | PENDING | Product decision owner |
+| `Δmin` | PENDING | Product decision owner |
 | Critical Gold / safety / leakage risk limits | PENDING | Risk owner |
 | Maximum INDETERMINATE / review-missing rate | PENDING | Product owner |
 | Confidence interval precision target | PENDING | Statistical reviewer + product owner |
