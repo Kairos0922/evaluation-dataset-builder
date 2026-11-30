@@ -86,7 +86,17 @@ Required frame record (one row per eligible task brief):
 
 The frame owner must declare the intended target population, inclusion/exclusion rules, source-family clustering, and any known selection mechanism before sample selection. Do not infer representativeness from a convenient folder of available documents.
 
-### 2.3 Sampling plan fields — unresolved
+#### 2.2.1 Machine-readable frame contract
+
+The operational intake procedure and machine-readable contract are maintained alongside this registration:
+
+- [E1 task-frame intake procedure](e1-task-frame-intake.md)
+- [E1 task-frame item JSON Schema](e1-task-frame-item.schema.json)
+- [Empty E1 task-frame manifest template](e1-task-frame-template.json)
+
+The current template intentionally contains zero source items. No authorized real business source inventory is registered in the repository. P1 therefore remains BLOCKED. A schema-valid record is not proof of authorization or target-population representativeness; those require evidence and frame-owner review.
+
+## 2.3 Sampling plan fields — unresolved
 
 - Target population and deployment context: `PENDING_DECISION`
 - Source families and lawful source inventory: `PENDING_AUTHORIZED_INPUT`
