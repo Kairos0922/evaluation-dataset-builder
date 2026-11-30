@@ -53,7 +53,7 @@ Do not revive these items without identifying the specific validity question the
 
 ## 6. Experiment protocol and immediate empirical priorities
 
-The consolidated protocol for E1 Builder Output Quality, E2 IDA Diagnostic Validity, and E3 Dataset Measurement Effectiveness is [experiment-protocols.md](experiment-protocols.md). It freezes the design boundaries and evidence contracts, but remains DESIGN_FROZEN_NOT_PREREGISTERED: exact sample sizes, smallest meaningful effects, risk tolerances, resources, and runtime identities must be registered before confirmatory runs. The E1 feasibility-pilot preparation template is [e1-pilot-registration-pack.md](e1-pilot-registration-pack.md); it is DRAFT_NOT_PREREGISTERED and explicitly blocks execution until the task frame, permissions, runtime identities, independent reviewers, and decision thresholds are registered.
+The consolidated protocol for E1 Builder Output Quality, E2 IDA Diagnostic Validity, and E3 Dataset Measurement Effectiveness is [experiment-protocols.md](experiment-protocols.md). It freezes the design boundaries and evidence contracts, but remains DESIGN_FROZEN_NOT_PREREGISTERED: exact sample sizes, smallest meaningful effects, risk tolerances, resources, and runtime identities must be registered before confirmatory runs. The E1 feasibility-pilot preparation template is [e1-pilot-registration-pack.md](e1-pilot-registration-pack.md); it is DRAFT_NOT_PREREGISTERED and explicitly blocks execution until the task frame, permissions, runtime identities, independent reviewers, and decision thresholds are registered. The machine-readable intake contract is [e1-task-frame-intake.md](e1-task-frame-intake.md), with [JSON Schema](e1-task-frame-item.schema.json) and an [empty frame manifest template](e1-task-frame-template.json).
 
 ## 7. Immediate empirical priorities
 
@@ -73,7 +73,7 @@ Report raw counts, denominators, uncertainty, exclusions, and failure examples. 
 | Deterministic IDA mutation sensitivity | Synthetic controlled fixtures only |
 | IDA ambiguous / incorrect Gold / construct mismatch / leakage | NOT_ASSESSED without independent review or Oracle |
 | Expert content-validity evidence | NOT_RUN unless raw independent ratings are archived |
-| E1 pilot registration pack | DRAFT_NOT_PREREGISTERED; P1–P3 BLOCKED; no generation authorized |\n| Real Agent/Skill execution-effectiveness experiment | NOT_RUN |
+| E1 pilot registration pack | DRAFT_NOT_PREREGISTERED; P1–P3 BLOCKED; no generation authorized |\n| E1 task-frame intake | Schema and procedure committed; zero real source items registered; P1 BLOCKED |\n| Real Agent/Skill execution-effectiveness experiment | NOT_RUN |
 | Cross-host compatibility | Out of scope for this research branch |
 
 ## 9. References
