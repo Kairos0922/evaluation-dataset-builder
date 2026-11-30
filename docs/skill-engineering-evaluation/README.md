@@ -69,6 +69,7 @@ Report raw counts, denominators, uncertainty, exclusions, and failure examples. 
 | Evidence | Status |
 |---|---|
 | Rubric / case contract | Offline contract tests only |
+| E1/E2/E3 experiment protocols | DESIGN_FROZEN_NOT_PREREGISTERED; no new experiment runs |
 | Deterministic IDA mutation sensitivity | Synthetic controlled fixtures only |
 | IDA ambiguous / incorrect Gold / construct mismatch / leakage | NOT_ASSESSED without independent review or Oracle |
 | Expert content-validity evidence | NOT_RUN unless raw independent ratings are archived |
