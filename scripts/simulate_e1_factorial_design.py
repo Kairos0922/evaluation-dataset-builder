@@ -242,8 +242,32 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> int:
     args = build_parser().parse_args()
-    report = run_simulation(args)
-    rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+    if args.cluster_grid:
+        cluster_counts = [int(value.strip()) for value in args.cluster_grid.split(",") if value.strip()]
+        if not cluster_counts or any(value < 2 for value in cluster_counts):
+            raise SystemExit("--cluster-grid must contain comma-separated integers >=2")
+        cluster_counts = sorted(set(cluster_counts))
+        points = []
+        for cluster_count in cluster_counts:
+            point_args = argparse.Namespace(**vars(args))
+            point_args.clusters = cluster_count
+            point_args.cluster_grid = None
+            points.append(run_simulation(point_args))
+        report = {
+            "report_schema_version": "0.1.0",
+            "report_id": "e1-sap-design-grid-" + hashlib.sha256(
+                json.dumps([point["report_id"] for point in points]).encode()
+            ).hexdigest()[:16],
+            "created_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+            "evidence_level": "SIMULATION_ONLY",
+            "status": "SIMULATION_GRID_COMPLETE_NOT_EMPIRICAL",
+            "cluster_counts": cluster_counts,
+            "design_points": points,
+            "interpretation": "Compare interval width and interval-excludes-zero frequency across cluster counts. This is a DGP-specific operating-characteristic curve, not a recommended sample size or empirical E1 result."
+        }
+    else:
+        report = run_simulation(args)
+    rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\\n"
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(rendered, encoding="utf-8")
