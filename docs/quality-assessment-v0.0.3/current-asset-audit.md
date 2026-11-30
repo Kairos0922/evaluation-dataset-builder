@@ -181,6 +181,8 @@
 
 ## 6. 下一阶段工程决策
 
+三项实验的具体研究假设、2×2 Builder 因子设计、IDA 缺陷/负控制、ERA 回归与能力区分分支、样本量规划、数据契约和阶段门禁已汇总到 [experiment-protocols.md](../skill-engineering-evaluation/experiment-protocols.md)。该协议当前为 DESIGN_FROZEN_NOT_PREREGISTERED；它不是实验结果，也没有授权真实模型或 Agent 运行。
+
 ### 立即做
 
 1. 修复 v0.0.3 TASKS.md 的 PR/CI 状态漂移；不改变 V03-08/V03-11 的 BLOCKED 科学状态。
