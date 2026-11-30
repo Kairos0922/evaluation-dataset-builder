@@ -51,7 +51,11 @@ The following work is explicitly paused because it is not currently necessary to
 
 Do not revive these items without identifying the specific validity question they answer and demonstrating that existing execution evidence cannot answer it.
 
-## 6. Immediate empirical priorities
+## 6. Experiment protocol and immediate empirical priorities
+
+The consolidated protocol for E1 Builder Output Quality, E2 IDA Diagnostic Validity, and E3 Dataset Measurement Effectiveness is [experiment-protocols.md](experiment-protocols.md). It freezes the design boundaries and evidence contracts, but remains DESIGN_FROZEN_NOT_PREREGISTERED: exact sample sizes, smallest meaningful effects, risk tolerances, resources, and runtime identities must be registered before confirmatory runs.
+
+## 7. Immediate empirical priorities
 
 1. **Metric sensitivity:** apply controlled, independently checked defects to representative evaluation datasets; predefine expected metric changes and harmless negative controls.
 2. **Criterion validity:** compare dataset quality assessments with independent expert judgments and, where feasible, known defect / real execution outcomes.
@@ -60,7 +64,7 @@ Do not revive these items without identifying the specific validity question the
 
 Report raw counts, denominators, uncertainty, exclusions, and failure examples. Do not collapse these results into a single score without independent validation.
 
-## 7. Current status
+## 8. Current status
 
 | Evidence | Status |
 |---|---|
@@ -71,7 +75,7 @@ Report raw counts, denominators, uncertainty, exclusions, and failure examples. 
 | Real Agent/Skill execution-effectiveness experiment | NOT_RUN |
 | Cross-host compatibility | Out of scope for this research branch |
 
-## 8. References
+## 9. References
 
 - Repository-local v0.0.2 metric catalog, experimental design, expert-review protocol, and benchmark validation assets.
 - [Agent Skills specification](https://agentskills.io/specification) only where package behavior is directly relevant to a measured execution outcome.
