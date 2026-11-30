@@ -4,6 +4,7 @@
 **Status:** `DRAFT_NOT_PREREGISTERED`  
 **Protocol:** [experiment-protocols.md](experiment-protocols.md), v1.0.0  
 **Purpose:** Prepare (but do not start) the E1 Builder Output Quality feasibility pilot.  
+**Statistical analysis:** [E1 Pilot Statistical Analysis Plan](e1-pilot-statistical-analysis-plan.md), v0.1.0 (`DRAFT_NOT_PREREGISTERED`).  
 **Execution boundary:** This document does not authorize model calls, expert recruitment, external data access, or real Agent execution.
 
 > A completed form is not a preregistration until the unresolved decision fields are approved, the final document is frozen and hashed, and the condition assignments / analysis plan are locked before generation.
