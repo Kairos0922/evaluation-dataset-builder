@@ -92,5 +92,40 @@ class GradingContractRefinementTests(unittest.TestCase):
         self.assertGreaterEqual(len(applied), 9)
 
 
+class CoverageMatrixSchemaTests(unittest.TestCase):
+    SCHEMA = json.loads(
+        (ROOT / "skills" / "evaluation-dataset-builder" / "references" / "coverage-matrix.schema.json")
+        .read_text(encoding="utf-8")
+    )
+
+    def _errors(self, payload):
+        from jsonschema import Draft202012Validator
+        return list(Draft202012Validator(self.SCHEMA).iter_errors(payload))
+
+    def test_minimal_matrix_is_valid(self):
+        payload = {
+            "dataset_id": "d", "version": "1.0.0",
+            "coverage_items": [
+                {"coverage_item_id": "C-1", "dimension": "business_rule", "value": "BR-01", "case_ids": ["X-1"]}
+            ],
+        }
+        self.assertEqual(self._errors(payload), [])
+
+    def test_item_without_cases_needs_a_reason(self):
+        base = {"coverage_item_id": "C-1", "dimension": "d", "value": "v", "case_ids": []}
+        self.assertTrue(self._errors({"dataset_id": "d", "version": "1", "coverage_items": [base]}))
+        with_reason = dict(base, uncovered_reason="尚未取得依据")
+        self.assertEqual(self._errors({"dataset_id": "d", "version": "1", "coverage_items": [with_reason]}), [])
+
+    def test_matrix_without_coverage_items_is_rejected(self):
+        self.assertTrue(self._errors({"dataset_id": "d", "version": "1", "coverage_items": []}))
+
+    def test_summary_only_matrix_is_rejected(self):
+        self.assertTrue(self._errors({
+            "dataset_id": "d", "version": "1",
+            "dimensions": [{"dimension": "d", "total": 1}],
+        }))
+
+
 if __name__ == "__main__":
     unittest.main()
