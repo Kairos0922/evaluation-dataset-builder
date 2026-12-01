@@ -1,0 +1,84 @@
+{
+  "report_kind": "deliverable_contract_check",
+  "overall_status": "PASS",
+  "failed_check_count": 0,
+  "not_checked_count": 0,
+  "checks": [
+    {
+      "check_id": "X0",
+      "name": "用例与清单符合正式 Schema",
+      "status": "PASS",
+      "detail": "用例 8 条 + 清单 1 份"
+    },
+    {
+      "check_id": "X1",
+      "name": "用例 case_id 全局唯一",
+      "status": "PASS",
+      "detail": "8 条用例，8 个不同 ID"
+    },
+    {
+      "check_id": "X2",
+      "name": "source_refs 的 source_id 均可在来源表解析",
+      "status": "PASS",
+      "detail": "来源表 3 条"
+    },
+    {
+      "check_id": "X3",
+      "name": "同一 source_id 的 title 与 source_type 唯一，且类型在枚举内",
+      "status": "PASS",
+      "detail": "3 个来源 ID"
+    },
+    {
+      "check_id": "X4",
+      "name": "coverage_tags 的 coverage_item_id 均存在于覆盖矩阵",
+      "status": "PASS",
+      "detail": "覆盖矩阵 5 个覆盖项"
+    },
+    {
+      "check_id": "X5",
+      "name": "覆盖矩阵引用的用例集合与实际一致",
+      "status": "PASS",
+      "detail": "矩阵引用 8 条，实际 8 条"
+    },
+    {
+      "check_id": "X6",
+      "name": "needs_info 与 information_gaps 双向一致",
+      "status": "PASS",
+      "detail": "检查了每条用例的缺口登记"
+    },
+    {
+      "check_id": "X7",
+      "name": "每条用例至少有一个 criterion 由 evaluation_subject 承接",
+      "status": "PASS",
+      "detail": "criterion.subject 缺省时继承 evaluation_subject"
+    },
+    {
+      "check_id": "X8",
+      "name": "manifest.case_count 等于实际用例数",
+      "status": "PASS",
+      "detail": "清单声明 8，实际 8"
+    },
+    {
+      "check_id": "X9",
+      "name": "validated/approved 必须有权威来源支撑",
+      "status": "PASS",
+      "detail": "只有合成或推断来源的用例最高只能是 candidate"
+    },
+    {
+      "check_id": "X10",
+      "name": "执行状态不超出真实执行证据",
+      "status": "PASS",
+      "detail": "清单执行状态 DESIGN_ONLY"
+    },
+    {
+      "check_id": "X11",
+      "name": "质量报告包含已执行/未执行/限制三段",
+      "status": "PASS",
+      "detail": "2444 字符"
+    }
+  ],
+  "limitations": [
+    "本检查只覆盖可机器判定的契约项，不评价用例的业务正确性、构念效度或测量效力。",
+    "PASS 表示交付包内部自洽且状态未超出证据，不表示数据集可以被用于发布决策。"
+  ]
+}

@@ -3,6 +3,7 @@
 [![验证 Skill](https://github.com/Kairos0922/evaluation-dataset-builder/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/Kairos0922/evaluation-dataset-builder/actions/workflows/validate.yml?query=branch%3Amain)
 
 **当前正式稳定版本：** 0.0.2（[GitHub Release v0.0.2](https://github.com/Kairos0922/evaluation-dataset-builder/releases/tag/v0.0.2)）  
+**仓库开发版本：** 0.1.0（未发布；重构了入口流程，新增完整示例、失败模式清单和交付物契约校验）  
 **类型：** Agent Skills 开放格式 Skill
 
 > **v0.0.2 发布说明：** 本版本于 2026-11-27 正式发布。正式安装包为 [evaluation-dataset-builder-0.0.2.zip](https://github.com/Kairos0922/evaluation-dataset-builder/releases/download/v0.0.2/evaluation-dataset-builder-0.0.2.zip)。版本变更与科学证据限制见 [RELEASE-NOTES-0.0.2.md](RELEASE-NOTES-0.0.2.md) 和 [Release 页面](https://github.com/Kairos0922/evaluation-dataset-builder/releases/tag/v0.0.2)。
@@ -155,9 +156,16 @@ README 当前记录的四种安装环境均尚未完成逐平台真实运行验�
 ```bash
 python -m pip install pyyaml jsonschema
 python scripts/validate_skill.py
-python scripts/validate_target_runtime_report.py --report tests/target-runtime-report.template.json --candidate-sha 0000000000000000000000000000000000000000 --skill-tree-sha 0000000000000000000000000000000000000000
+python scripts/check_deliverable.py \
+  --cases examples/cloud-quota-admin/cases.jsonl \
+  --manifest examples/cloud-quota-admin/manifest.json \
+  --source-map examples/cloud-quota-admin/source-map.json \
+  --coverage-matrix examples/cloud-quota-admin/coverage-matrix.json \
+  --quality-report examples/cloud-quota-admin/quality-report.md
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
+
+`check_deliverable.py` 对一个交付包执行 X0–X11 契约检查：文件是否齐全、来源身份是否漂移、覆盖声明是否悬空、状态是否高于证据。它不评价业务正确性或测量效力。参照样例见 [examples/cloud-quota-admin](examples/cloud-quota-admin/README.md)。
 
 这些检查验证 Skill 目录结构、元数据、引用、Schema 和离线测试。它们不能替代真实使用场景评测，也不能证明某个宿主环境具备所需工具或执行权限。
 

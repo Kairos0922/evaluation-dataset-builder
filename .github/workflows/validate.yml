@@ -256,6 +256,18 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+      - name: 校验交付契约与示例交付包
+        if: steps.scope.outputs.run_validation == 'true'
+        run: |
+          set -euo pipefail
+          python scripts/check_deliverable.py \
+            --cases examples/cloud-quota-admin/cases.jsonl \
+            --manifest examples/cloud-quota-admin/manifest.json \
+            --source-map examples/cloud-quota-admin/source-map.json \
+            --coverage-matrix examples/cloud-quota-admin/coverage-matrix.json \
+            --quality-report examples/cloud-quota-admin/quality-report.md \
+            --output artifacts/deliverable-check.json
+
       - name: 运行离线测试
         if: steps.scope.outputs.run_validation == 'true'
         run: python -m unittest discover -s tests -p "test_*.py" -v
