@@ -97,7 +97,7 @@ def _load_jsonl(path: Path) -> list[dict]:
     return cases
 
 
-def _schema_checks(cases, manifest, result: Result) -> None:
+def _schema_checks(cases, manifest, matrix, result: Result) -> None:
     """X0：用例与清单必须符合正式 Schema。
 
     包级检查（X1–X11）刻意不重复 Schema 判据，但历史教训是：一个包的跨文件
@@ -112,6 +112,7 @@ def _schema_checks(cases, manifest, result: Result) -> None:
     for name, schema_file, payloads in (
         ("case", "dataset-schema.json", cases),
         ("manifest", "dataset-manifest-schema.json", [manifest]),
+        ("coverage-matrix", "coverage-matrix.schema.json", [matrix]),
     ):
         try:
             schema = json.loads((SCHEMA_DIR / schema_file).read_text(encoding="utf-8"))
@@ -128,12 +129,12 @@ def _schema_checks(cases, manifest, result: Result) -> None:
                     "path": "/".join(str(p) for p in error.path) or "<root>",
                     "message": error.message[:160],
                 })
-    result.add("X0", "用例与清单符合正式 Schema", FAIL if problems else PASS,
-               f"用例 {len(cases)} 条 + 清单 1 份", problems)
+    result.add("X0", "用例、清单与覆盖矩阵符合正式 Schema", FAIL if problems else PASS,
+               f"用例 {len(cases)} 条 + 清单 1 份 + 覆盖矩阵 1 份", problems)
 
 
 def run_checks(cases, manifest, source_map, matrix, result: Result) -> None:
-    _schema_checks(cases, manifest, result)
+    _schema_checks(cases, manifest, matrix, result)
     case_ids = [c.get("case_id") for c in cases]
 
     # X1 用例 ID 唯一

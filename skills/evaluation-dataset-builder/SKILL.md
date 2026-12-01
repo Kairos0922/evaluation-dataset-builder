@@ -3,7 +3,7 @@ name: evaluation-dataset-builder
 description: 为 Agent、Skill、API、工作流和其他软件系统规划、生成、审查、修复和维护评测数据集。当用户需要设计评测方案、构建业务场景与评测用例、制定用例判定标准和覆盖矩阵，或更新既有评测数据集时使用。
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # 评测数据集构建
@@ -226,6 +226,7 @@ metadata:
 | 阶段 7–8：定义交付物、做跨文件一致性检查 | `references/deliverable-contract.md` |
 | 阶段 7：执行质量审查、判定验收状态 | `references/quality-standard.md`；需要机器可读门禁与指标分组时再读 `references/quality-standard.yaml` |
 | 生成或校验用例、数据集清单 | `references/dataset-schema.json`、`references/dataset-manifest-schema.json` |
+| 生成或校验覆盖矩阵 | `references/coverage-matrix.schema.json` |
 | 统一术语、状态、机器字段 | `references/terminology.md` |
 | 产出离线数据集评价报告 | `references/ida-report.schema.json` |
 | 产出真实运行评价报告 | `references/era-report.schema.json` |
