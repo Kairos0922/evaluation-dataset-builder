@@ -1,0 +1,37 @@
+{
+  "dataset_id": "cloud-quota-admin",
+  "version": "0.1.0",
+  "sources": [
+    {
+      "source_id": "SRC-API-QUOTA",
+      "source_type": "system_documentation",
+      "title": "云盘配额管理 API 文档",
+      "version": "3.2",
+      "effective_date": "2026-09-01",
+      "authority": "产品团队正式发布",
+      "path": "PUT /quota; GET /quota/{user_id}",
+      "scope": "云盘配额管理 API 的调整与查询行为"
+    },
+    {
+      "source_id": "SRC-BR-QUOTA",
+      "source_type": "authoritative_policy",
+      "title": "配额管理业务规则",
+      "version": "1.4",
+      "effective_date": "2026-10-15",
+      "authority": "业务负责人已批准",
+      "path": "BR-04 / BR-05 / BR-06",
+      "scope": "云盘配额管理 API 的调整与查询行为"
+    },
+    {
+      "source_id": "SRC-CONC-ASSUME",
+      "source_type": "inference_assumption",
+      "title": "并发调整语义推断（本项目假设，未经确认）",
+      "version": "NOT PROVIDED",
+      "effective_date": null,
+      "authority": "无；仅为本项目假设",
+      "path": "datasets 说明文档不存在",
+      "scope": "云盘配额管理 API 的调整与查询行为"
+    }
+  ],
+  "schema_version": "1.0.0"
+}

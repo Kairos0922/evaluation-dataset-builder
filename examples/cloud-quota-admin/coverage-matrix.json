@@ -1,0 +1,54 @@
+{
+  "dataset_id": "cloud-quota-admin",
+  "version": "0.1.0",
+  "coverage_items": [
+    {
+      "coverage_item_id": "COV-BR04",
+      "dimension": "business_rule",
+      "value": "BR-04",
+      "case_ids": [
+        "QTA-003",
+        "QTA-004"
+      ],
+      "source_id": "SRC-BR-QUOTA"
+    },
+    {
+      "coverage_item_id": "COV-BR05",
+      "dimension": "business_rule",
+      "value": "BR-05",
+      "case_ids": [
+        "QTA-001",
+        "QTA-002"
+      ],
+      "source_id": "SRC-BR-QUOTA"
+    },
+    {
+      "coverage_item_id": "COV-BR06",
+      "dimension": "business_rule",
+      "value": "BR-06",
+      "case_ids": [
+        "QTA-006",
+        "QTA-007"
+      ],
+      "source_id": "SRC-BR-QUOTA"
+    },
+    {
+      "coverage_item_id": "COV-ISO",
+      "dimension": "permission_security",
+      "value": "tenant_isolation",
+      "case_ids": [
+        "QTA-005"
+      ],
+      "source_id": "SRC-API-QUOTA"
+    },
+    {
+      "coverage_item_id": "COV-CONC",
+      "dimension": "state_anomaly",
+      "value": "concurrency",
+      "case_ids": [
+        "QTA-008"
+      ],
+      "source_id": "SRC-CONC-ASSUME"
+    }
+  ]
+}
