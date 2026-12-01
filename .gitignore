@@ -1,0 +1,12 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local analysis output (CI writes here, nothing is tracked)
+artifacts/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
