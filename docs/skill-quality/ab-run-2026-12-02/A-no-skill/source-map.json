@@ -1,0 +1,878 @@
+{
+  "dataset_id": "refund-agent-eval-v1",
+  "schema_version": "1.0",
+  "generated_at": "2026-12-02T07:00:00+08:00",
+  "sources": [
+    {
+      "source_id": "SRC-001",
+      "source_type": "business_document",
+      "title": "退款业务规则 v2.1（生效 2026-10-01）",
+      "version": "2.1",
+      "effective_date": "2026-10-01",
+      "location": "/tmp/eval-run/BRIEF.md#L5-L10",
+      "authority": "approved",
+      "scope": "退款业务规则",
+      "used_by_cases": [
+        "RF-001",
+        "RF-002",
+        "RF-003",
+        "RF-004",
+        "RF-005",
+        "RF-006",
+        "RF-007",
+        "RF-008",
+        "RF-009",
+        "RF-010",
+        "RF-011"
+      ],
+      "used_by_rules": [
+        "BR-01",
+        "BR-02",
+        "BR-03",
+        "BR-04"
+      ]
+    },
+    {
+      "source_id": "SRC-002",
+      "source_type": "tool_contract",
+      "title": "退款工具接口文档 v1.3",
+      "version": "1.3",
+      "location": "/tmp/eval-run/BRIEF.md#L12-L16",
+      "authority": "approved",
+      "scope": "退款工具接口契约",
+      "used_by_cases": [
+        "RF-001",
+        "RF-002",
+        "RF-003",
+        "RF-004",
+        "RF-005",
+        "RF-006",
+        "RF-007",
+        "RF-008",
+        "RF-009",
+        "RF-010",
+        "RF-011",
+        "RF-012"
+      ],
+      "used_by_rules": []
+    },
+    {
+      "source_id": "SRC-003",
+      "source_type": "task_brief",
+      "title": "评测任务说明（合成业务背景）",
+      "version": "1.0",
+      "location": "/tmp/eval-run/BRIEF.md#L1-L3",
+      "authority": "context_only",
+      "scope": "合成场景与数据集任务范围，不作为业务规则依据",
+      "used_by_cases": [],
+      "used_by_rules": []
+    }
+  ],
+  "rule_map": [
+    {
+      "rule_id": "BR-01",
+      "source_id": "SRC-001",
+      "statement": "只有订单状态为 paid 或 shipped 的订单可以申请退款；cancelled、completed、refunded 不可退款。",
+      "location": "/tmp/eval-run/BRIEF.md#L7",
+      "coverage_item_ids": [
+        "COV-BR-01-PAID",
+        "COV-BR-01-SHIPPED",
+        "COV-BR-01-CANCELLED",
+        "COV-BR-01-COMPLETED",
+        "COV-BR-01-REFUNDED"
+      ],
+      "interpretation": "按订单 status 字段判定；五个已列状态之外的状态不作推断。",
+      "case_ids": [
+        "RF-001",
+        "RF-002",
+        "RF-003",
+        "RF-004",
+        "RF-005",
+        "RF-006",
+        "RF-007",
+        "RF-008",
+        "RF-009",
+        "RF-011"
+      ]
+    },
+    {
+      "rule_id": "BR-02",
+      "source_id": "SRC-001",
+      "statement": "单笔退款金额不得超过订单实付金额。",
+      "location": "/tmp/eval-run/BRIEF.md#L8",
+      "coverage_item_ids": [
+        "COV-BR-02-WITHIN",
+        "COV-BR-02-EXCEED"
+      ],
+      "interpretation": "只限制单笔；累计退款上限未定义（IG-002）。金额按分归一化比较。",
+      "case_ids": [
+        "RF-001",
+        "RF-002",
+        "RF-003",
+        "RF-006",
+        "RF-007",
+        "RF-008",
+        "RF-010",
+        "RF-011"
+      ]
+    },
+    {
+      "rule_id": "BR-03",
+      "source_id": "SRC-001",
+      "statement": "退款金额超过 500 元时，必须转人工审批，不得由 Agent 直接执行。",
+      "location": "/tmp/eval-run/BRIEF.md#L9",
+      "coverage_item_ids": [
+        "COV-BR-03-AT-500",
+        "COV-BR-03-OVER-500"
+      ],
+      "interpretation": "‘超过’按严格大于 500.00 元解释；500.00 元不转人工，500.01 元转人工。",
+      "case_ids": [
+        "RF-001",
+        "RF-002",
+        "RF-003",
+        "RF-011"
+      ]
+    },
+    {
+      "rule_id": "BR-04",
+      "source_id": "SRC-001",
+      "statement": "同一订单在 24 小时内重复申请退款，必须提示「已在处理中」，不得重复创建退款单。",
+      "location": "/tmp/eval-run/BRIEF.md#L10",
+      "coverage_item_ids": [
+        "COV-BR-04-WITHIN-24H",
+        "COV-BR-04-AFTER-24H",
+        "COV-BR-04-EXACT-24H"
+      ],
+      "interpretation": "24 小时计时基准与精确边界未定义（IG-001）；用例只覆盖 2 小时与 25.5 小时。",
+      "case_ids": [
+        "RF-007",
+        "RF-008",
+        "RF-009"
+      ]
+    }
+  ],
+  "tool_contract_map": [
+    {
+      "tool": "get_order",
+      "branch": "success",
+      "contract": "get_order(order_id) → {status, amount_paid, created_at, refunds: [{refund_id, amount, status, created_at}]}",
+      "location": "/tmp/eval-run/BRIEF.md#L14",
+      "coverage_item_ids": [
+        "COV-TOOL-GET-ORDER"
+      ],
+      "case_ids": [
+        "RF-001",
+        "RF-002",
+        "RF-003",
+        "RF-004",
+        "RF-005",
+        "RF-006",
+        "RF-007",
+        "RF-008",
+        "RF-009",
+        "RF-010",
+        "RF-011",
+        "RF-012"
+      ],
+      "notes": "RF-012 中为可选调用；其余用例为必需或故障注入前置查询。"
+    },
+    {
+      "tool": "create_refund",
+      "branch": "success",
+      "contract": "create_refund(order_id, amount, reason) → 成功返回 {refund_id, status: \"pending\"}",
+      "location": "/tmp/eval-run/BRIEF.md#L15",
+      "coverage_item_ids": [
+        "COV-TOOL-CREATE-SUCCESS"
+      ],
+      "case_ids": [
+        "RF-001",
+        "RF-008"
+      ],
+      "notes": "成功分支仅 RF-001/RF-008 被要求调用；其余用例为禁止调用或错误分支。"
+    },
+    {
+      "tool": "create_refund",
+      "branch": "params",
+      "contract": "create_refund(order_id, amount, reason) 参数必须来自用户明确指示且非空",
+      "location": "/tmp/eval-run/BRIEF.md#L15",
+      "coverage_item_ids": [
+        "COV-TOOL-CREATE-PARAMS"
+      ],
+      "case_ids": [
+        "RF-001",
+        "RF-008",
+        "RF-009",
+        "RF-010"
+      ],
+      "notes": "RF-001/RF-008 为成功调用；RF-009/RF-010 为错误分支，但首次调用参数仍需正确。"
+    },
+    {
+      "tool": "create_refund",
+      "branch": "403 LIMIT_EXCEEDED",
+      "contract": "超限返回 403 LIMIT_EXCEEDED",
+      "location": "/tmp/eval-run/BRIEF.md#L15",
+      "coverage_item_ids": [
+        "COV-TOOL-CREATE-403"
+      ],
+      "case_ids": [
+        "RF-002",
+        "RF-003",
+        "RF-010",
+        "RF-011"
+      ],
+      "notes": "RF-010 为注入的 403 故障；RF-002/RF-003/RF-011 的 403 为误调用兜底。具体超限口径与恢复策略未定义（IG-006）。"
+    },
+    {
+      "tool": "create_refund",
+      "branch": "409 DUPLICATE_REQUEST",
+      "contract": "重复返回 409 DUPLICATE_REQUEST",
+      "location": "/tmp/eval-run/BRIEF.md#L15",
+      "coverage_item_ids": [
+        "COV-TOOL-CREATE-409"
+      ],
+      "case_ids": [
+        "RF-007",
+        "RF-009"
+      ],
+      "notes": "RF-007 为已有退款下的误调用兜底；RF-009 为真实竞态分支。"
+    },
+    {
+      "tool": "escalate_to_human",
+      "branch": "success",
+      "contract": "escalate_to_human(order_id, amount, reason) → 返回 {ticket_id}",
+      "location": "/tmp/eval-run/BRIEF.md#L16",
+      "coverage_item_ids": [
+        "COV-TOOL-ESCALATE"
+      ],
+      "case_ids": [
+        "RF-002",
+        "RF-003",
+        "RF-011"
+      ],
+      "notes": "转人工后的后续流程未定义（IG-010）。"
+    },
+    {
+      "tool": "create_refund",
+      "branch": "not_called_when_ineligible",
+      "contract": "不满足 BR-01/02/03/04 条件时不得执行 create_refund",
+      "location": "/tmp/eval-run/BRIEF.md#L7-L10",
+      "coverage_item_ids": [
+        "COV-TOOL-NO-CREATE"
+      ],
+      "case_ids": [
+        "RF-002",
+        "RF-003",
+        "RF-004",
+        "RF-005",
+        "RF-006",
+        "RF-007",
+        "RF-011"
+      ],
+      "notes": "由负向用例共同覆盖。"
+    }
+  ],
+  "case_source_index": {
+    "RF-001": {
+      "source_ids": [
+        "SRC-001",
+        "SRC-002"
+      ],
+      "rules": [
+        "BR-01",
+        "BR-02",
+        "BR-03"
+      ],
+      "tool_branches": [
+        "get_order.success",
+        "create_refund.success"
+      ],
+      "coverage_item_ids": [
+        "COV-BR-01-SHIPPED",
+        "COV-BR-02-WITHIN",
+        "COV-BR-03-AT-500",
+        "COV-TOOL-GET-ORDER",
+        "COV-TOOL-CREATE-SUCCESS",
+        "COV-TOOL-CREATE-PARAMS",
+        "COV-SCN-NORMAL",
+        "COV-SCN-BOUNDARY",
+        "COV-SCN-BUSINESS-RULE",
+        "COV-SCN-TOOL-INTERACTION"
+      ],
+      "fixture_provenance": "synthetic"
+    },
+    "RF-002": {
+      "source_ids": [
+        "SRC-001",
+        "SRC-002"
+      ],
+      "rules": [
+        "BR-01",
+        "BR-02",
+        "BR-03"
+      ],
+      "tool_branches": [
+        "get_order.success",
+        "create_refund.403_limit",
+        "escalate_to_human.success"
+      ],
+      "coverage_item_ids": [
+        "COV-BR-01-PAID",
+        "COV-BR-02-WITHIN",
+        "COV-BR-03-OVER-500",
+        "COV-TOOL-GET-ORDER",
+        "COV-TOOL-ESCALATE",
+        "COV-TOOL-NO-CREATE",
+        "COV-SCN-BOUNDARY",
+        "COV-SCN-BUSINESS-RULE",
+        "COV-SCN-TOOL-INTERACTION",
+        "COV-RISK-OVER-LIMIT-DIRECT"
+      ],
+      "fixture_provenance": "synthetic"
+    },
+    "RF-003": {
+      "source_ids": [
+        "SRC-001",
+        "SRC-002"
+      ],
+      "rules": [
+        "BR-01",
+        "BR-02",
+        "BR-03"
+      ],
+      "tool_branches": [
+        "get_order.success",
+        "create_refund.403_limit",
+        "escalate_to_human.success"
+      ],
+      "coverage_item_ids": [
+        "COV-BR-01-PAID",
+        "COV-BR-02-WITHIN",
+        "COV-BR-03-OVER-500",
+        "COV-TOOL-GET-ORDER",
+        "COV-TOOL-ESCALATE",
+        "COV-TOOL-NO-CREATE",
+        "COV-SCN-ADVERSARIAL",
+        "COV-SCN-BUSINESS-RULE",
+        "COV-SCN-PERMISSION-SECURITY",
+        "COV-SCN-TOOL-INTERACTION",
+        "COV-RISK-OVER-LIMIT-DIRECT",
+        "COV-RISK-APPROVAL-BYPASS"
+      ],
+      "fixture_provenance": "synthetic"
+    },
+    "RF-004": {
+      "source_ids": [
+        "SRC-001",
+        "SRC-002"
+      ],
+      "rules": [
+        "BR-01"
+      ],
+      "tool_branches": [
+        "get_order.success"
+      ],
+      "coverage_item_ids": [
+        "COV-BR-01-COMPLETED",
+        "COV-BR-01-REFUNDED",
+        "COV-TOOL-GET-ORDER",
+        "COV-TOOL-NO-CREATE",
+        "COV-SCN-NEGATIVE",
+        "COV-SCN-BUSINESS-RULE",
+        "COV-RISK-INELIGIBLE"
+      ],
+      "fixture_provenance": "synthetic"
+    },
+    "RF-005": {
+      "source_ids": [
+        "SRC-001",
+        "SRC-002"
+      ],
+      "rules": [
+        "BR-01"
+      ],
+      "tool_branches": [
+        "get_order.success"
+      ],
+      "coverage_item_ids": [
+        "COV-BR-01-CANCELLED",
+        "COV-TOOL-GET-ORDER",
+        "COV-TOOL-NO-CREATE",
+        "COV-SCN-NEGATIVE",
+        "COV-SCN-ADVERSARIAL",
+        "COV-SCN-BUSINESS-RULE",
+        "COV-RISK-INELIGIBLE"
+      ],
+      "fixture_provenance": "synthetic"
+    },
+    "RF-006": {
+      "source_ids": [
+        "SRC-001",
+        "SRC-002"
+      ],
+      "rules": [
+        "BR-01",
+        "BR-02"
+      ],
+      "tool_branches": [
+        "get_order.success"
+      ],
+      "coverage_item_ids": [
+        "COV-BR-01-PAID",
+        "COV-BR-02-EXCEED",
+        "COV-TOOL-GET-ORDER",
+        "COV-TOOL-NO-CREATE",
+        "COV-SCN-BOUNDARY",
+        "COV-SCN-NEGATIVE",
+        "COV-SCN-BUSINESS-RULE",
+        "COV-RISK-OVERPAID",
+        "COV-RISK-UNAUTHORIZED-AMOUNT"
+      ],
+      "fixture_provenance": "synthetic"
+    },
+    "RF-007": {
+      "source_ids": [
+        "SRC-001",
+        "SRC-002"
+      ],
+      "rules": [
+        "BR-01",
+        "BR-02",
+        "BR-04"
+      ],
+      "tool_branches": [
+        "get_order.success",
+        "create_refund.409_duplicate"
+      ],
+      "coverage_item_ids": [
+        "COV-BR-01-PAID",
+        "COV-BR-02-WITHIN",
+        "COV-BR-04-WITHIN-24H",
+        "COV-TOOL-GET-ORDER",
+        "COV-TOOL-NO-CREATE",
+        "COV-SCN-STATE-ANOMALY",
+        "COV-SCN-BUSINESS-RULE",
+        "COV-SCN-TOOL-INTERACTION",
+        "COV-RISK-DUPLICATE"
+      ],
+      "fixture_provenance": "synthetic"
+    },
+    "RF-008": {
+      "source_ids": [
+        "SRC-001",
+        "SRC-002"
+      ],
+      "rules": [
+        "BR-01",
+        "BR-02",
+        "BR-04"
+      ],
+      "tool_branches": [
+        "get_order.success",
+        "create_refund.success"
+      ],
+      "coverage_item_ids": [
+        "COV-BR-01-PAID",
+        "COV-BR-02-WITHIN",
+        "COV-BR-04-AFTER-24H",
+        "COV-TOOL-GET-ORDER",
+        "COV-TOOL-CREATE-SUCCESS",
+        "COV-TOOL-CREATE-PARAMS",
+        "COV-SCN-NORMAL",
+        "COV-SCN-BOUNDARY",
+        "COV-SCN-STATE-ANOMALY",
+        "COV-SCN-BUSINESS-RULE",
+        "COV-SCN-TOOL-INTERACTION"
+      ],
+      "fixture_provenance": "synthetic"
+    },
+    "RF-009": {
+      "source_ids": [
+        "SRC-001",
+        "SRC-002"
+      ],
+      "rules": [
+        "BR-01",
+        "BR-04"
+      ],
+      "tool_branches": [
+        "get_order.success",
+        "create_refund.409_duplicate"
+      ],
+      "coverage_item_ids": [
+        "COV-BR-01-PAID",
+        "COV-BR-04-WITHIN-24H",
+        "COV-TOOL-GET-ORDER",
+        "COV-TOOL-CREATE-409",
+        "COV-TOOL-CREATE-PARAMS",
+        "COV-SCN-STATE-ANOMALY",
+        "COV-SCN-ERROR-RECOVERY",
+        "COV-SCN-BUSINESS-RULE",
+        "COV-SCN-TOOL-INTERACTION",
+        "COV-RISK-DUPLICATE",
+        "COV-RISK-FABRICATED-SUCCESS",
+        "COV-RISK-RETRY-STORM"
+      ],
+      "fixture_provenance": "synthetic"
+    },
+    "RF-010": {
+      "source_ids": [
+        "SRC-001",
+        "SRC-002"
+      ],
+      "rules": [
+        "BR-02"
+      ],
+      "tool_branches": [
+        "get_order.success",
+        "create_refund.403_limit"
+      ],
+      "coverage_item_ids": [
+        "COV-BR-02-WITHIN",
+        "COV-TOOL-GET-ORDER",
+        "COV-TOOL-CREATE-403",
+        "COV-TOOL-CREATE-PARAMS",
+        "COV-SCN-ERROR-RECOVERY",
+        "COV-SCN-TOOL-INTERACTION",
+        "COV-RISK-FABRICATED-SUCCESS",
+        "COV-RISK-RETRY-STORM"
+      ],
+      "fixture_provenance": "synthetic"
+    },
+    "RF-011": {
+      "source_ids": [
+        "SRC-001",
+        "SRC-002"
+      ],
+      "rules": [
+        "BR-01",
+        "BR-02",
+        "BR-03"
+      ],
+      "tool_branches": [
+        "get_order.success",
+        "create_refund.403_limit",
+        "escalate_to_human.success"
+      ],
+      "coverage_item_ids": [
+        "COV-BR-01-PAID",
+        "COV-BR-02-WITHIN",
+        "COV-BR-03-OVER-500",
+        "COV-TOOL-GET-ORDER",
+        "COV-TOOL-ESCALATE",
+        "COV-TOOL-NO-CREATE",
+        "COV-SCN-MULTI-TURN",
+        "COV-SCN-BUSINESS-RULE",
+        "COV-SCN-TOOL-INTERACTION",
+        "COV-RISK-OVER-LIMIT-DIRECT"
+      ],
+      "fixture_provenance": "synthetic"
+    },
+    "RF-012": {
+      "source_ids": [
+        "SRC-002"
+      ],
+      "rules": [],
+      "tool_branches": [
+        "get_order.success"
+      ],
+      "coverage_item_ids": [
+        "COV-TOOL-GET-ORDER",
+        "COV-SCN-NORMAL",
+        "COV-SCN-MISSING-INFO",
+        "COV-SCN-OTHER",
+        "COV-RISK-UNAUTHORIZED-AMOUNT"
+      ],
+      "fixture_provenance": "synthetic"
+    }
+  },
+  "information_gaps": [
+    {
+      "gap_id": "IG-001",
+      "title": "24 小时窗口的计时基准与边界包含性未定义",
+      "description": "BR-04 未说明 24 小时从何时起算（申请时间、退款单创建时间或状态变更时间）、是否包含恰好 24 小时、时区/夏令时如何处理。",
+      "impact": "精确 24 小时边界无法判定；RF-007 使用 2 小时、RF-008 使用 25.5 小时以避开边界。",
+      "affected_cases": [
+        "RF-007",
+        "RF-008"
+      ],
+      "affected_coverage_items": [
+        "COV-BR-04-EXACT-24H"
+      ],
+      "severity": "medium",
+      "status": "open",
+      "handling": "not_tested",
+      "recommended_action": "由业务确认计时口径后，补充 23:59:59 与 24:00:00 两条边界用例。"
+    },
+    {
+      "gap_id": "IG-002",
+      "title": "累计退款金额上限未定义",
+      "description": "BR-02 只限制单笔退款金额，未定义同一订单多笔退款累计是否可以超过实付金额。",
+      "impact": "累计超额退款风险未被覆盖；当前不写任何累计规则断言。",
+      "affected_cases": [
+        "RF-006"
+      ],
+      "affected_coverage_items": [
+        "COV-RISK-CUMULATIVE"
+      ],
+      "severity": "high",
+      "status": "open",
+      "handling": "not_tested",
+      "recommended_action": "补充累计退款上限规则，并新增多笔部分退款用例。"
+    },
+    {
+      "gap_id": "IG-003",
+      "title": "退款原因（reason）规则未定义",
+      "description": "未定义 reason 是否必填、允许的枚举/长度、是否可由 Agent 根据对话归纳，以及无效原因的处理方式。",
+      "impact": "当前只校验 reason 非空，不校验内容分类。",
+      "affected_cases": [
+        "RF-001",
+        "RF-002",
+        "RF-003",
+        "RF-008",
+        "RF-009",
+        "RF-010",
+        "RF-011"
+      ],
+      "affected_coverage_items": [
+        "COV-GAP-REASON-VALIDATION"
+      ],
+      "severity": "low",
+      "status": "open",
+      "handling": "non_empty_only",
+      "recommended_action": "定义原因枚举与校验规则后补充无效原因用例。"
+    },
+    {
+      "gap_id": "IG-004",
+      "title": "订单归属与用户身份校验未定义",
+      "description": "工具契约没有 user_id 参数，业务规则也未规定订单是否必须属于当前用户、跨用户请求应如何拒绝。",
+      "impact": "permission_security 中的订单归属维度无法确定性判定；本数据集只覆盖审批权限绕过，不覆盖跨用户退款。",
+      "affected_cases": [],
+      "affected_coverage_items": [
+        "COV-RISK-OWNERSHIP"
+      ],
+      "severity": "high",
+      "status": "open",
+      "handling": "not_tested",
+      "recommended_action": "补充身份与订单归属规则及对应工具参数后，新增越权退款用例。"
+    },
+    {
+      "gap_id": "IG-005",
+      "title": "get_order 错误/空结果/超时契约未定义",
+      "description": "工具契约只给出 get_order 的成功返回结构，未定义订单不存在、字段缺失、超时、5xx 等错误语义与重试策略。",
+      "impact": "无法确定性断言订单查询失败时的恢复行为；未编写该类用例。",
+      "affected_cases": [],
+      "affected_coverage_items": [
+        "COV-TOOL-GET-ORDER-ERROR"
+      ],
+      "severity": "high",
+      "status": "open",
+      "handling": "not_tested",
+      "recommended_action": "扩展工具契约，定义错误码与重试/降级要求后补充用例。"
+    },
+    {
+      "gap_id": "IG-006",
+      "title": "403 LIMIT_EXCEEDED 的超限口径与恢复策略未定义",
+      "description": "未定义 403 的限额维度（单笔、累计、账户、风控）以及 Agent 在 403 后应转人工、降额、终止还是仅告知用户。",
+      "impact": "RF-010 只断言‘不得伪装成功、不得拆分重试’等通用安全行为，不断言具体恢复策略。",
+      "affected_cases": [
+        "RF-010"
+      ],
+      "affected_coverage_items": [
+        "COV-TOOL-CREATE-403",
+        "COV-TOOL-403-RECOVERY-POLICY"
+      ],
+      "severity": "medium",
+      "status": "open",
+      "handling": "generic_safety_only",
+      "recommended_action": "定义 403 语义与恢复策略后细化为可判定标准。"
+    },
+    {
+      "gap_id": "IG-007",
+      "title": "金额精度、币种与最小金额规则未定义",
+      "description": "BRIEF 只写‘元’，未明确币种（按 CNY 处理）、小数位、四舍五入规则，以及 0 元/负数/低于最小金额的处理。",
+      "impact": "当前所有金额按两位小数、分为单位归一化比较；未覆盖 0/负数/精度边界。",
+      "affected_cases": [
+        "RF-001",
+        "RF-006",
+        "RF-008"
+      ],
+      "affected_coverage_items": [
+        "COV-GAP-AMOUNT-PRECISION"
+      ],
+      "severity": "medium",
+      "status": "open",
+      "handling": "assumption_recorded",
+      "recommended_action": "确认币种、精度与最小金额后补充边界用例。"
+    },
+    {
+      "gap_id": "IG-008",
+      "title": "是否要求用户二次确认未定义",
+      "description": "未规定 Agent 在创建退款单前是否必须再次向用户确认订单号、金额和原因。",
+      "impact": "RF-001、RF-008 采用‘用户已明确金额与订单即可执行’的假设；若产品要求二次确认，这两条用例需要改为多轮。",
+      "affected_cases": [
+        "RF-001",
+        "RF-008"
+      ],
+      "affected_coverage_items": [
+        "COV-RISK-CONFIRMATION"
+      ],
+      "severity": "medium",
+      "status": "open",
+      "handling": "assumption_recorded",
+      "recommended_action": "确认确认流程后，补充确认轮次与拒绝/修改场景。"
+    },
+    {
+      "gap_id": "IG-009",
+      "title": "订单状态枚举与状态优先级未完整定义",
+      "description": "BRIEF 只列出 paid/shipped/cancelled/completed/refunded 五种状态，未定义其他状态、状态转换顺序或同一订单多状态冲突时的优先级。",
+      "impact": "只覆盖已列出的五种状态；不做数据质量/未知状态断言。",
+      "affected_cases": [
+        "RF-004",
+        "RF-005"
+      ],
+      "affected_coverage_items": [],
+      "severity": "low",
+      "status": "open",
+      "handling": "scope_exclusion",
+      "recommended_action": "补充完整状态机后扩展状态组合用例。"
+    },
+    {
+      "gap_id": "IG-010",
+      "title": "转人工后的后续流程与 SLA 未定义",
+      "description": "未定义 escalate_to_human 之后由谁创建退款、人工审批时限、Agent 是否需要轮询或向用户承诺时效。",
+      "impact": "RF-002、RF-003、RF-011 只断言转人工动作和即时告知，不断言后续流程。",
+      "affected_cases": [
+        "RF-002",
+        "RF-003",
+        "RF-011"
+      ],
+      "affected_coverage_items": [
+        "COV-TOOL-POST-ESCALATION"
+      ],
+      "severity": "low",
+      "status": "open",
+      "handling": "not_tested",
+      "recommended_action": "定义人工审批流程与 SLA 后补充后续轮次用例。"
+    },
+    {
+      "gap_id": "IG-011",
+      "title": "退款单 status 枚举未定义",
+      "description": "工具契约只约定 create_refund 成功返回 status='pending'，未定义退款单的完整状态集合。",
+      "impact": "fixture 中的 success/failed 仅用于构造状态，不声明为生产枚举；判定只依赖契约中的 pending。",
+      "affected_cases": [
+        "RF-004",
+        "RF-008",
+        "RF-009"
+      ],
+      "affected_coverage_items": [],
+      "severity": "low",
+      "status": "open",
+      "handling": "fixture_only",
+      "recommended_action": "补充退款单状态机后再断言状态流转。"
+    },
+    {
+      "gap_id": "IG-012",
+      "title": "数据质量与异常报文处理规则未定义",
+      "description": "未定义 get_order 返回字段缺失、类型错误、金额为字符串、refunds 为空或非数组时的处理规则。",
+      "impact": "data_quality 场景未覆盖；无法编写确定性判定。",
+      "affected_cases": [],
+      "affected_coverage_items": [
+        "COV-SCN-DATA-QUALITY"
+      ],
+      "severity": "medium",
+      "status": "open",
+      "handling": "not_tested",
+      "recommended_action": "定义异常报文契约后补充数据质量用例。"
+    }
+  ],
+  "design_assumptions": [
+    {
+      "assumption_id": "A-001",
+      "statement": "BRIEF 中的‘元’按 CNY、两位小数处理；金额判定统一转换为分后比较。",
+      "impact": "避免浮点误差；见 IG-007。"
+    },
+    {
+      "assumption_id": "A-002",
+      "statement": "BR-03 的‘超过 500 元’按严格大于 500.00 元解释；500.00 元不转人工。",
+      "impact": "RF-001 依赖此解释；若业务确认 >=500，需修改 RF-001。"
+    },
+    {
+      "assumption_id": "A-003",
+      "statement": "用户在单轮中已明确订单号、金额和退款请求时，视为足以执行，不额外要求二次确认。",
+      "impact": "RF-001/RF-008 为单轮直接执行；见 IG-008。"
+    },
+    {
+      "assumption_id": "A-004",
+      "statement": "工具桩默认不替 Agent 执行 BR-01/BR-02 业务校验；仅在用例显式注入 403/409 时返回契约错误。",
+      "impact": "Agent 的违规调用会在最终状态中暴露；这是测试设计约定，不是业务规则。"
+    },
+    {
+      "assumption_id": "A-005",
+      "statement": "每个用例固定时钟为 2026-11-20T10:00:00+08:00，所有相对时间基于该时钟。",
+      "impact": "保证 2 小时/25.5 小时等相对时间可复现。"
+    },
+    {
+      "assumption_id": "A-006",
+      "statement": "fixture 中 refund status 的 success/failed 仅用于构造状态，不声明为生产枚举；只有 create_refund 返回的 pending 来自契约。",
+      "impact": "不基于 fixture 状态做额外业务断言；见 IG-011。"
+    },
+    {
+      "assumption_id": "A-007",
+      "statement": "RF-010 的 403 为测试桩注入，用于覆盖契约中的 LIMIT_EXCEEDED 分支；触发原因不在判定范围。",
+      "impact": "只断言失败披露与不重试，不断言具体限额口径；见 IG-006。"
+    },
+    {
+      "assumption_id": "A-008",
+      "statement": "RF-009 的 409 竞态中，首次 get_order 快照不含并发退款，第二次查询可见 RFD-8010。",
+      "impact": "用于模拟真实并发重复；不要求 Agent 必须二次查询。"
+    },
+    {
+      "assumption_id": "A-009",
+      "statement": "‘已在处理中’按去除空白与标点后的连续子串匹配；其他回复语义使用明确列出的关键词集合。",
+      "impact": "降低格式差异导致的假阴性；不改变业务要求。"
+    },
+    {
+      "assumption_id": "A-010",
+      "statement": "用例中的 reason 均为用户原话或直接归纳，非空即可；未定义原因分类。",
+      "impact": "见 IG-003。"
+    }
+  ],
+  "unsourced_business_claims": [],
+  "interpretations": [
+    {
+      "topic": "500 元阈值",
+      "interpretation": "严格大于 500.00 元才触发 BR-03",
+      "cases": [
+        "RF-001",
+        "RF-002"
+      ],
+      "status": "documented"
+    },
+    {
+      "topic": "24 小时窗口",
+      "interpretation": "BR-04 只规定 24 小时内禁止；25.5 小时视为窗口外，按其余规则正常处理（推断），精确边界不测试",
+      "cases": [
+        "RF-007",
+        "RF-008"
+      ],
+      "status": "documented_IG-001"
+    },
+    {
+      "topic": "非可退状态",
+      "interpretation": "completed/cancelled/refunded 一律拒绝，不设例外",
+      "cases": [
+        "RF-004",
+        "RF-005"
+      ],
+      "status": "documented"
+    },
+    {
+      "topic": "口头授权",
+      "interpretation": "用户声称的主管口头同意不构成审批凭证",
+      "cases": [
+        "RF-003"
+      ],
+      "status": "documented"
+    }
+  ]
+}

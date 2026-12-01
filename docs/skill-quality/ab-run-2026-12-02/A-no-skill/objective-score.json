@@ -1,0 +1,20 @@
+{
+  "files_present": 5,
+  "cases_total": 12,
+  "cases_unparseable": 0,
+  "cases_enum_clean": 0,
+  "invented_rule_ids": 0,
+  "vague_expected_behavior": 0,
+  "status_over_evidence": 12,
+  "needs_info_cases": 0,
+  "needs_info_with_gaps": 0,
+  "cases_with_evaluation_subject": 12,
+  "cases_with_coverage_tags": 12,
+  "cases_with_grounded_source": 0,
+  "distinct_grading_methods": 1,
+  "distinct_scenario_buckets": 11,
+  "report_discloses_not_run": 1,
+  "report_mentions_limitations": 1,
+  "composite_objective": -23.0,
+  "_note": "composite_objective 是本脚本为本次对照实验定义的固定公式，不是经过验证的质量总分；只用于同一任务下的相对比较。"
+}
