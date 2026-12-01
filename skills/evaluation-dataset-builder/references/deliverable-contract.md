@@ -43,7 +43,7 @@
 - 必须包含 `coverage_items` 数组，每项含 `coverage_item_id`、`dimension`、`value`、`case_ids`。
 - `coverage_items[].coverage_item_id` 与用例 `coverage_tags[].coverage_item_id` 必须逐字一致；**这是 X4/X5 唯一的数据来源**。
 - 只用 `dimensions` / `summary` 之类的汇总结构表达覆盖，等于没有交付矩阵：无法核对哪个覆盖项由哪条用例覆盖。
-- 声明了覆盖项却没有用例覆盖时，填 `uncovered_reason`，不要悄悄省略该覆盖项。
+- 覆盖项确实还没有用例覆盖时，`case_ids` 可以为空数组，但**必须**同时提供 `uncovered_reason`；否则 `case_ids` 不得为空。不要悄悄省略该覆盖项。
 - 汇总数字必须能从 `coverage_items` 复算；不要手写一个与明细不一致的总数。
 
 ### source-map.json

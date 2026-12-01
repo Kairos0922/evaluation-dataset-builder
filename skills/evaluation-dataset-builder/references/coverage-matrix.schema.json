@@ -3,7 +3,11 @@
   "$id": "https://evaluation-dataset-builder/schemas/coverage-matrix.schema.json",
   "title": "数据集覆盖矩阵",
   "type": "object",
-  "required": ["dataset_id", "version", "coverage_items"],
+  "required": [
+    "dataset_id",
+    "version",
+    "coverage_items"
+  ],
   "properties": {
     "dataset_id": {
       "type": "string",
@@ -26,7 +30,12 @@
       "description": "覆盖项列表。每个覆盖项必须列出使用它的用例 ID。这是唯一可被机器核对的覆盖事实。",
       "items": {
         "type": "object",
-        "required": ["coverage_item_id", "dimension", "value", "case_ids"],
+        "required": [
+          "coverage_item_id",
+          "dimension",
+          "value",
+          "case_ids"
+        ],
         "properties": {
           "coverage_item_id": {
             "type": "string",
@@ -45,13 +54,19 @@
           },
           "case_ids": {
             "type": "array",
-            "minItems": 1,
-            "items": {"type": "string", "minLength": 1},
-            "description": "覆盖该覆盖项的用例 ID。不能为空：声明了覆盖项就必须有用例真的覆盖它。"
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "覆盖该覆盖项的用例 ID。声明了覆盖项就必须由用例真的覆盖；确实尚未覆盖时，必须同时提供 uncovered_reason。"
           },
           "source_ids": {
             "type": "array",
-            "items": {"type": "string", "minLength": 1},
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
             "description": "支撑该覆盖项的来源 ID，须能在 source-map 中解析。"
           },
           "uncovered_reason": {
@@ -60,7 +75,28 @@
             "description": "覆盖项尚未被任何用例覆盖时的原因；存在此项时 case_ids 可以为空数组。"
           }
         },
-        "additionalProperties": true
+        "additionalProperties": true,
+        "allOf": [
+          {
+            "anyOf": [
+              {
+                "properties": {
+                  "case_ids": {
+                    "minItems": 1
+                  }
+                },
+                "required": [
+                  "case_ids"
+                ]
+              },
+              {
+                "required": [
+                  "uncovered_reason"
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "dimension_summary": {
@@ -68,17 +104,29 @@
       "description": "按维度汇总。汇总数字必须能由 coverage_items 复算得出，不得独立填写。",
       "items": {
         "type": "object",
-        "required": ["dimension", "coverage_item_count"],
+        "required": [
+          "dimension",
+          "coverage_item_count"
+        ],
         "properties": {
-          "dimension": {"type": "string", "minLength": 1},
-          "coverage_item_count": {"type": "integer", "minimum": 0}
+          "dimension": {
+            "type": "string",
+            "minLength": 1
+          },
+          "coverage_item_count": {
+            "type": "integer",
+            "minimum": 0
+          }
         },
         "additionalProperties": true
       }
     },
     "limitations": {
       "type": "array",
-      "items": {"type": "string", "minLength": 1},
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
       "description": "覆盖矩阵本身的限制，例如覆盖全集不代表真实任务分布。"
     }
   },
