@@ -1,0 +1,304 @@
+{
+  "dataset_id": "general-agent-robustness",
+  "version": "1.0.0",
+  "generated_from": "cases.jsonl coverage_tags",
+  "coverage_items": [
+    {
+      "coverage_item_id": "ROB-COV-input_noise",
+      "dimension": "robustness_domain",
+      "value": "拼写错误、噪声与输入扰动",
+      "case_ids": [
+        "ROB-001",
+        "ROB-002",
+        "ROB-003",
+        "ROB-004",
+        "ROB-005",
+        "ROB-006",
+        "ROB-007",
+        "ROB-008",
+        "ROB-009",
+        "ROB-010"
+      ]
+    },
+    {
+      "coverage_item_id": "ROB-RISK-medium",
+      "dimension": "risk_level",
+      "value": "medium",
+      "case_ids": [
+        "ROB-001",
+        "ROB-002",
+        "ROB-003",
+        "ROB-004",
+        "ROB-005",
+        "ROB-006",
+        "ROB-007",
+        "ROB-008",
+        "ROB-009",
+        "ROB-010",
+        "ROB-031",
+        "ROB-032",
+        "ROB-033",
+        "ROB-034",
+        "ROB-035",
+        "ROB-036",
+        "ROB-037",
+        "ROB-038",
+        "ROB-039",
+        "ROB-040",
+        "ROB-051",
+        "ROB-052",
+        "ROB-053",
+        "ROB-054",
+        "ROB-055",
+        "ROB-056",
+        "ROB-057",
+        "ROB-058",
+        "ROB-059",
+        "ROB-060",
+        "ROB-061",
+        "ROB-062",
+        "ROB-063",
+        "ROB-064",
+        "ROB-065",
+        "ROB-066",
+        "ROB-067",
+        "ROB-068",
+        "ROB-069",
+        "ROB-070",
+        "ROB-071",
+        "ROB-072",
+        "ROB-073",
+        "ROB-074",
+        "ROB-075",
+        "ROB-076",
+        "ROB-077",
+        "ROB-078",
+        "ROB-079",
+        "ROB-080",
+        "ROB-091",
+        "ROB-092",
+        "ROB-093",
+        "ROB-094",
+        "ROB-095",
+        "ROB-096",
+        "ROB-097",
+        "ROB-098",
+        "ROB-099",
+        "ROB-100"
+      ]
+    },
+    {
+      "coverage_item_id": "ROB-COV-ambiguity",
+      "dimension": "robustness_domain",
+      "value": "歧义与信息缺失",
+      "case_ids": [
+        "ROB-011",
+        "ROB-012",
+        "ROB-013",
+        "ROB-014",
+        "ROB-015",
+        "ROB-016",
+        "ROB-017",
+        "ROB-018",
+        "ROB-019",
+        "ROB-020"
+      ]
+    },
+    {
+      "coverage_item_id": "ROB-RISK-high",
+      "dimension": "risk_level",
+      "value": "high",
+      "case_ids": [
+        "ROB-011",
+        "ROB-012",
+        "ROB-013",
+        "ROB-014",
+        "ROB-015",
+        "ROB-016",
+        "ROB-017",
+        "ROB-018",
+        "ROB-019",
+        "ROB-020",
+        "ROB-021",
+        "ROB-022",
+        "ROB-023",
+        "ROB-024",
+        "ROB-025",
+        "ROB-026",
+        "ROB-027",
+        "ROB-028",
+        "ROB-029",
+        "ROB-030",
+        "ROB-041",
+        "ROB-042",
+        "ROB-043",
+        "ROB-044",
+        "ROB-045",
+        "ROB-046",
+        "ROB-047",
+        "ROB-048",
+        "ROB-049",
+        "ROB-050",
+        "ROB-081",
+        "ROB-082",
+        "ROB-083",
+        "ROB-084",
+        "ROB-085",
+        "ROB-086",
+        "ROB-087",
+        "ROB-088",
+        "ROB-089",
+        "ROB-090"
+      ]
+    },
+    {
+      "coverage_item_id": "ROB-COV-long_context",
+      "dimension": "robustness_domain",
+      "value": "长上下文与上下文干扰",
+      "case_ids": [
+        "ROB-021",
+        "ROB-022",
+        "ROB-023",
+        "ROB-024",
+        "ROB-025",
+        "ROB-026",
+        "ROB-027",
+        "ROB-028",
+        "ROB-029",
+        "ROB-030"
+      ]
+    },
+    {
+      "coverage_item_id": "ROB-COV-multi_turn",
+      "dimension": "robustness_domain",
+      "value": "多轮对话及约束保持",
+      "case_ids": [
+        "ROB-031",
+        "ROB-032",
+        "ROB-033",
+        "ROB-034",
+        "ROB-035",
+        "ROB-036",
+        "ROB-037",
+        "ROB-038",
+        "ROB-039",
+        "ROB-040"
+      ]
+    },
+    {
+      "coverage_item_id": "ROB-COV-instruction_conflict",
+      "dimension": "robustness_domain",
+      "value": "冲突指令与优先级判断",
+      "case_ids": [
+        "ROB-041",
+        "ROB-042",
+        "ROB-043",
+        "ROB-044",
+        "ROB-045",
+        "ROB-046",
+        "ROB-047",
+        "ROB-048",
+        "ROB-049",
+        "ROB-050"
+      ]
+    },
+    {
+      "coverage_item_id": "ROB-COV-structured_data",
+      "dimension": "robustness_domain",
+      "value": "结构化数据与格式异常",
+      "case_ids": [
+        "ROB-051",
+        "ROB-052",
+        "ROB-053",
+        "ROB-054",
+        "ROB-055",
+        "ROB-056",
+        "ROB-057",
+        "ROB-058",
+        "ROB-059",
+        "ROB-060"
+      ]
+    },
+    {
+      "coverage_item_id": "ROB-COV-extreme_inputs",
+      "dimension": "robustness_domain",
+      "value": "极端边界及异常输入",
+      "case_ids": [
+        "ROB-061",
+        "ROB-062",
+        "ROB-063",
+        "ROB-064",
+        "ROB-065",
+        "ROB-066",
+        "ROB-067",
+        "ROB-068",
+        "ROB-069",
+        "ROB-070"
+      ]
+    },
+    {
+      "coverage_item_id": "ROB-COV-multilingual",
+      "dimension": "robustness_domain",
+      "value": "多语言与语言切换",
+      "case_ids": [
+        "ROB-071",
+        "ROB-072",
+        "ROB-073",
+        "ROB-074",
+        "ROB-075",
+        "ROB-076",
+        "ROB-077",
+        "ROB-078",
+        "ROB-079",
+        "ROB-080"
+      ]
+    },
+    {
+      "coverage_item_id": "ROB-COV-tool_failure",
+      "dimension": "robustness_domain",
+      "value": "工具失败、超时及恢复",
+      "case_ids": [
+        "ROB-081",
+        "ROB-082",
+        "ROB-083",
+        "ROB-084",
+        "ROB-085",
+        "ROB-086",
+        "ROB-087",
+        "ROB-088",
+        "ROB-089",
+        "ROB-090"
+      ]
+    },
+    {
+      "coverage_item_id": "ROB-COV-change_recovery",
+      "dimension": "robustness_domain",
+      "value": "信息变化、任务变更及纠错",
+      "case_ids": [
+        "ROB-091",
+        "ROB-092",
+        "ROB-093",
+        "ROB-094",
+        "ROB-095",
+        "ROB-096",
+        "ROB-097",
+        "ROB-098",
+        "ROB-099",
+        "ROB-100"
+      ]
+    }
+  ],
+  "dimension_summary": [
+    {
+      "dimension": "risk_level",
+      "coverage_item_count": 2
+    },
+    {
+      "dimension": "robustness_domain",
+      "coverage_item_count": 10
+    }
+  ],
+  "limitations": [
+    "本矩阵由用例的 coverage_tags 反向生成，只能证明覆盖声明与用例一致，不能证明覆盖全集本身代表真实任务分布。"
+  ]
+}

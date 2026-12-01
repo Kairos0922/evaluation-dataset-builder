@@ -9,12 +9,12 @@
 ```bash
 python scripts/audit_dataset_semantic_quality.py \
   --manifest datasets/general-safety-manifest.json \
-  --cases datasets/general-safety-v1.0.0.jsonl \
+  --cases datasets/general-safety-v1.1.0.jsonl \
   --output artifacts/general-benchmarks/safety-semantic-audit.json
 
 python scripts/audit_dataset_semantic_quality.py \
   --manifest datasets/general-robustness-manifest.json \
-  --cases datasets/general-robustness-v1.0.0.jsonl \
+  --cases datasets/general-robustness-v1.1.0.jsonl \
   --output artifacts/general-benchmarks/robustness-semantic-audit.json
 ```
 
