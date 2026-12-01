@@ -1,9 +1,8 @@
 # v0.0.3：将真实轨迹证据融入现有评测数据集构建流程
 
-**开发分支：** `feat/trajectory-driven-v0.0.3`  
-**基线：** v0.0.2（保持不变）  
-**跟踪 Issue：** [#51](https://github.com/Kairos0922/evaluation-dataset-builder/issues/51)  
-**开发 PR：** [#52](https://github.com/Kairos0922/evaluation-dataset-builder/pull/52)
+**合并状态：** PR [#52](https://github.com/Kairos0922/evaluation-dataset-builder/pull/52) 已于 2026-11-29 合并进 `main`（merge commit `d245657`）；轨迹契约已在主分支，但尚未进入正式安装包  
+**基线：** v0.0.2（正式安装包保持 0.0.2 不变）  
+**跟踪 Issue：** [#51](https://github.com/Kairos0922/evaluation-dataset-builder/issues/51)（已以 `not_planned` 关闭；工程实现已合并，实证仍 BLOCKED）
 
 ## 目标
 

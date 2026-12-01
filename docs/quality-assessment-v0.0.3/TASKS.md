@@ -2,16 +2,29 @@
 
 > 本文件是 v0.0.3 的唯一进度事实来源。每项任务只有在验收标准和可复核证据齐备后才能标记 DONE。
 
-- GitHub Issue: [#51](https://github.com/Kairos0922/evaluation-dataset-builder/issues/51)
-- 工作分支: `feat/trajectory-driven-v0.0.3`
+- GitHub Issue: [#51](https://github.com/Kairos0922/evaluation-dataset-builder/issues/51)（已以 `not_planned` 关闭；实现已合并进 main，见下方状态更正）
+- 工作分支: `feat/trajectory-driven-v0.0.3`（已随 PR #52 合并后删除）
 - 基线: `main` / v0.0.2
-- 开发 PR: [#52](https://github.com/Kairos0922/evaluation-dataset-builder/pull/52)（已合并）
-- 最近一次完整 CI 验证：Run #2177 / 46095465143，validate PASS（含 envelope Schema 校验、Harness 适配专项测试、全量离线测试）；v0.0.2 release-candidate package Run #85 / 46095465137 PASS
+- 开发 PR: [#52](https://github.com/Kairos0922/evaluation-dataset-builder/pull/52)（**已于 2026-11-29T12:57:48Z squash 合并**，merge commit `d245657`，head `33edadb`）
+- 最近一次完整 CI 验证：PR #52 最终 head `33edadb` 的 check-runs 全部可判定项通过（validate Run #2297 / 46264855672）；同分支更早提交的 Run #2175 / 46095359792 与 Run #2177 / 46095465143 亦为 validate PASS。
 - 轨迹→Case→IDA 与无轨迹回归：Run #2147 steps 9–14 全部 PASS；已归档轨迹 Case、无轨迹 Case 和两份 IDA report 到 `trajectory-to-ida-integration` artifact（90 天）
 - 真实 Builder production / independent validation / Pilot 等受保护任务按条件 SKIPPED；没有真实轨迹或真实 Pilot 结论
 - 下一阶段执行清单：[pilot-next-steps.md](./pilot-next-steps.md)
 - 状态: IN_PROGRESS（仓库内可独立完成的工程/文档工作已完成；当前等待用户准备获授权的脱敏真实轨迹，并由用户执行真实 Harness Pilot）
 - 版本原则: 不修改 v0.0.2 历史结果；不把合成样例当作实证。
+
+## 状态更正记录（2026-12-02）
+
+本文件此前把 PR #52 记为 Draft 未合并，与远端事实不符。核查结论：
+
+| 项 | 此前记录 | 远端事实 |
+|---|---|---|
+| PR #52 状态 | Draft，未合并 | `merged=true`，`draft=false`，2026-11-29T12:57:48Z squash 合并 |
+| 工作分支 | 仍存在 | 合并后已删除（`head_ref_deleted` @ 2026-11-29T13:12:37Z） |
+| 最近 CI | Run #2175（head `039dca0`） | 最终 head `33edadb` 的 Run #2297；#2175 对应中间提交 |
+| Issue #51 | 跟踪中 | 已 `not_planned` 关闭；实现内容已进入 main |
+
+V03-08 与 V03-11 仍为 BLOCKED：PR 合并只代表工程契约进入 main，不代表真实 Harness Pilot 已执行。
 
 ## 状态定义
 

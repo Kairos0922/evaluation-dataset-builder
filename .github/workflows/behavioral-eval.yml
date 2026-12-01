@@ -133,24 +133,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RESUME_RUN_ID: ${{ inputs.resume_run_id || '' }}
+          RESUME_CANDIDATE_SHA_INPUT: ${{ inputs.candidate_sha || '' }}
           INPUT_RESPONSE_CACHE_ONLY: ${{ inputs.resume_response_cache_only || '' }}
         run: |
           set -euo pipefail
-          if [ -z "$RESUME_RUN_ID" ] && [ -f .github/behavioral-eval-trigger.txt ]; then
-            RESUME_RUN_ID="$(sed -n 's/^resume_run_id=//p' .github/behavioral-eval-trigger.txt | head -n 1)"
-          fi
           RESUME_RESPONSE_CACHE_ONLY="$INPUT_RESPONSE_CACHE_ONLY"
-          if [ -z "$RESUME_RESPONSE_CACHE_ONLY" ] && [ -f .github/behavioral-eval-trigger.txt ]; then
-            RESUME_RESPONSE_CACHE_ONLY="$(sed -n 's/^resume_response_cache_only=//p' .github/behavioral-eval-trigger.txt | head -n 1)"
-          fi
-          RESUME_CANDIDATE_SHA=""
-          if [ -n "$RESUME_RUN_ID" ] && [ -f .github/behavioral-eval-trigger.txt ]; then
-            RESUME_CANDIDATE_SHA="$(sed -n 's/^resume_candidate_sha=//p' .github/behavioral-eval-trigger.txt | head -n 1)"
-            export RESUME_CANDIDATE_SHA
+          RESUME_CANDIDATE_SHA="${RESUME_CANDIDATE_SHA_INPUT:-}"
+          if [ -n "$RESUME_RUN_ID" ]; then
             if ! [[ "$RESUME_CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
               echo "恢复检查点必须提供完整的原始 candidate SHA。"
               exit 2
             fi
+            export RESUME_CANDIDATE_SHA
           fi
           echo "RESUME_RUN_ID=$RESUME_RUN_ID" >> "$GITHUB_ENV"
           echo "RESUME_CANDIDATE_SHA=$RESUME_CANDIDATE_SHA" >> "$GITHUB_ENV"

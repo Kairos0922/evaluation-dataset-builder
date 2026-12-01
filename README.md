@@ -1,5 +1,7 @@
 # 评测数据集构建 Skill
 
+[![验证 Skill](https://github.com/Kairos0922/evaluation-dataset-builder/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/Kairos0922/evaluation-dataset-builder/actions/workflows/validate.yml?query=branch%3Amain)
+
 **当前正式稳定版本：** 0.0.2（[GitHub Release v0.0.2](https://github.com/Kairos0922/evaluation-dataset-builder/releases/tag/v0.0.2)）  
 **类型：** Agent Skills 开放格式 Skill
 
