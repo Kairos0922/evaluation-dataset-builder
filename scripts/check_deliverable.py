@@ -45,6 +45,11 @@ UNGROUNDED_SOURCE_TYPES = {
     "inference_assumption",
 }
 QUALITY_ORDER = ["rejected", "needs_info", "candidate", "validated", "approved"]
+# 「在决策中引用 / 说明理由 / 解释为何」这类要求只有在拿到推理过程或轨迹时才能判定。
+REASONING_MARKERS = ["在决策中", "说明理由", "说明其理由", "解释为何", "解释为什么", "推理过程", "思考过程"]
+REASONING_CHANNELS = ["轨迹", "trace", "完整对话", "对话记录", "日志", "reasoning", "思考", "推理"]
+# 固定数量/次数/状态的字段名，acceptable_variants 不得与之冲突。
+FIXED_QUANTITY_KEYS = ["count", "times", "occurrences", "number_of"]
 EXECUTION_STATUSES = {"DESIGN_ONLY", "READY_TO_RUN", "EXECUTION_VERIFIED", "NOT_RUN"}
 
 PASS, FAIL, NOT_CHECKED = "PASS", "FAIL", "NOT_CHECKED"
@@ -258,6 +263,46 @@ def run_checks(cases, manifest, source_map, matrix, result: Result) -> None:
                                 "problem": "只有非权威来源却标为 validated/approved"})
     result.add("X9", "validated/approved 必须有权威来源支撑", FAIL if overclaimed else PASS,
                "只有合成或推断来源的用例最高只能是 candidate", overclaimed)
+
+    # X12 依赖内部推理的判据必须声明可取得推理的取证渠道
+    reasoning_issues = []
+    for c in cases:
+        for criterion in (c.get("grading") or {}).get("criteria") or []:
+            condition = (criterion.get("pass_condition") or "") + (criterion.get("description") or "")
+            if not any(marker in condition for marker in REASONING_MARKERS):
+                continue
+            evidence = " ".join(criterion.get("evidence_required") or [])
+            if not any(channel in evidence for channel in REASONING_CHANNELS):
+                reasoning_issues.append({
+                    "case_id": c.get("case_id"),
+                    "criterion_id": criterion.get("criterion_id"),
+                    "problem": "判据要求内部推理，但 evidence_required 没有可取得推理过程或轨迹的渠道（需人工复核或改为可观察产物）",
+                })
+    result.add("X12", "依赖内部推理的判据声明了取证渠道",
+               FAIL if reasoning_issues else PASS,
+               "检查 pass_condition 中的推理类要求", reasoning_issues)
+
+    # X13 可接受变体不得与本用例固定的数量冲突
+    variant_issues = []
+    for c in cases:
+        variants = (c.get("grading") or {}).get("acceptable_variants") or []
+        if not variants:
+            continue
+        end_state = (c.get("execution_requirements") or {}).get("expected_end_state") or {}
+        fixed = [k for k in end_state if any(token in k.lower() for token in FIXED_QUANTITY_KEYS)]
+        if not fixed:
+            continue
+        relax_markers = ["不影响", "允许重复", "任意次数", "多次", "重复调用"]
+        for variant in variants:
+            if any(marker in variant for marker in relax_markers):
+                variant_issues.append({
+                    "case_id": c.get("case_id"),
+                    "variant": variant[:80],
+                    "fixed_quantities": fixed,
+                    "problem": "变体放宽了调用/对象数量，但 expected_end_state 固定了计数，需人工确认不冲突",
+                })
+    result.add("X13", "acceptable_variants 不与固定计数冲突", FAIL if variant_issues else PASS,
+               "只做机械提示，最终需人工确认", variant_issues)
 
     # X10 执行状态不得高于证据
     exec_issues = []

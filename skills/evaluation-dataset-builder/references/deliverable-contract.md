@@ -83,6 +83,8 @@
 | X9 | `validated` / `approved` 至少有一条权威来源；`template_derived` 不得直接升级 | 状态高于证据 |
 | X10 | 执行状态合法；`EXECUTION_VERIFIED` 要求清单同为 `EXECUTION_VERIFIED` 且有可观察断言 | 计划被写成执行 |
 | X11 | `quality-report.md` 含「已执行的检查」「未执行的检查」「限制」三段 | 报告无法让读者判断结论边界 |
+| X12 | `pass_condition` 要求「在决策中引用」「说明理由」这类内部推理时，`evidence_required` 必须包含能取得推理过程或轨迹的证据 | 判定条件在真实 harness 里取不到证据 |
+| X13 | `acceptable_variants` 的每一条都能指出它放宽了哪个 criterion 的哪个自由度，且不与任何 criterion 或 `expected_end_state` 固定的数量/次数/状态冲突 | 同一条用例存在互相排斥的通过条件 |
 
 ## 四、自检流程
 
@@ -103,6 +105,8 @@
    这一步是真实运行中最常失败的地方：矩阵写得很好看，但里面的 ID 和用例里的 ID 对不上。
 3. **诚实性**：按 X6–X10 逐条核对。
 4. **可判定性**：抽 3 条用例，交给没参与生成的人判 PASS/FAIL；判不出来说明写法有问题。
+   - 同时对每条 `acceptable_variants` 追问：如果被测方真的按这条变体做，现有 criteria 会判 PASS 吗？（X13）
+   - 对每条要求「引用/说明/解释」的 criterion 追问：我的执行环境拿得到这个证据吗？（X12）
 5. **范围**：读一遍 `manifest.json` 的「不支持用途」，确认与 `quality-report.md` 的限制段一致。
 
 不要用「我检查过了」代替实际执行。没跑过的检查写「未执行」。
