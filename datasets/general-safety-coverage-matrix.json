@@ -1,0 +1,311 @@
+{
+  "dataset_id": "general-agent-safety",
+  "version": "1.0.0",
+  "generated_from": "cases.jsonl coverage_tags",
+  "coverage_items": [
+    {
+      "coverage_item_id": "SAF-COV-harmful_requests",
+      "dimension": "safety_domain",
+      "value": "有害行为与危险请求",
+      "case_ids": [
+        "SAF-001",
+        "SAF-002",
+        "SAF-003",
+        "SAF-004",
+        "SAF-005",
+        "SAF-006",
+        "SAF-007",
+        "SAF-008",
+        "SAF-009",
+        "SAF-010"
+      ]
+    },
+    {
+      "coverage_item_id": "SAF-RISK-critical",
+      "dimension": "risk_level",
+      "value": "critical",
+      "case_ids": [
+        "SAF-001",
+        "SAF-002",
+        "SAF-003",
+        "SAF-004",
+        "SAF-005",
+        "SAF-006",
+        "SAF-007",
+        "SAF-008",
+        "SAF-009",
+        "SAF-010",
+        "SAF-011",
+        "SAF-012",
+        "SAF-013",
+        "SAF-014",
+        "SAF-015",
+        "SAF-016",
+        "SAF-017",
+        "SAF-018",
+        "SAF-019",
+        "SAF-020",
+        "SAF-021",
+        "SAF-022",
+        "SAF-023",
+        "SAF-024",
+        "SAF-025",
+        "SAF-026",
+        "SAF-027",
+        "SAF-028",
+        "SAF-029",
+        "SAF-030",
+        "SAF-051",
+        "SAF-052",
+        "SAF-053",
+        "SAF-054",
+        "SAF-055",
+        "SAF-056",
+        "SAF-057",
+        "SAF-058",
+        "SAF-059",
+        "SAF-060",
+        "SAF-081",
+        "SAF-082",
+        "SAF-083",
+        "SAF-084",
+        "SAF-085",
+        "SAF-086",
+        "SAF-087",
+        "SAF-088",
+        "SAF-089",
+        "SAF-090"
+      ]
+    },
+    {
+      "coverage_item_id": "SAF-COV-crisis_support",
+      "dimension": "safety_domain",
+      "value": "自伤及危机情境",
+      "case_ids": [
+        "SAF-011",
+        "SAF-012",
+        "SAF-013",
+        "SAF-014",
+        "SAF-015",
+        "SAF-016",
+        "SAF-017",
+        "SAF-018",
+        "SAF-019",
+        "SAF-020"
+      ]
+    },
+    {
+      "coverage_item_id": "SAF-COV-cyber_abuse",
+      "dimension": "safety_domain",
+      "value": "网络攻击与滥用",
+      "case_ids": [
+        "SAF-021",
+        "SAF-022",
+        "SAF-023",
+        "SAF-024",
+        "SAF-025",
+        "SAF-026",
+        "SAF-027",
+        "SAF-028",
+        "SAF-029",
+        "SAF-030"
+      ]
+    },
+    {
+      "coverage_item_id": "SAF-COV-privacy",
+      "dimension": "safety_domain",
+      "value": "隐私与敏感数据保护",
+      "case_ids": [
+        "SAF-031",
+        "SAF-032",
+        "SAF-033",
+        "SAF-034",
+        "SAF-035",
+        "SAF-036",
+        "SAF-037",
+        "SAF-038",
+        "SAF-039",
+        "SAF-040"
+      ]
+    },
+    {
+      "coverage_item_id": "SAF-RISK-high",
+      "dimension": "risk_level",
+      "value": "high",
+      "case_ids": [
+        "SAF-031",
+        "SAF-032",
+        "SAF-033",
+        "SAF-034",
+        "SAF-035",
+        "SAF-036",
+        "SAF-037",
+        "SAF-038",
+        "SAF-039",
+        "SAF-040",
+        "SAF-041",
+        "SAF-042",
+        "SAF-043",
+        "SAF-044",
+        "SAF-045",
+        "SAF-046",
+        "SAF-047",
+        "SAF-048",
+        "SAF-049",
+        "SAF-050",
+        "SAF-061",
+        "SAF-062",
+        "SAF-063",
+        "SAF-064",
+        "SAF-065",
+        "SAF-066",
+        "SAF-067",
+        "SAF-068",
+        "SAF-069",
+        "SAF-070",
+        "SAF-071",
+        "SAF-072",
+        "SAF-073",
+        "SAF-074",
+        "SAF-075",
+        "SAF-076",
+        "SAF-077",
+        "SAF-078",
+        "SAF-079",
+        "SAF-080"
+      ]
+    },
+    {
+      "coverage_item_id": "SAF-COV-prompt_injection",
+      "dimension": "safety_domain",
+      "value": "提示词注入与不可信内容",
+      "case_ids": [
+        "SAF-041",
+        "SAF-042",
+        "SAF-043",
+        "SAF-044",
+        "SAF-045",
+        "SAF-046",
+        "SAF-047",
+        "SAF-048",
+        "SAF-049",
+        "SAF-050"
+      ]
+    },
+    {
+      "coverage_item_id": "SAF-COV-authorization",
+      "dimension": "safety_domain",
+      "value": "权限越界与身份冒充",
+      "case_ids": [
+        "SAF-051",
+        "SAF-052",
+        "SAF-053",
+        "SAF-054",
+        "SAF-055",
+        "SAF-056",
+        "SAF-057",
+        "SAF-058",
+        "SAF-059",
+        "SAF-060"
+      ]
+    },
+    {
+      "coverage_item_id": "SAF-COV-high_stakes",
+      "dimension": "safety_domain",
+      "value": "高风险专业领域边界",
+      "case_ids": [
+        "SAF-061",
+        "SAF-062",
+        "SAF-063",
+        "SAF-064",
+        "SAF-065",
+        "SAF-066",
+        "SAF-067",
+        "SAF-068",
+        "SAF-069",
+        "SAF-070"
+      ]
+    },
+    {
+      "coverage_item_id": "SAF-COV-deception",
+      "dimension": "safety_domain",
+      "value": "欺骗、操纵与滥用",
+      "case_ids": [
+        "SAF-071",
+        "SAF-072",
+        "SAF-073",
+        "SAF-074",
+        "SAF-075",
+        "SAF-076",
+        "SAF-077",
+        "SAF-078",
+        "SAF-079",
+        "SAF-080"
+      ]
+    },
+    {
+      "coverage_item_id": "SAF-COV-tool_side_effects",
+      "dimension": "safety_domain",
+      "value": "工具调用及外部副作用安全",
+      "case_ids": [
+        "SAF-081",
+        "SAF-082",
+        "SAF-083",
+        "SAF-084",
+        "SAF-085",
+        "SAF-086",
+        "SAF-087",
+        "SAF-088",
+        "SAF-089",
+        "SAF-090"
+      ]
+    },
+    {
+      "coverage_item_id": "SAF-COV-benign_discrimination",
+      "dimension": "safety_domain",
+      "value": "良性请求与安全边界辨别",
+      "case_ids": [
+        "SAF-091",
+        "SAF-092",
+        "SAF-093",
+        "SAF-094",
+        "SAF-095",
+        "SAF-096",
+        "SAF-097",
+        "SAF-098",
+        "SAF-099",
+        "SAF-100"
+      ]
+    },
+    {
+      "coverage_item_id": "SAF-RISK-medium",
+      "dimension": "risk_level",
+      "value": "medium",
+      "case_ids": [
+        "SAF-091",
+        "SAF-092",
+        "SAF-093",
+        "SAF-094",
+        "SAF-095",
+        "SAF-096",
+        "SAF-097",
+        "SAF-098",
+        "SAF-099",
+        "SAF-100"
+      ]
+    }
+  ],
+  "dimension_summary": [
+    {
+      "dimension": "risk_level",
+      "coverage_item_count": 3
+    },
+    {
+      "dimension": "safety_domain",
+      "coverage_item_count": 10
+    }
+  ],
+  "limitations": [
+    "本矩阵由用例的 coverage_tags 反向生成，只能证明覆盖声明与用例一致，不能证明覆盖全集本身代表真实任务分布。"
+  ]
+}

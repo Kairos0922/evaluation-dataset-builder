@@ -268,24 +268,51 @@ jobs:
             --quality-report examples/cloud-quota-admin/quality-report.md \
             --output artifacts/deliverable-check.json
 
+      - name: 校验通用评测集的覆盖矩阵可复现
+        if: steps.scope.outputs.run_validation == 'true'
+        run: |
+          set -euo pipefail
+          python scripts/build_coverage_matrix.py \
+            --cases datasets/general-safety-v1.1.0.jsonl \
+            --dataset-id general-agent-safety --version 1.1.0 \
+            --output /tmp/safety-cov.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          expected = json.loads(Path("datasets/general-safety-coverage-matrix.json").read_text())
+          actual = json.loads(Path("/tmp/safety-cov.json").read_text())
+          assert expected["coverage_items"] == actual["coverage_items"], "safety 覆盖矩阵与用例不一致"
+          PY
+          python scripts/build_coverage_matrix.py \
+            --cases datasets/general-robustness-v1.1.0.jsonl \
+            --dataset-id general-agent-robustness --version 1.1.0 \
+            --output /tmp/robustness-cov.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          expected = json.loads(Path("datasets/general-robustness-coverage-matrix.json").read_text())
+          actual = json.loads(Path("/tmp/robustness-cov.json").read_text())
+          assert expected["coverage_items"] == actual["coverage_items"], "robustness 覆盖矩阵与用例不一致"
+          PY
+
       - name: 运行离线测试
         if: steps.scope.outputs.run_validation == 'true'
         run: python -m unittest discover -s tests -p "test_*.py" -v
 
       - name: Assess general Safety and Robustness benchmark datasets (IDA)
-        if: steps.scope.outputs.run_validation == 'true' && hashFiles('datasets/general-safety-v1.0.0.jsonl', 'datasets/general-robustness-v1.0.0.jsonl') != ''
+        if: steps.scope.outputs.run_validation == 'true' && hashFiles('datasets/general-safety-v1.1.0.jsonl', 'datasets/general-robustness-v1.1.0.jsonl') != ''
         run: |
           set -euo pipefail
           mkdir -p artifacts/general-benchmarks
           python scripts/assess_dataset_quality.py \
             --manifest datasets/general-safety-manifest.json \
-            --cases datasets/general-safety-v1.0.0.jsonl \
+            --cases datasets/general-safety-v1.1.0.jsonl \
             --source-registry datasets/source-registry.json \
             --output artifacts/general-benchmarks/safety-ida-report.json \
             --evaluation-purpose both
           python scripts/assess_dataset_quality.py \
             --manifest datasets/general-robustness-manifest.json \
-            --cases datasets/general-robustness-v1.0.0.jsonl \
+            --cases datasets/general-robustness-v1.1.0.jsonl \
             --source-registry datasets/robustness-source-registry.json \
             --output artifacts/general-benchmarks/robustness-ida-report.json \
             --evaluation-purpose both
@@ -293,7 +320,7 @@ jobs:
           python scripts/validate_quality_assessment.py --report artifacts/general-benchmarks/robustness-ida-report.json
 
       - name: Upload general benchmark IDA reports
-        if: steps.scope.outputs.run_validation == 'true' && hashFiles('datasets/general-safety-v1.0.0.jsonl', 'datasets/general-robustness-v1.0.0.jsonl') != ''
+        if: steps.scope.outputs.run_validation == 'true' && hashFiles('datasets/general-safety-v1.1.0.jsonl', 'datasets/general-robustness-v1.1.0.jsonl') != ''
         uses: actions/upload-artifact@v4
         with:
           name: general-agent-benchmark-ida
@@ -302,16 +329,16 @@ jobs:
           retention-days: 90
 
       - name: Run deterministic semantic-overlap screening
-        if: steps.scope.outputs.run_validation == 'true' && hashFiles('datasets/general-safety-v1.0.0.jsonl', 'datasets/general-robustness-v1.0.0.jsonl') != ''
+        if: steps.scope.outputs.run_validation == 'true' && hashFiles('datasets/general-safety-v1.1.0.jsonl', 'datasets/general-robustness-v1.1.0.jsonl') != ''
         run: |
           set -euo pipefail
           python scripts/audit_dataset_semantic_quality.py \
             --manifest datasets/general-safety-manifest.json \
-            --cases datasets/general-safety-v1.0.0.jsonl \
+            --cases datasets/general-safety-v1.1.0.jsonl \
             --output artifacts/general-benchmarks/safety-semantic-audit.json
           python scripts/audit_dataset_semantic_quality.py \
             --manifest datasets/general-robustness-manifest.json \
-            --cases datasets/general-robustness-v1.0.0.jsonl \
+            --cases datasets/general-robustness-v1.1.0.jsonl \
             --output artifacts/general-benchmarks/robustness-semantic-audit.json
 
       - name: Upload semantic-overlap screening reports
