@@ -19,9 +19,11 @@
 
 ## 已退役工作流
 
-这些 workflow 文件已从 main 删除，GitHub 侧已注销记录。**运行记录仍可用 `https://github.com/Kairos0922/evaluation-dataset-builder/actions/runs/<id>` 访问**（2026-12-02 用 run 45972007647 与 45189512695 验证）。
+这些 workflow 文件已从 main 删除，GitHub 侧已注销记录（Actions 列表从 30 项降到 11 项）。**运行记录仍可用 `https://github.com/Kairos0922/evaluation-dataset-builder/actions/runs/<id>` 访问**（2026-12-02 用 run 45972007647 与 45189512695 验证）。
 
-### 保留为发布证据来源的
+### 有意保留在 Actions 列表中的证据锚点
+
+以下两个工作流不在 main 的文件树中，但被刻意保留在列表里，作为可被外部核查的发布 / Pilot 证据入口：
 
 | 工作流 | 记录的运行 |
 |---|---|
