@@ -1,4 +1,4 @@
-name: Package v0.0.2 Release Candidate
+name: Package Skill Release Candidate
 
 on:
   pull_request:
@@ -31,15 +31,18 @@ jobs:
       - name: Build runtime-only ZIP and verify archive contents
         run: |
           set -euo pipefail
+          version="$(tr -d '[:space:]' < VERSION)"
+          archive="artifacts/evaluation-dataset-builder-${version}.zip"
           mkdir -p artifacts
-          (cd skills && zip -qr ../artifacts/evaluation-dataset-builder-0.0.2.zip evaluation-dataset-builder)
-          python - <<'PY'
+          (cd skills && zip -qr "../${archive}" evaluation-dataset-builder)
+          ARCHIVE="$archive" python - <<'PY'
+          import os
           import sys
           import zipfile
           from pathlib import Path
           sys.path.insert(0, str(Path('scripts').resolve()))
           from validate_skill import EXPECTED_SKILL_FILES
-          archive = Path('artifacts/evaluation-dataset-builder-0.0.2.zip')
+          archive = Path(os.environ['ARCHIVE'])
           with zipfile.ZipFile(archive) as zf:
               names = {name for name in zf.namelist() if not name.endswith('/')}
           expected = {f'evaluation-dataset-builder/{name}' for name in EXPECTED_SKILL_FILES}
@@ -55,6 +58,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: skill-package-candidate-${{ github.event.pull_request.head.sha }}
-          path: artifacts/evaluation-dataset-builder-0.0.2.zip
+          path: artifacts/*.zip
           if-no-files-found: error
           retention-days: 30

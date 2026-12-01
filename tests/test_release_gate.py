@@ -354,55 +354,22 @@ class ReleaseGateUnitTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "approved DeepSeek API endpoint"):
             VERIFY_RELEASE.verify_report(report, "candidate-sha", 12345)
 
-    def test_tag_workflow_runs_verifier_before_release_creation(self):
-        workflow = (ROOT / ".github" / "workflows" / "publish-release.yml").read_text(encoding="utf-8")
-        self.assertNotIn('push:', workflow)
-        self.assertIn("if: github.event_name == 'workflow_dispatch' && inputs.confirm_publish == true", workflow)
-        self.assertIn("INPUT_CONFIRM: ${{ inputs.confirm_publish }}", workflow)
-        self.assertIn('RELEASE_BUILDER_PR_NUMBER', workflow)
-        self.assertNotIn("python scripts/verify_release.py", workflow)
-        self.assertIn("create_release_tag.py", workflow)
-        self.assertIn('tagger = importlib.import_module("create_release_tag")', workflow)
-        self.assertIn("tagger.create_release_tag()", workflow)
-        self.assertIn("workflow_dispatch:", workflow)
-        self.assertIn("candidate_sha:", workflow)
-        self.assertIn("confirm_publish:", workflow)
-        self.assertNotIn("pull_request:", workflow)
-        self.assertIn("gh release create", workflow)
-        self.assertLess(workflow.index("tagger.create_release_tag()"),
-                        workflow.index("gh release create"))
-        self.assertIn('python "$RUNNER_TEMP/release-tools/scripts/update_release_doc.py"', workflow)
-        self.assertLess(workflow.index("gh release create"),
-                        workflow.index('python "$RUNNER_TEMP/release-tools/scripts/update_release_doc.py"'))
-        self.assertIn("pull-requests: read", workflow)
-        self.assertIn("actions: read", workflow)
+    def test_retired_release_workflows_stay_retired_and_are_recorded(self):
+        """v0.0.1 与 v0.0.2 均已发布：对应的一次性发布 workflow 不再存在于仓库。
 
-    def test_v0_0_2_release_workflow_is_explicitly_approved_and_sha_bound(self):
-        workflow = (ROOT / ".github" / "workflows" / "publish-release-v0.0.2.yml").read_text(encoding="utf-8")
-        self.assertIn("workflow_dispatch:", workflow)
-        self.assertNotIn("push:", workflow)
-        self.assertNotIn('.github/publish-release-trigger-v0.0.2.txt', workflow)
-        self.assertIn("if: inputs.confirm_publish == true", workflow)
-        self.assertNotIn("pull_request:", workflow)
-        self.assertIn("default: false", workflow)
-        self.assertIn("confirm_publish", workflow)
-        self.assertIn('if confirm != "true":', workflow)
-        self.assertIn("candidate_sha", workflow)
-        self.assertIn("PR_JSON", workflow)
-        self.assertIn(".head.sha", workflow)
-        self.assertIn(".merge_commit_sha", workflow)
-        self.assertIn('git merge-base --is-ancestor "$MERGE_SHA" "$GITHUB_SHA"', workflow)
-        self.assertIn("CANDIDATE_TREE", workflow)
-        self.assertIn("MERGE_TREE", workflow)
-        self.assertIn('select(.name == "validate"', workflow)
-        self.assertIn('select(.name == "round4-real-evidence-assessment"', workflow)
-        self.assertIn('test "$(cat VERSION)" = "0.0.2"', workflow)
-        self.assertIn("python scripts/validate_skill.py", workflow)
-        self.assertIn('python -m unittest discover -s tests -p "test_*.py" -v', workflow)
-        self.assertIn("evaluation-dataset-builder-0.0.2.zip", workflow)
-        self.assertIn('git tag v0.0.2 "$RELEASE_MERGE_SHA"', workflow)
-        self.assertIn("git push origin refs/tags/v0.0.2", workflow)
-        self.assertIn("gh release create v0.0.2", workflow)
+        发布门禁的实际证据保留在 RELEASE-GATE.md / RELEASE-GATE-0.0.2.md 与
+        GitHub Release 页面；测试不再读取已删除的 workflow 文件。
+        """
+        workflows = ROOT / ".github" / "workflows"
+        for retired in ("publish-release.yml", "publish-release-v0.0.2.yml"):
+            self.assertFalse((workflows / retired).exists(),
+                             f"{retired} 属于已发布版本的一次性流程，不应重新出现")
+        gate_001 = (ROOT / "RELEASE-GATE.md").read_text(encoding="utf-8")
+        gate_002 = (ROOT / "RELEASE-GATE-0.0.2.md").read_text(encoding="utf-8")
+        self.assertIn("v0.0.1", gate_001)
+        self.assertIn("v0.0.2", gate_002)
+        self.assertIn("不得把范围移除解释为科学验证通过", gate_002)
+
 
     def test_dsh_l4_external_judge_run_requires_manual_explicit_approval(self):
         workflow = (ROOT / ".github" / "workflows" / "dsh-l4-mutation.yml").read_text(encoding="utf-8")
@@ -414,13 +381,12 @@ class ReleaseGateUnitTests(unittest.TestCase):
         self.assertIn("缺少 EVAL_JUDGE_API_KEY 或 GROQ_API_KEY；未发送 Judge 请求。", workflow)
         self.assertLess(workflow.index("检查独立 Judge 凭证与模型"), workflow.index("执行 L4 对照组与缺陷注入评测"))
 
-    def test_v0_0_2_candidate_package_workflow_builds_runtime_only_exact_sha_archive(self):
+    def test_candidate_package_workflow_derives_archive_name_from_version(self):
         workflow = (ROOT / ".github" / "workflows" / "package-release-candidate.yml").read_text(encoding="utf-8")
         self.assertIn("pull_request:", workflow)
         self.assertNotIn("    paths:", workflow)
         self.assertIn("github.event.pull_request.head.sha", workflow)
         self.assertIn("python scripts/validate_skill.py", workflow)
-        self.assertIn("evaluation-dataset-builder-0.0.2.zip", workflow)
         self.assertIn("EXPECTED_SKILL_FILES", workflow)
         self.assertIn("Archive content mismatch", workflow)
         self.assertIn("skill-package-candidate-", workflow)
@@ -428,6 +394,11 @@ class ReleaseGateUnitTests(unittest.TestCase):
         self.assertIn("contents: read", workflow)
         self.assertNotIn("gh release create", workflow)
         self.assertNotIn("git push", workflow)
+        # 归档名必须来自 VERSION，不能把某个具体版本号写进每次 PR 都跑的工作流。
+        self.assertIn("version=\"$(tr -d '[:space:]' < VERSION)\"", workflow)
+        self.assertIn('archive="artifacts/evaluation-dataset-builder-${version}.zip"', workflow)
+        self.assertNotIn("evaluation-dataset-builder-0.0.2.zip", workflow)
+        self.assertNotIn("Package v0.0.2 Release Candidate", workflow)
 
     def test_v0_0_2_release_notes_disclose_evidence_boundaries(self):
         notes = (ROOT / "RELEASE-NOTES-0.0.2.md").read_text(encoding="utf-8")
@@ -477,9 +448,12 @@ class ReleaseGateUnitTests(unittest.TestCase):
         self.assertIn('select(.event == "pull_request" or .event == "push")', workflow)
         self.assertIn('(.conclusion == "success" or .conclusion == "skipped")', workflow)
         validate_workflow = (ROOT / ".github" / "workflows" / "validate.yml").read_text(encoding="utf-8")
-        self.assertIn('branches: ["main", "release/0.0.1-finalize", "experiment/webapp-testing-contract", "release/0.0.1-candidate"]', validate_workflow)
-        self.assertIn("resume_candidate_sha", workflow)
+        self.assertIn('branches: ["main"]', validate_workflow)
+        for dead_branch in ("release/0.0.1-finalize", "experiment/webapp-testing-contract", "release/0.0.1-candidate"):
+            self.assertNotIn(dead_branch, validate_workflow)
+        self.assertIn("RESUME_CANDIDATE_SHA_INPUT: ${{ inputs.candidate_sha || '' }}", workflow)
         self.assertIn("RESUME_CANDIDATE_SHA", workflow)
+        self.assertNotIn("behavioral-eval-trigger.txt", workflow)
         self.assertIn("actions/runs?head_sha=$CANDIDATE_SHA", workflow)
         self.assertIn("验证 Benchmark 贯通样例", workflow)
         self.assertIn("运行离线测试", workflow)

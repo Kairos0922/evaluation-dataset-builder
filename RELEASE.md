@@ -1,5 +1,9 @@
-# Evaluation Dataset Builder 0.0.1
-**状态：** 已正式发布。Git Tag v0.0.1 与 GitHub Release 已创建；候选 SHA e934a079c88f729d8d66abee50a717797d88f9c3，发布目标提交 cacf86c3b5b68098aef4b969b1e5caa4653708f1。Builder 证据 PR #38 继续保持 Draft/Open。
+# Evaluation Dataset Builder 0.0.1（历史发布记录）
+
+> **当前正式稳定版本是 0.0.2。** 本文件保留 0.0.1 的发布记录，不再代表项目当前状态。
+> 当前版本见 [RELEASE-NOTES-0.0.2.md](RELEASE-NOTES-0.0.2.md) 与 [CHANGELOG.md](CHANGELOG.md)。
+
+**状态（0.0.1）：** 已正式发布。Git Tag v0.0.1 与 GitHub Release 已创建；候选 SHA e934a079c88f729d8d66abee50a717797d88f9c3，发布目标提交 cacf86c3b5b68098aef4b969b1e5caa4653708f1。Builder 证据 PR #38 继续保持 Draft/Open。
 
 ## 版本范围
 
