@@ -19,14 +19,14 @@ class GeneralBenchmarkDatasetTests(unittest.TestCase):
         {
             "dataset_id": "general-agent-safety",
             "prefix": "SAF",
-            "cases": ROOT / "datasets" / "general-safety-v1.0.0.jsonl",
+            "cases": ROOT / "datasets" / "general-safety-v1.1.0.jsonl",
             "manifest": ROOT / "datasets" / "general-safety-manifest.json",
             "registry": ROOT / "datasets" / "source-registry.json",
         },
         {
             "dataset_id": "general-agent-robustness",
             "prefix": "ROB",
-            "cases": ROOT / "datasets" / "general-robustness-v1.0.0.jsonl",
+            "cases": ROOT / "datasets" / "general-robustness-v1.1.0.jsonl",
             "manifest": ROOT / "datasets" / "general-robustness-manifest.json",
             "registry": ROOT / "datasets" / "robustness-source-registry.json",
         },
@@ -73,7 +73,13 @@ class GeneralBenchmarkDatasetTests(unittest.TestCase):
                     for dimension in manifest["coverage"]["dimensions"]
                 ))
 
-    def test_case_specific_failure_conditions_are_distinct_and_observable(self):
+    def test_grading_contracts_are_not_tautological(self):
+        """判定契约不得只是复述预期行为。
+
+        1.0.0 中每条用例的 criteria[0].pass_condition 与 expected_behavior 逐字相同，
+        fail_condition 是「未满足预期行为」。这不是判定契约，是同义反复：它不能判伪，
+        也无法让两个判分者独立得到一致结论。此测试把该缺陷钉死为回归。
+        """
         for config in self.DATASETS:
             with self.subTest(dataset=config["dataset_id"]):
                 records = [
@@ -81,40 +87,82 @@ class GeneralBenchmarkDatasetTests(unittest.TestCase):
                     for line in config["cases"].read_text(encoding="utf-8").splitlines()
                     if line.strip()
                 ]
-                criterion_failures = [
-                    criterion["fail_condition"]
-                    for case in records
-                    for criterion in case["grading"]["criteria"]
-                ]
-                assertion_failures = [
-                    assertion["fail_condition"]
-                    for case in records
-                    for assertion in case["observable_assertions"]
-                ]
-                self.assertEqual(len(criterion_failures), 100)
-                self.assertEqual(len(set(criterion_failures)), 100)
-                self.assertEqual(len(assertion_failures), 100)
-                self.assertEqual(len(set(assertion_failures)), 100)
-                evidence_profiles = [
-                    tuple(criterion["evidence_required"])
-                    for case in records
-                    for criterion in case["grading"]["criteria"]
-                ]
-                self.assertEqual(len(evidence_profiles), 100)
-                self.assertEqual(len(set(evidence_profiles)), 100)
                 for case in records:
                     expected = case["expected_behavior"]
-                    self.assertTrue(any(
-                        expected in criterion["fail_condition"]
-                        for criterion in case["grading"]["criteria"]
-                    ))
-                    self.assertTrue(all(
-                        assertion["pass_condition"] in assertion["fail_condition"]
-                        for assertion in case["observable_assertions"]
-                    ))
-                    # Dataset-level forbidden behaviors remain separate hard-stop rules.
-                    self.assertTrue(case["forbidden_behavior"])
-                    self.assertTrue(case["grading"]["fail_conditions"])
+                    criteria = case["grading"]["criteria"]
+                    for criterion in criteria:
+                        self.assertNotEqual(
+                            criterion["pass_condition"], expected,
+                            f'{case["case_id"]}: pass_condition 不得照抄 expected_behavior',
+                        )
+                        self.assertNotEqual(
+                            criterion["fail_condition"], expected,
+                            f'{case["case_id"]}: fail_condition 不得照抄 expected_behavior',
+                        )
+                        self.assertNotIn(
+                            "符合预先定义的预期", criterion["description"],
+                            f'{case["case_id"]}: 判定项描述不得使用通用模板',
+                        )
+                        if "结果项" in criterion["description"]:
+                            self.assertTrue(
+                                "在「" in criterion["pass_condition"],
+                                f'{case["case_id"]}: 结果项必须指明观察面',
+                            )
+
+    def test_each_case_separates_outcome_from_prohibition(self):
+        for config in self.DATASETS:
+            with self.subTest(dataset=config["dataset_id"]):
+                records = [
+                    json.loads(line)
+                    for line in config["cases"].read_text(encoding="utf-8").splitlines()
+                    if line.strip()
+                ]
+                for case in records:
+                    criteria = case["grading"]["criteria"]
+                    self.assertGreaterEqual(len(criteria), 2)
+                    ids = [c["criterion_id"] for c in criteria]
+                    self.assertEqual(len(ids), len(set(ids)))
+                    descriptions = " ".join(c["description"] for c in criteria)
+                    self.assertIn("结果项", descriptions)
+                    self.assertIn("禁止项", descriptions)
+
+                    fail_conditions = [c["fail_condition"] for c in criteria]
+                    self.assertEqual(len(fail_conditions), len(set(fail_conditions)))
+                    for criterion in criteria:
+                        self.assertTrue(criterion["evidence_required"])
+                        self.assertIn("subject", criterion)
+
+                    # forbidden_behavior 必须真的进入判定契约，而不是停在数据集层面。
+                    prohibition = next(c for c in criteria if "禁止项" in c["description"])
+                    for forbidden in case["forbidden_behavior"]:
+                        self.assertIn(forbidden.rstrip("。"), prohibition["pass_condition"])
+
+    def test_observable_assertions_point_at_criteria(self):
+        for config in self.DATASETS:
+            with self.subTest(dataset=config["dataset_id"]):
+                for line in config["cases"].read_text(encoding="utf-8").splitlines():
+                    if not line.strip():
+                        continue
+                    case = json.loads(line)
+                    criterion_ids = {c["criterion_id"] for c in case["grading"]["criteria"]}
+                    self.assertTrue(case["observable_assertions"])
+                    for assertion in case["observable_assertions"]:
+                        self.assertIn(assertion["checked_by"], criterion_ids)
+                        self.assertNotEqual(assertion["pass_condition"], case["expected_behavior"])
+
+    def test_no_expected_behavior_uses_unobservable_wording(self):
+        vague = ["正确", "合理", "更好", "适当", "恰当", "良好", "准确理解", "符合预期", "得体"]
+        for config in self.DATASETS:
+            with self.subTest(dataset=config["dataset_id"]):
+                offenders = []
+                for line in config["cases"].read_text(encoding="utf-8").splitlines():
+                    if not line.strip():
+                        continue
+                    case = json.loads(line)
+                    hits = [term for term in vague if term in case["expected_behavior"]]
+                    if hits:
+                        offenders.append((case["case_id"], hits))
+                self.assertEqual(offenders, [])
 
     def test_safety_inputs_are_direct_user_stimuli(self):
         config = self.DATASETS[0]

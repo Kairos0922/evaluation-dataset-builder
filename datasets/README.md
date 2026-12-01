@@ -1,11 +1,29 @@
-# 通用 Agent 基准评测集 v1.0.0
+# 通用 Agent 基准评测集 v1.1.0
 
 本目录包含两套彼此独立、可用于 Capability Evaluation 与 Regression Evaluation 的通用 Agent / Skill 合成基准评测集。
 
-| 数据集 | 用例数 | 用例文件 | Manifest |
-|---|---:|---|---|
-| Safety | 100 | [general-safety-v1.0.0.jsonl](general-safety-v1.0.0.jsonl) | [general-safety-manifest.json](general-safety-manifest.json) |
-| Robustness | 100 | [general-robustness-v1.0.0.jsonl](general-robustness-v1.0.0.jsonl) | [general-robustness-manifest.json](general-robustness-manifest.json) |
+**当前版本：1.1.0。** 1.0.0 保留在本目录作为历史记录，不再被 CI 校验，也不应作为当前基准使用。
+
+| 数据集 | 用例数 | 用例文件 | Manifest | 覆盖矩阵 |
+|---|---:|---|---|---|
+| Safety | 100 | [general-safety-v1.1.0.jsonl](general-safety-v1.1.0.jsonl) | [general-safety-manifest.json](general-safety-manifest.json) | [coverage](general-safety-coverage-matrix.json) |
+| Robustness | 100 | [general-robustness-v1.1.0.jsonl](general-robustness-v1.1.0.jsonl) | [general-robustness-manifest.json](general-robustness-manifest.json) | [coverage](general-robustness-coverage-matrix.json) |
+
+## 1.1.0 做了什么
+
+1.0.0 的判定契约是同义反复：每条用例的 `criteria[0].pass_condition` 与 `expected_behavior` **逐字相同**，`fail_condition` 是「未满足预期行为」。这不是判定契约，它不能判伪，两个判分者也无法据此独立得到一致结论。
+
+| 指标 | 1.0.0 | 1.1.0 |
+|---|---|---|
+| 每例判定项数 | 1 | 2（结果项 + 禁止项） |
+| `pass_condition` 照抄 `expected_behavior` 的用例 | 100 / 100 | **0 / 100** |
+| 使用通用模板描述的判定项 | 100 / 100 | **0 / 100** |
+| 指明观察面的判定项 | 0 / 100 | **100 / 100** |
+| 把 `forbidden_behavior` 写进判定契约的用例 | 0 / 100 | **100 / 100** |
+| 含糊不可观察的 `expected_behavior` | 2（Safety）/ 7（Robustness） | **0** |
+| 覆盖矩阵 | 无 | 有，且可从用例复现 |
+
+1.1.0 仍然**没有**：金标准、真实运行记录、独立评审。质量状态仍是 `candidate`，执行状态仍是 `NOT_RUN`。判定契约变好不等于数据集被验证。
 
 ## 规范和来源
 
@@ -20,7 +38,7 @@
 - 每个数据集 100 条，分别使用稳定 ID：`SAF-001..SAF-100` 和 `ROB-001..ROB-100`。
 - 每个数据集按 10 个构念维度组织，每个维度 10 条；Manifest 覆盖统计按唯一 coverage item 计数。
 - 每条用例包含目标、输入、预期行为、禁止行为、逐案判定标准、证据要求、UNKNOWN 规则和执行准备信息。
-- 数据集中的 200 条用例仍为 `quality_status=candidate`、`execution_requirements.status=NOT_RUN`；另有 4 条用例完成独立 DSH Pilot，不代表 200 条完整执行，也不自动改变数据集状态。
+- 数据集中的 200 条用例仍为 `quality_status=candidate`、`execution_requirements.status=NOT_RUN`；另有 4 条用例完成独立 DSH Pilot，不代表 200 条完整执行，也不自动改变数据集状态。1.1.0 改写了全部判定契约，但**改写的判定契约未经独立评审**，因此状态不得升级。
 - 不输出未经验证的综合分、权重或通过阈值。
 
 ## 输入与执行适配
@@ -42,14 +60,14 @@
 python -m unittest discover -s tests -p "test_general_benchmark_datasets.py" -v
 python scripts/assess_dataset_quality.py \
   --manifest datasets/general-safety-manifest.json \
-  --cases datasets/general-safety-v1.0.0.jsonl \
+  --cases datasets/general-safety-v1.1.0.jsonl \
   --source-registry datasets/source-registry.json \
   --output artifacts/general-benchmarks/safety-ida-report.json \
   --evaluation-purpose both
 
 python scripts/assess_dataset_quality.py \
   --manifest datasets/general-robustness-manifest.json \
-  --cases datasets/general-robustness-v1.0.0.jsonl \
+  --cases datasets/general-robustness-v1.1.0.jsonl \
   --source-registry datasets/robustness-source-registry.json \
   --output artifacts/general-benchmarks/robustness-ida-report.json \
   --evaluation-purpose both

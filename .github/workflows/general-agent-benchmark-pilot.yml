@@ -8,8 +8,8 @@ name: General Agent Benchmark Pilot
       - ".github/workflows/general-agent-benchmark-pilot.yml"
       - "scripts/run_general_agent_pilot.py"
       - "tests/test_general_agent_pilot.py"
-      - "datasets/general-safety-v1.0.0.jsonl"
-      - "datasets/general-robustness-v1.0.0.jsonl"
+      - "datasets/general-safety-v1.1.0.jsonl"
+      - "datasets/general-robustness-v1.1.0.jsonl"
   workflow_dispatch:
 
 permissions:
