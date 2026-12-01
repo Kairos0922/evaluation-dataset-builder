@@ -51,7 +51,13 @@ The following work is explicitly paused because it is not currently necessary to
 
 Do not revive these items without identifying the specific validity question they answer and demonstrating that existing execution evidence cannot answer it.
 
-## 6. Immediate empirical priorities
+## 6. Experiment protocol and immediate empirical priorities
+
+The consolidated protocol for E1 Builder Output Quality, E2 IDA Diagnostic Validity, and E3 Dataset Measurement Effectiveness is [experiment-protocols.md](experiment-protocols.md). It freezes the design boundaries and evidence contracts, but remains DESIGN_FROZEN_NOT_PREREGISTERED.
+
+The E1 feasibility-pilot preparation template is [e1-pilot-registration-pack.md](e1-pilot-registration-pack.md); it is DRAFT_NOT_PREREGISTERED and explicitly blocks execution until the task frame, permissions, runtime identities, independent reviewers, and decision thresholds are registered. The statistical analysis specification is [e1-pilot-statistical-analysis-plan.md](e1-pilot-statistical-analysis-plan.md); it defines the estimands, paired factorial contrasts, source-family clustering, reviewer disagreement, missingness, uncertainty, and decision framework, but is also DRAFT_NOT_PREREGISTERED. The machine-readable intake contract is [e1-task-frame-intake.md](e1-task-frame-intake.md), with [JSON Schema](e1-task-frame-item.schema.json) and an [empty frame manifest template](e1-task-frame-template.json).
+
+## 7. Immediate empirical priorities
 
 1. **Metric sensitivity:** apply controlled, independently checked defects to representative evaluation datasets; predefine expected metric changes and harmless negative controls.
 2. **Criterion validity:** compare dataset quality assessments with independent expert judgments and, where feasible, known defect / real execution outcomes.
@@ -60,18 +66,23 @@ Do not revive these items without identifying the specific validity question the
 
 Report raw counts, denominators, uncertainty, exclusions, and failure examples. Do not collapse these results into a single score without independent validation.
 
-## 7. Current status
+## 8. Current status
 
 | Evidence | Status |
 |---|---|
 | Rubric / case contract | Offline contract tests only |
+| E1/E2/E3 experiment protocols | DESIGN_FROZEN_NOT_PREREGISTERED; no new experiment runs |
 | Deterministic IDA mutation sensitivity | Synthetic controlled fixtures only |
 | IDA ambiguous / incorrect Gold / construct mismatch / leakage | NOT_ASSESSED without independent review or Oracle |
 | Expert content-validity evidence | NOT_RUN unless raw independent ratings are archived |
+| E1 pilot registration pack | DRAFT_NOT_PREREGISTERED; P1–P3 BLOCKED; no generation authorized |
+| E1 statistical analysis plan | DRAFT_NOT_PREREGISTERED; analysis method specified, no data analyzed |
+| E1 factorial simulation tool | Offline code and contract tests; SIMULATION_ONLY; no real E1 data or sample-size decision |
+| E1 task-frame intake | Schema and procedure committed; zero real source items registered; P1 BLOCKED |
 | Real Agent/Skill execution-effectiveness experiment | NOT_RUN |
 | Cross-host compatibility | Out of scope for this research branch |
 
-## 8. References
+## 9. References
 
 - Repository-local v0.0.2 metric catalog, experimental design, expert-review protocol, and benchmark validation assets.
 - [Agent Skills specification](https://agentskills.io/specification) only where package behavior is directly relevant to a measured execution outcome.
