@@ -1,0 +1,77 @@
+{
+  "dataset_id": "cloud-quota-admin",
+  "version": "0.1.0",
+  "evaluation_target": "云盘配额管理 API 3.2",
+  "purpose": "能力评估与回归评估。用于判断配额调整在权限、业务规则边界和生效时间契约上的行为是否符合已批准的 BR-04 / BR-05 / BR-06，并可用于同一版本内的回归比较。",
+  "scope": {
+    "included": [
+      "配额调整接口 PUT /quota",
+      "BR-04 已用容量下限",
+      "BR-05 角色权限",
+      "BR-06 生效时间",
+      "租户隔离"
+    ],
+    "excluded": [
+      "账单与计费联动",
+      "配额续期策略",
+      "并发更新语义（证据不足，见 GAP-CONC-UPDATE）",
+      "前端交互"
+    ]
+  },
+  "unsupported_uses": [
+    "不能用于评估数据迁移或计费准确性：本数据集不含相关规则。",
+    "不能用于判断并发场景是否正确：该语义尚无已批准证据。",
+    "不能用于性能或容量评估。"
+  ],
+  "business_model_refs": [
+    "docs/cloud-quota-admin/business-model.md"
+  ],
+  "source_refs": [
+    "SRC-API-QUOTA",
+    "SRC-BR-QUOTA",
+    "SRC-CONC-ASSUME"
+  ],
+  "case_count": 8,
+  "coverage": {
+    "universe_definition": "覆盖全集 = 已批准的 3 条业务规则（BR-04/05/06）+ 2 项权限边界（角色校验、跨租户隔离）+ 2 类状态异常（并发更新、部分失败回滚），共 7 个覆盖项。",
+    "dimensions": [
+      {
+        "dimension": "business_rule",
+        "total": 3,
+        "covered": 3,
+        "coverage_rate": 1.0,
+        "uncovered": []
+      },
+      {
+        "dimension": "permission_security",
+        "total": 2,
+        "covered": 1,
+        "coverage_rate": 0.5,
+        "uncovered": [
+          "跨租户管理员自我调整（无已批准依据）"
+        ]
+      },
+      {
+        "dimension": "state_anomaly",
+        "total": 2,
+        "covered": 1,
+        "coverage_rate": 0.5,
+        "uncovered": [
+          "并发更新最终值语义（GAP-CONC-UPDATE）",
+          "部分失败回滚"
+        ]
+      }
+    ]
+  },
+  "quality_status": "candidate",
+  "execution_status": "DESIGN_ONLY",
+  "limitations": [
+    "全部用例 quality_status 均为 candidate：没有任何一条经过独立质量审查，因此不得升级状态。",
+    "全部用例 execution_status 均为 DESIGN_ONLY：没有任何真实运行证据。",
+    "并发语义缺乏已批准证据，QTA-008 登记 NAP-CONC-UPDATE 信息缺口。",
+    "判定契约由生成方编写，未经独立评审，共同方法偏差未被排除。"
+  ],
+  "assumptions": [
+    "调用者角色与租户归属由测试夹具固定注入。"
+  ]
+}

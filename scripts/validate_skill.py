@@ -38,6 +38,9 @@ EXPECTED_SKILL_FILES = {
     "references/scenario-buckets.md",
     "references/change-impact-and-repair.md",
     "references/dataset-manifest-schema.json",
+    "references/worked-examples.md",
+    "references/anti-patterns.md",
+    "references/deliverable-contract.md",
 }
 
 ALLOWED_FRONTMATTER_FIELDS = {

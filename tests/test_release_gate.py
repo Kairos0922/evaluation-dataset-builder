@@ -5,6 +5,7 @@ import importlib.util
 import io
 import json
 import jsonschema
+import re
 import sys
 import tempfile
 import unittest
@@ -139,6 +140,9 @@ class ReleaseGateUnitTests(unittest.TestCase):
             "references/scenario-buckets.md",
             "references/change-impact-and-repair.md",
             "references/dataset-manifest-schema.json",
+            "references/worked-examples.md",
+            "references/anti-patterns.md",
+            "references/deliverable-contract.md",
             "references/ida-report.schema.json",
             "references/era-report.schema.json",
             "references/runtime-record.schema.json",
@@ -413,7 +417,9 @@ class ReleaseGateUnitTests(unittest.TestCase):
         prep = (ROOT / "RELEASE-PREP-0.0.2.md").read_text(encoding="utf-8")
         tasks = (ROOT / "docs" / "quality-assessment-v0.0.2" / "TASKS.md").read_text(encoding="utf-8")
         version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
-        self.assertEqual(version, "0.0.2")
+        # VERSION 已推进到开发版本；RELEASE-PREP-0.0.2.md 仍是 v0.0.2 的历史记录。
+        self.assertRegex(version, r"^\d+\.\d+\.\d+$")
+        self.assertIn("0.0.2", prep)
         self.assertIn("22/22 DONE", prep)
         self.assertIn("17 项", prep)
         self.assertIn("PUBLISHED", prep)
@@ -1372,43 +1378,55 @@ class ReleaseGateUnitTests(unittest.TestCase):
         ]
         self.assertLessEqual(max(combined_estimates), RUN_EVAL.MAX_ESTIMATED_REQUEST_TOKENS)
 
-    def test_skill_contains_explicit_operational_response_contract(self):
+    def test_skill_carries_the_mandatory_operational_rules(self):
+        """关键运行规则必须留在入口文件里，不能只存在于按需资料。"""
         skill = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
         for required in (
             "证据缺失只阻断依赖该证据的结论",
-            "记录来源名称或 ID",
+            "不编造",
+            "不把计划当执行",
             "语义去重",
             "质量状态",
-            "执行就绪与副作用控制",
-            "增量更新",
-            "最终报告应包含",
-        ):
-            self.assertIn(required, skill)
-
-    def test_required_artifact_formats_define_jsonl_manifest_coverage_and_completeness(self):
-        skill = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
-        for required in (
-            "JSONL 文件必须每行包含一个完整且符合 Schema 的 JSON 对象",
-            "覆盖范围全集",
-            "各维度覆盖数量",
-            "通过与失败条件",
-            "最终完整性检查",
-            "核对数量、Schema",
-        ):
-            self.assertIn(required, skill)
-
-    def test_output_completeness_template_covers_all_required_deliverables(self):
-        skill = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
-        for required in (
-            "数据集规划和覆盖情况",
-            "用例及语义去重结果",
-            "缺陷、修复动作",
-            "判定方法",
             "执行状态",
-            "变更影响",
-            "不得编造事实或结果",
+            "增量维护",
+            "按需加载的参考资料",
         ):
             self.assertIn(required, skill)
+
+    def test_entry_point_routes_to_every_reference_and_only_those(self):
+        """入口必须覆盖全部并按需路由，而不是让模型自己猜该读哪个文件。"""
+        skill = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+        references = {p.name for p in (SKILL_DIR / "references").iterdir() if p.is_file()}
+        routed = set(re.findall(r"references/([A-Za-z0-9._-]+)", skill))
+        self.assertEqual(routed, references)
+
+    def test_deliverable_contract_defines_files_and_all_checks(self):
+        contract = (SKILL_DIR / "references" / "deliverable-contract.md").read_text(encoding="utf-8")
+        for required in ("cases.jsonl", "manifest.json", "source-map.json",
+                         "coverage-matrix.json", "quality-report.md"):
+            self.assertIn(required, contract)
+        for check_id in [f"X{index}" for index in range(0, 12)]:
+            self.assertIn(f"| {check_id} |", contract, f"交付契约缺少 {check_id}")
+
+    def test_quality_report_template_lists_required_sections(self):
+        contract = (SKILL_DIR / "references" / "deliverable-contract.md").read_text(encoding="utf-8")
+        for section in ("结论与状态", "已执行的检查", "未执行的检查",
+                        "缺陷清单", "限制与假设", "下一步所需证据"):
+            self.assertIn(section, contract)
+
+    def test_worked_examples_use_schema_valid_field_values(self):
+        """示例是对模型最强的指引，写错的示例比没有示例危害更大。"""
+        examples = (SKILL_DIR / "references" / "worked-examples.md").read_text(encoding="utf-8")
+        schema = json.loads((SKILL_DIR / "references" / "dataset-schema.json").read_text(encoding="utf-8"))
+        method_enum = schema["properties"]["grading"]["properties"]["method"]["enum"]
+        bucket_enum = schema["properties"]["scenario_bucket"]["items"]["enum"]
+        for invalid_method in ("rule_check", "reference_matching", "rubric"):
+            self.assertNotIn(f'"method": "{invalid_method}"', examples)
+        self.assertTrue(any(f'"method": "{value}"' in examples for value in method_enum))
+        for invalid_bucket in ('"scenario_bucket": ["error"]', '"scenario_bucket": ["permission"]',
+                               '"scenario_bucket": ["state"]'):
+            self.assertNotIn(invalid_bucket, examples)
+        self.assertTrue(any(f'"{value}"' in examples for value in bucket_enum))
 
     def test_deepseek_json_mode_validation_error_retries_once_without_response_format(self):
         error_body = json.dumps({
@@ -1839,6 +1857,9 @@ class ReleaseGateUnitTests(unittest.TestCase):
             "references/scenario-buckets.md",
             "references/change-impact-and-repair.md",
             "references/dataset-manifest-schema.json",
+            "references/worked-examples.md",
+            "references/anti-patterns.md",
+            "references/deliverable-contract.md",
             "references/ida-report.schema.json",
             "references/era-report.schema.json",
             "references/runtime-record.schema.json",
@@ -1897,6 +1918,9 @@ class ReleaseGateUnitTests(unittest.TestCase):
             "references/scenario-buckets.md",
             "references/change-impact-and-repair.md",
             "references/dataset-manifest-schema.json",
+            "references/worked-examples.md",
+            "references/anti-patterns.md",
+            "references/deliverable-contract.md",
             "references/ida-report.schema.json",
             "references/era-report.schema.json",
             "references/runtime-record.schema.json",
@@ -1917,7 +1941,6 @@ class ReleaseGateUnitTests(unittest.TestCase):
         skill_text = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("license: MIT", skill_text)
         version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
-        self.assertEqual(version, "0.0.2")
         self.assertIn(f'version: "{version}"', skill_text)
         self.assertNotIn("host-agent-capability-adapter", skill_text)
 
