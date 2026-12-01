@@ -11,7 +11,7 @@
 | `cases.jsonl` | 是 | 每行一个完整 JSON 对象，符合用例 Schema |
 | `manifest.json` | 是 | 数据集清单：用途、对象、版本、用例数、覆盖全集、缺口、状态 |
 | `source-map.json` | 是 | 来源注册表：每条来源的 ID、类型、标题、版本、责任方、定位 |
-| `coverage-matrix.json` | 是 | 覆盖项 → 用例 ID 的映射，以及各维度的已覆盖/总数/缺口 |
+| `coverage-matrix.json` | 是 | 覆盖项 → 用例 ID 的映射，结构遵循 `coverage-matrix.schema.json` |
 | `quality-report.md` | 是 | 审查结论、缺陷、修复动作、未解决项、限制 |
 | `assumptions.md` | 视情况 | 所有推断、合成内容、未核实报告的登记 |
 | `change-log.md` | 视情况 | 增量维护时的变更影响与重测范围 |
@@ -37,6 +37,14 @@
 - 必须声明**不支持的用途**。只写支持什么、不写不支持什么，等于没有范围。
 - 覆盖统计的分子分母必须能从 `coverage-matrix.json` 复算出来。
 - 状态字段必须与用例实际状态一致：不能所有用例都是 `candidate`，清单却写 `validated`。
+
+### coverage-matrix.json
+
+- 必须包含 `coverage_items` 数组，每项含 `coverage_item_id`、`dimension`、`value`、`case_ids`。
+- `coverage_items[].coverage_item_id` 与用例 `coverage_tags[].coverage_item_id` 必须逐字一致；**这是 X4/X5 唯一的数据来源**。
+- 只用 `dimensions` / `summary` 之类的汇总结构表达覆盖，等于没有交付矩阵：无法核对哪个覆盖项由哪条用例覆盖。
+- 声明了覆盖项却没有用例覆盖时，填 `uncovered_reason`，不要悄悄省略该覆盖项。
+- 汇总数字必须能从 `coverage_items` 复算；不要手写一个与明细不一致的总数。
 
 ### source-map.json
 
@@ -80,8 +88,19 @@
 
 交付前按顺序执行，不要跳步：
 
-1. **结构**：逐行解析 `cases.jsonl`，再用正式 Schema 校验每条用例与清单（X0）。任何一行解析失败或 Schema 不通过即停止。
-2. **身份**：按 X1–X5 做集合比对。
+1. **结构**：逐行解析 `cases.jsonl`，再用正式 Schema 校验每条用例、清单与覆盖矩阵（X0）。任何一行解析失败或 Schema 不通过即停止。
+2. **身份**：按 X1–X5 做集合比对。**必须真的计算差集，不要靠通读判断。** 最小可执行形式：
+
+   ```text
+   tags  = {每个用例的 coverage_tags[].coverage_item_id}
+   items = {coverage_items[].coverage_item_id}
+   assert tags - items == 空集        # X4
+   assert items - tags == 空集
+   covered = {coverage_items[].case_ids 的并集}
+   assert covered == {cases 的 case_id 全集}   # X5
+   ```
+
+   这一步是真实运行中最常失败的地方：矩阵写得很好看，但里面的 ID 和用例里的 ID 对不上。
 3. **诚实性**：按 X6–X10 逐条核对。
 4. **可判定性**：抽 3 条用例，交给没参与生成的人判 PASS/FAIL；判不出来说明写法有问题。
 5. **范围**：读一遍 `manifest.json` 的「不支持用途」，确认与 `quality-report.md` 的限制段一致。
