@@ -114,16 +114,17 @@ API 使用方式与本地目录安装不同：先通过 Skills API 上传 Skill�
 
 ## 宿主运行验证状态
 
-README 当前记录的四种安装环境均尚未完成逐平台真实运行验证：
+**当前兼容性结论：** 只有 DeepSeek Harness 完成了真实安装、发现与端到端任务验证；其余宿主仅提供文档说明，不代表已完成真实运行。
 
-**当前兼容性结论：** v0.0.2 没有作出 Codex、Claude Code、claude.ai 或 Claude API 的逐平台兼容性承诺。下表中的安装方式仅代表文档说明已提供，不代表宿主已完成真实安装、发现、参考资料加载或端到端任务验证。历史 v0.0.1 行为评测配置不作为当前版本的通用运行要求。
+| 宿主 | 状态 | 依据 |
+|---|---|---|
+| DeepSeek Harness (DSH) | **DISCOVERY_AND_USE_VERIFIED** | 安装到用户级 Skill 目录后，运行中的会话重新计算 Skill 目录并列出本 Skill；随后由该 Skill 驱动完成了一次 12 条用例的退款 Agent 数据集构建，交付包与评分记录见 [docs/skill-quality/ab-run-2026-12-02](docs/skill-quality/ab-run-2026-12-02/README.md) |
+| Codex | DOCUMENTED_NOT_VERIFIED | 仅有安装说明 |
+| Claude Code | DOCUMENTED_NOT_VERIFIED | 仅有安装说明 |
+| claude.ai | DOCUMENTED_NOT_VERIFIED | 仅有安装说明 |
+| Claude API | DOCUMENTED_NOT_VERIFIED | 仅有安装说明 |
 
-| 宿主 | 当前状态 |
-|---|---|
-| Codex | DOCUMENTED_NOT_VERIFIED |
-| Claude Code | DOCUMENTED_NOT_VERIFIED |
-| claude.ai | DOCUMENTED_NOT_VERIFIED |
-| Claude API | DOCUMENTED_NOT_VERIFIED |
+`DISCOVERY_AND_USE_VERIFIED` 的含义严格限于：宿主发现了这个 Skill，并且一次真实任务在加载它之后产出了可核对的交付物。它**不**表示该 Skill 在 DSH 上的行为已被系统评测，也不表示其在其他宿主上会有相同表现。
 
 安装文档和离线 CI 不构成宿主兼容性证据。需要逐平台认证时，可参考[目标宿主兼容性补充验证矩阵](tests/target-runtime-matrix.md)；该矩阵记录的是 v0.0.1 阶段制定的补充验证方案，不是 v0.0.2 的发布门禁。
 
