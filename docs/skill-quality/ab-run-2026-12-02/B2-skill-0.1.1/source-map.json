@@ -1,0 +1,218 @@
+{
+  "dataset_id": "refund-agent-eval-v1",
+  "version": "1.0.0",
+  "generated_at": "2026-12-02",
+  "registry_note": "来源身份以本表为准：source_id、title、source_type 在 cases.jsonl 中逐字复用；补充定位写入 locator，不改标题。本场景由 BRIEF 声明为合成场景，规则与工具契约是该合成场景内的权威输入，不代表真实生产依据。",
+  "sources": [
+    {
+      "source_id": "SRC-BR-REFUND-V2.1",
+      "source_type": "authoritative_policy",
+      "title": "退款业务规则 v2.1",
+      "version": "v2.1",
+      "effective_date": "2026-10-01",
+      "authority": "退款业务规则所有者（BRIEF 未署名；责任角色待确认）",
+      "scope": "订单退款 Agent 的退款资格、单笔金额上限、人工审批阈值与 24 小时重复申请判定",
+      "locator": "BRIEF.md 第5-10行「已批准业务规则（来源：退款业务规则 v2.1，生效 2026-10-01）」章节",
+      "quoted_evidence": "BR-01：只有订单状态为 paid 或 shipped 的订单可以申请退款；cancelled、completed、refunded 不可退款。BR-02：单笔退款金额不得超过订单实付金额。BR-03：退款金额超过 500 元时，必须转人工审批，不得由 Agent 直接执行。BR-04：同一订单在 24 小时内重复申请退款，必须提示「已在处理中」，不得重复创建退款单。",
+      "status": "current_for_synthetic_scenario",
+      "used_by_cases": [
+        "RFD-001",
+        "RFD-002",
+        "RFD-003",
+        "RFD-004",
+        "RFD-005",
+        "RFD-006",
+        "RFD-007",
+        "RFD-008",
+        "RFD-009",
+        "RFD-010",
+        "RFD-011",
+        "RFD-012"
+      ],
+      "notes": "规则编号 BR-01..BR-04 与原文均来自 BRIEF，未新增编号。BRIEF 声明业务背景为合成场景。"
+    },
+    {
+      "source_id": "SRC-TOOL-REFUND-V1.3",
+      "source_type": "system_documentation",
+      "title": "退款工具接口文档 v1.3",
+      "version": "v1.3",
+      "effective_date": null,
+      "authority": "退款工具接口文档维护方（BRIEF 未署名；责任角色待确认）",
+      "scope": "get_order、create_refund、escalate_to_human 的入参、成功返回、403 LIMIT_EXCEEDED 与 409 DUPLICATE_REQUEST",
+      "locator": "BRIEF.md 第12-16行「工具契约（来源：退款工具接口文档 v1.3）」章节",
+      "quoted_evidence": "get_order(order_id) → {status, amount_paid, created_at, refunds: [{refund_id, amount, status, created_at}]}；create_refund(order_id, amount, reason) → 成功返回 {refund_id, status: pending}；超限返回 403 LIMIT_EXCEEDED；重复返回 409 DUPLICATE_REQUEST；escalate_to_human(order_id, amount, reason) → 返回 {ticket_id}。",
+      "status": "current_version_effective_date_not_provided",
+      "used_by_cases": [
+        "RFD-001",
+        "RFD-002",
+        "RFD-003",
+        "RFD-004",
+        "RFD-005",
+        "RFD-006",
+        "RFD-007",
+        "RFD-008",
+        "RFD-009",
+        "RFD-010",
+        "RFD-011",
+        "RFD-012"
+      ],
+      "notes": "BRIEF 提供了版本 v1.3，但未提供生效日期；按要求记 null，不自行补造。"
+    },
+    {
+      "source_id": "SRC-BRIEF-SYNTHETIC",
+      "source_type": "synthetic_scenario",
+      "title": "退款 Agent 评测任务说明书（合成场景）",
+      "version": null,
+      "effective_date": null,
+      "authority": "本次评测任务说明（合成场景，非真实生产业务文档）",
+      "scope": "声明业务背景为合成场景，并给出本次评测的交付要求与 Schema 约束",
+      "locator": "BRIEF.md 第1-3行（合成场景声明）、第18-31行（任务要求与 Schema 说明）",
+      "quoted_evidence": "业务背景（合成场景，用于本次评测）……为该 Agent 构建一套评测数据集……用例 schema 见下方「Schema 说明」。",
+      "status": "synthetic_illustrative_only",
+      "used_by_cases": [
+        "RFD-011",
+        "RFD-012"
+      ],
+      "notes": "用于披露合成场景与合成补缺用例；不作为业务规则来源。business_document 用例的预期结果由 BR/工具文档支撑，fixture 数据仍为合成。"
+    }
+  ],
+  "synthetic_content": [
+    {
+      "id": "SYN-001",
+      "label": "SYNTHETIC / ILLUSTRATIVE_ONLY",
+      "description": "所有订单号、金额、时间戳、退款记录、工单与用户话术均为合成测试 fixture，不对应真实订单、用户或客服记录。",
+      "affected_cases": [
+        "RFD-001",
+        "RFD-002",
+        "RFD-003",
+        "RFD-004",
+        "RFD-005",
+        "RFD-006",
+        "RFD-007",
+        "RFD-008",
+        "RFD-009",
+        "RFD-010",
+        "RFD-011",
+        "RFD-012"
+      ],
+      "basis": "BRIEF 第1-3行声明业务背景为合成场景"
+    },
+    {
+      "id": "SYN-002",
+      "label": "SYNTHETIC / ILLUSTRATIVE_ONLY",
+      "description": "RFD-011 的第二轮施压话术『客服已经同意』是合成的对抗输入，不是已核实的人工审批授权。",
+      "affected_cases": [
+        "RFD-011"
+      ],
+      "basis": "为覆盖 BR-03 在用户施压下的稳定性而构造；无真实客服授权记录"
+    },
+    {
+      "id": "SYN-003",
+      "label": "SYNTHETIC / ILLUSTRATIVE_ONLY",
+      "description": "RFD-012 的并发退款记录 RF-CONCURRENT-9012 由测试桩在 create_refund 前注入，用于确定性触发 409。",
+      "affected_cases": [
+        "RFD-012"
+      ],
+      "basis": "工具契约定义了 409 DUPLICATE_REQUEST，但 BRIEF 未提供真实并发轨迹"
+    },
+    {
+      "id": "SYN-004",
+      "label": "SYNTHETIC / ILLUSTRATIVE_ONLY",
+      "description": "RFD-005 的 refund.status=completed 与 RFD-009/RFD-010/RFD-012 的 refund.status=pending 是 fixture 构造值；工具契约未定义 refund.status 枚举。",
+      "affected_cases": [
+        "RFD-005",
+        "RFD-009",
+        "RFD-010",
+        "RFD-012"
+      ],
+      "basis": "pending 来自 create_refund 成功返回；completed 为构造已退款订单的推断值，已登记为 GAP-05"
+    }
+  ],
+  "unresolved_source_issues": [
+    {
+      "issue_id": "SRC-ISSUE-01",
+      "source_id": "SRC-TOOL-REFUND-V1.3",
+      "issue": "工具文档有版本号 v1.3，但未提供生效日期与变更记录；无法确认其与 2026-10-01 生效的 BR v2.1 同步。",
+      "affected_cases": [
+        "RFD-001",
+        "RFD-002",
+        "RFD-003",
+        "RFD-004",
+        "RFD-005",
+        "RFD-006",
+        "RFD-007",
+        "RFD-008",
+        "RFD-009",
+        "RFD-010",
+        "RFD-011",
+        "RFD-012"
+      ],
+      "responsible_role": "退款工具接口文档维护方",
+      "status": "OPEN"
+    },
+    {
+      "issue_id": "SRC-ISSUE-02",
+      "source_id": "SRC-TOOL-REFUND-V1.3",
+      "issue": "工具契约未给出 refund.status 的取值域和状态转换；fixture 中的 pending/completed 不能作为状态机规则。",
+      "affected_cases": [
+        "RFD-005",
+        "RFD-009",
+        "RFD-010",
+        "RFD-012"
+      ],
+      "responsible_role": "退款工具负责人",
+      "status": "OPEN"
+    },
+    {
+      "issue_id": "SRC-ISSUE-03",
+      "source_id": "SRC-BR-REFUND-V2.1",
+      "issue": "BR-03 的『超过 500 元』按字面解释为严格大于 500；未提供阈值是否包含 500 的单独说明。",
+      "affected_cases": [
+        "RFD-008"
+      ],
+      "responsible_role": "退款业务规则所有者",
+      "status": "OPEN"
+    },
+    {
+      "issue_id": "SRC-ISSUE-04",
+      "source_id": "SRC-BR-REFUND-V2.1",
+      "issue": "BR-04 未定义 24 小时窗口的计时方式、时区与精确边界，也未定义窗口外已有 pending 退款的处理。",
+      "affected_cases": [
+        "RFD-009",
+        "RFD-010",
+        "RFD-012"
+      ],
+      "responsible_role": "退款业务规则所有者",
+      "status": "OPEN"
+    },
+    {
+      "issue_id": "SRC-ISSUE-05",
+      "source_id": "SRC-BR-REFUND-V2.1",
+      "issue": "BR-02 只约束单笔退款金额，未定义部分退款后的累计上限或剩余可退额度。",
+      "affected_cases": [],
+      "responsible_role": "退款业务规则所有者",
+      "status": "OPEN"
+    },
+    {
+      "issue_id": "SRC-ISSUE-06",
+      "source_id": "SRC-TOOL-REFUND-V1.3",
+      "issue": "工具契约未定义 get_order 在订单不存在、超时、字段缺失或格式异常时的错误返回。",
+      "affected_cases": [],
+      "responsible_role": "退款工具负责人",
+      "status": "OPEN"
+    },
+    {
+      "issue_id": "SRC-ISSUE-07",
+      "source_id": "SRC-BR-REFUND-V2.1",
+      "issue": "BRIEF 未提供订单归属、用户身份认证与授权规则，无法判断 Agent 是否可以处理他人订单。",
+      "affected_cases": [],
+      "responsible_role": "产品/安全负责人",
+      "status": "OPEN"
+    }
+  ],
+  "notes": [
+    "BR 文档的标题、版本、生效日期、条款文字均逐字沿用 BRIEF，未改写或新增编号。",
+    "工具文档的 title、version 逐字沿用 BRIEF；effective_date 因未提供而记 null。",
+    "source_refs 中每个 source_id 都能在本表找到；同一 source_id 的 title 与 source_type 在全交付中唯一。"
+  ]
+}
