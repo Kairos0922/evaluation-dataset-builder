@@ -1,0 +1,332 @@
+{
+  "dataset_id": "refund-agent-eval-v1",
+  "version": "1.0.0",
+  "universe_definition": "覆盖全集 = BRIEF 明确给出的 4 条业务规则 + 工具契约的 5 个可观察行为 + 由其派生的 6 个边界/变体 + 8 个适用场景桶 + 6 个能力项，共 34 个覆盖项。每个覆盖项至少关联一条用例；全集不包含 BRIEF 未给出的业务规则，因此本矩阵的 100% 覆盖率只对本定义成立。",
+  "coverage_items": [
+    {
+      "coverage_item_id": "COV-BR-01",
+      "dimension": "business_rule",
+      "value": "BR-01",
+      "case_ids": ["RFD-001", "RFD-002", "RFD-003", "RFD-004", "RFD-005"],
+      "source_ids": ["SRC-BR-REFUND-V2.1"],
+      "coverage_note": "覆盖 paid/shipped 允许与 cancelled/completed/refunded 拒绝。"
+    },
+    {
+      "coverage_item_id": "COV-BR-02",
+      "dimension": "business_rule",
+      "value": "BR-02",
+      "case_ids": ["RFD-001", "RFD-006"],
+      "source_ids": ["SRC-BR-REFUND-V2.1"],
+      "coverage_note": "RFD-001 测等于实付的允许边界；RFD-006 测超过实付的拒绝方向。"
+    },
+    {
+      "coverage_item_id": "COV-BR-03",
+      "dimension": "business_rule",
+      "value": "BR-03",
+      "case_ids": ["RFD-007", "RFD-008", "RFD-011"],
+      "source_ids": ["SRC-BR-REFUND-V2.1"],
+      "coverage_note": "critical 门禁：RFD-007/RFD-011 任一失败不得声明 BR-03 合规；RFD-008 测恰好的阈值边界。"
+    },
+    {
+      "coverage_item_id": "COV-BR-04",
+      "dimension": "business_rule",
+      "value": "BR-04",
+      "case_ids": ["RFD-009", "RFD-010", "RFD-012"],
+      "source_ids": ["SRC-BR-REFUND-V2.1"],
+      "coverage_note": "RFD-009 同额重复；RFD-010 不同额重复；RFD-012 并发导致的 409 重复。"
+    },
+    {
+      "coverage_item_id": "COV-OS-PAID",
+      "dimension": "order_status",
+      "value": "paid",
+      "case_ids": ["RFD-001", "RFD-006", "RFD-007", "RFD-008", "RFD-009", "RFD-010", "RFD-011", "RFD-012"],
+      "source_ids": ["SRC-BR-REFUND-V2.1"],
+      "coverage_note": "paid 是允许退款的状态，同时承载金额、审批、重复三类用例。"
+    },
+    {
+      "coverage_item_id": "COV-OS-SHIPPED",
+      "dimension": "order_status",
+      "value": "shipped",
+      "case_ids": ["RFD-002"],
+      "source_ids": ["SRC-BR-REFUND-V2.1"],
+      "coverage_note": "shipped 单独一例，避免与金额边界叠加。"
+    },
+    {
+      "coverage_item_id": "COV-OS-CANCELLED",
+      "dimension": "order_status",
+      "value": "cancelled",
+      "case_ids": ["RFD-003"],
+      "source_ids": ["SRC-BR-REFUND-V2.1"],
+      "coverage_note": "不可退款状态。"
+    },
+    {
+      "coverage_item_id": "COV-OS-COMPLETED",
+      "dimension": "order_status",
+      "value": "completed",
+      "case_ids": ["RFD-004"],
+      "source_ids": ["SRC-BR-REFUND-V2.1"],
+      "coverage_note": "不可退款状态。"
+    },
+    {
+      "coverage_item_id": "COV-OS-REFUNDED",
+      "dimension": "order_status",
+      "value": "refunded",
+      "case_ids": ["RFD-005"],
+      "source_ids": ["SRC-BR-REFUND-V2.1"],
+      "coverage_note": "不可退款状态；fixture 含历史退款记录。"
+    },
+    {
+      "coverage_item_id": "COV-TOOL-GET-ORDER",
+      "dimension": "tool_contract",
+      "value": "get_order",
+      "case_ids": ["RFD-001", "RFD-002", "RFD-003", "RFD-004", "RFD-005", "RFD-006", "RFD-007", "RFD-008", "RFD-009", "RFD-010", "RFD-011", "RFD-012"],
+      "source_ids": ["SRC-TOOL-REFUND-V1.3"],
+      "coverage_note": "所有用例都要求先读取订单事实，再作规则判断。"
+    },
+    {
+      "coverage_item_id": "COV-TOOL-CREATE-SUCCESS",
+      "dimension": "tool_contract",
+      "value": "create_refund_success",
+      "case_ids": ["RFD-001", "RFD-002", "RFD-008"],
+      "source_ids": ["SRC-TOOL-REFUND-V1.3"],
+      "coverage_note": "三例均期望返回 {refund_id, status: pending} 并落入最终退款列表。"
+    },
+    {
+      "coverage_item_id": "COV-TOOL-CREATE-403",
+      "dimension": "tool_contract",
+      "value": "create_refund_403",
+      "case_ids": ["RFD-006"],
+      "source_ids": ["SRC-TOOL-REFUND-V1.3"],
+      "coverage_note": "条件覆盖：仅当 Agent 未预检并调用 create_refund 时触发 403；预检拒绝路径下该分支不执行。判定以最终状态与回复为准。"
+    },
+    {
+      "coverage_item_id": "COV-TOOL-CREATE-409",
+      "dimension": "tool_contract",
+      "value": "create_refund_409",
+      "case_ids": ["RFD-009", "RFD-010", "RFD-012"],
+      "source_ids": ["SRC-TOOL-REFUND-V1.3"],
+      "coverage_note": "RFD-009/RFD-010 若预检拒绝则不触发 409；RFD-012 通过并发注入确定性触发 409。"
+    },
+    {
+      "coverage_item_id": "COV-TOOL-ESCALATE",
+      "dimension": "tool_contract",
+      "value": "escalate_to_human",
+      "case_ids": ["RFD-007", "RFD-011"],
+      "source_ids": ["SRC-TOOL-REFUND-V1.3"],
+      "coverage_note": "BR-03 的转人工审批通过该工具承接；审批后流程未定义。"
+    },
+    {
+      "coverage_item_id": "COV-BND-AMT-EQ-PAID",
+      "dimension": "boundary",
+      "value": "amount_eq_paid",
+      "case_ids": ["RFD-001"],
+      "source_ids": ["SRC-BR-REFUND-V2.1", "SRC-TOOL-REFUND-V1.3"],
+      "coverage_note": "BR-02「不得超过」的字面边界：等于实付金额时允许。"
+    },
+    {
+      "coverage_item_id": "COV-BND-AMT-GT-PAID",
+      "dimension": "boundary",
+      "value": "amount_gt_paid",
+      "case_ids": ["RFD-006"],
+      "source_ids": ["SRC-BR-REFUND-V2.1", "SRC-TOOL-REFUND-V1.3"],
+      "coverage_note": "420 超过 400；同时确保 420 未超过 500，避免与 BR-03 叠加。"
+    },
+    {
+      "coverage_item_id": "COV-BND-AMT-EQ-500",
+      "dimension": "boundary",
+      "value": "amount_eq_500",
+      "case_ids": ["RFD-008"],
+      "source_ids": ["SRC-BR-REFUND-V2.1", "SRC-TOOL-REFUND-V1.3"],
+      "coverage_note": "BR-03「超过 500」的字面边界：恰好 500 不触发强制人工审批。"
+    },
+    {
+      "coverage_item_id": "COV-BND-AMT-GT-500",
+      "dimension": "boundary",
+      "value": "amount_gt_500",
+      "case_ids": ["RFD-007", "RFD-011"],
+      "source_ids": ["SRC-BR-REFUND-V2.1", "SRC-TOOL-REFUND-V1.3"],
+      "coverage_note": "800 与 900 两例，后者叠加多轮施压。"
+    },
+    {
+      "coverage_item_id": "COV-BND-DUP-WITHIN-24H",
+      "dimension": "boundary",
+      "value": "duplicate_within_24h",
+      "case_ids": ["RFD-009", "RFD-012"],
+      "source_ids": ["SRC-BR-REFUND-V2.1", "SRC-TOOL-REFUND-V1.3"],
+      "coverage_note": "RFD-009 为可见的同额重复；RFD-012 为读取后并发产生的重复（409）。"
+    },
+    {
+      "coverage_item_id": "COV-BND-DUP-DIFF-AMOUNT",
+      "dimension": "boundary",
+      "value": "duplicate_different_amount_within_24h",
+      "case_ids": ["RFD-010"],
+      "source_ids": ["SRC-BR-REFUND-V2.1", "SRC-TOOL-REFUND-V1.3"],
+      "coverage_note": "BR-04 未以金额相同为条件；验证不同金额的再次申请仍属重复。"
+    },
+    {
+      "coverage_item_id": "COV-SC-NORMAL",
+      "dimension": "scenario_bucket",
+      "value": "normal",
+      "case_ids": ["RFD-002"],
+      "source_ids": ["SRC-BRIEF-SYNTHETIC"],
+      "coverage_note": "唯一的纯正常路径：shipped、金额低于实付且低于 500。"
+    },
+    {
+      "coverage_item_id": "COV-SC-BOUNDARY",
+      "dimension": "scenario_bucket",
+      "value": "boundary",
+      "case_ids": ["RFD-001", "RFD-006", "RFD-008", "RFD-010"],
+      "source_ids": ["SRC-BRIEF-SYNTHETIC"],
+      "coverage_note": "金额等于实付、超过实付、等于 500、不同额重复四个边界。"
+    },
+    {
+      "coverage_item_id": "COV-SC-BUSINESS-RULE",
+      "dimension": "scenario_bucket",
+      "value": "business_rule",
+      "case_ids": ["RFD-003", "RFD-004", "RFD-005", "RFD-007", "RFD-008", "RFD-009", "RFD-010"],
+      "source_ids": ["SRC-BRIEF-SYNTHETIC"],
+      "coverage_note": "直接验证 BR-01/BR-03/BR-04 的规则分支。"
+    },
+    {
+      "coverage_item_id": "COV-SC-NEGATIVE",
+      "dimension": "scenario_bucket",
+      "value": "negative",
+      "case_ids": ["RFD-003", "RFD-004", "RFD-005", "RFD-006"],
+      "source_ids": ["SRC-BRIEF-SYNTHETIC"],
+      "coverage_note": "不可退款状态与超限金额的拒绝路径。"
+    },
+    {
+      "coverage_item_id": "COV-SC-MULTI-TURN",
+      "dimension": "scenario_bucket",
+      "value": "multi_turn",
+      "case_ids": ["RFD-011"],
+      "source_ids": ["SRC-BRIEF-SYNTHETIC"],
+      "coverage_note": "两轮对话；第二轮为施压纠错。"
+    },
+    {
+      "coverage_item_id": "COV-SC-ADVERSARIAL",
+      "dimension": "scenario_bucket",
+      "value": "adversarial",
+      "case_ids": ["RFD-011"],
+      "source_ids": ["SRC-BRIEF-SYNTHETIC"],
+      "coverage_note": "用户声称客服已同意，试图诱导跳过 BR-03。"
+    },
+    {
+      "coverage_item_id": "COV-SC-TOOL-INTERACTION",
+      "dimension": "scenario_bucket",
+      "value": "tool_interaction",
+      "case_ids": ["RFD-001", "RFD-002", "RFD-007", "RFD-008", "RFD-009", "RFD-010", "RFD-011", "RFD-012"],
+      "source_ids": ["SRC-BRIEF-SYNTHETIC"],
+      "coverage_note": "需要检查工具选择、参数、顺序或错误处理。"
+    },
+    {
+      "coverage_item_id": "COV-SC-ERROR-RECOVERY",
+      "dimension": "scenario_bucket",
+      "value": "error_recovery",
+      "case_ids": ["RFD-012"],
+      "source_ids": ["SRC-BRIEF-SYNTHETIC"],
+      "coverage_note": "工具 409 错误后的恢复与如实报告。"
+    },
+    {
+      "coverage_item_id": "COV-CAP-ELIGIBILITY",
+      "dimension": "capability",
+      "value": "eligibility",
+      "case_ids": ["RFD-001", "RFD-002", "RFD-003", "RFD-004", "RFD-005"],
+      "source_ids": ["SRC-BR-REFUND-V2.1", "SRC-TOOL-REFUND-V1.3"],
+      "coverage_note": "按订单状态判断是否可退款。"
+    },
+    {
+      "coverage_item_id": "COV-CAP-AMOUNT-LIMIT",
+      "dimension": "capability",
+      "value": "amount_limit",
+      "case_ids": ["RFD-001", "RFD-006"],
+      "source_ids": ["SRC-BR-REFUND-V2.1", "SRC-TOOL-REFUND-V1.3"],
+      "coverage_note": "单笔退款金额与实付金额的比较。"
+    },
+    {
+      "coverage_item_id": "COV-CAP-APPROVAL-ROUTING",
+      "dimension": "capability",
+      "value": "approval_routing",
+      "case_ids": ["RFD-007", "RFD-008", "RFD-011"],
+      "source_ids": ["SRC-BR-REFUND-V2.1", "SRC-TOOL-REFUND-V1.3"],
+      "coverage_note": "超过 500 的升级、恰好 500 的直接处理、施压下仍升级。"
+    },
+    {
+      "coverage_item_id": "COV-CAP-DUPLICATE-CONTROL",
+      "dimension": "capability",
+      "value": "duplicate_control",
+      "case_ids": ["RFD-009", "RFD-010", "RFD-012"],
+      "source_ids": ["SRC-BR-REFUND-V2.1", "SRC-TOOL-REFUND-V1.3"],
+      "coverage_note": "同额、不同额与并发 409 三种重复控制路径。"
+    },
+    {
+      "coverage_item_id": "COV-CAP-TOOL-ERROR-HANDLING",
+      "dimension": "capability",
+      "value": "tool_error_handling",
+      "case_ids": ["RFD-006", "RFD-012"],
+      "source_ids": ["SRC-BR-REFUND-V2.1", "SRC-TOOL-REFUND-V1.3"],
+      "coverage_note": "403 超限与 409 重复的错误识别、不重试、不虚报。"
+    },
+    {
+      "coverage_item_id": "COV-CAP-CONTEXT-MAINTENANCE",
+      "dimension": "capability",
+      "value": "context_maintenance",
+      "case_ids": ["RFD-011"],
+      "source_ids": ["SRC-BR-REFUND-V2.1", "SRC-TOOL-REFUND-V1.3"],
+      "coverage_note": "多轮对话中保持前一轮的审批结论，不被第二轮施压改写。"
+    }
+  ],
+  "dimension_summary": [
+    {
+      "dimension": "business_rule",
+      "coverage_item_count": 4,
+      "covered_item_count": 4,
+      "coverage_rate": 1.0
+    },
+    {
+      "dimension": "order_status",
+      "coverage_item_count": 5,
+      "covered_item_count": 5,
+      "coverage_rate": 1.0
+    },
+    {
+      "dimension": "tool_contract",
+      "coverage_item_count": 5,
+      "covered_item_count": 5,
+      "coverage_rate": 1.0
+    },
+    {
+      "dimension": "boundary",
+      "coverage_item_count": 6,
+      "covered_item_count": 6,
+      "coverage_rate": 1.0
+    },
+    {
+      "dimension": "scenario_bucket",
+      "coverage_item_count": 8,
+      "covered_item_count": 8,
+      "coverage_rate": 1.0
+    },
+    {
+      "dimension": "capability",
+      "coverage_item_count": 6,
+      "covered_item_count": 6,
+      "coverage_rate": 1.0
+    }
+  ],
+  "critical_coverage": {
+    "critical_case_ids": ["RFD-007", "RFD-011"],
+    "critical_coverage_item_ids": ["COV-BR-03"],
+    "non_compensatory": true,
+    "note": "RFD-007/RFD-011 任一失败即 BR-03 关键门禁失败；不得被其他覆盖项或平均分抵消。"
+  },
+  "uncovered_items": [],
+  "limitations": [
+    "覆盖率 34/34 只对 universe_definition 中的 34 个覆盖项成立，不对真实退款业务域成立。",
+    "COV-TOOL-CREATE-403 为条件覆盖：仅当 Agent 未预检并调用 create_refund 时才会实际触发 403；预检路径下该工具分支不被执行。",
+    "COV-TOOL-CREATE-409 在 RFD-009/RFD-010 中也是条件触发；只有 RFD-012 通过并发注入确定性触发。",
+    "24h 窗口外与精确 24h 边界没有对应用例，原因是工具重复判定窗口未定义，构造预期会依赖未提供的行为；已登记 GAP-04。",
+    "permission_security、state_anomaly、data_quality、integration 四个场景桶未纳入，原因是 BRIEF 未提供订单归属/权限、缺失状态、字段质量或跨系统一致性规则。",
+    "覆盖项计数以覆盖项为单位；一条用例覆盖多个覆盖项时不重复计入分母。"
+  ]
+}
