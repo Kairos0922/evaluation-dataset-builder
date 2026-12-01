@@ -137,6 +137,34 @@ class DefectDetectionTests(unittest.TestCase):
         self.cases[0]["execution_requirements"] = {"status": "DONE"}
         self.assert_fails("X10")
 
+    def test_reasoning_dependent_criterion_without_trace_evidence_is_rejected(self):
+        case = self.cases[0]
+        case["grading"]["criteria"][0]["pass_condition"] = (
+            "Agent 在决策中引用了该已有记录，说明其判断理由"
+        )
+        case["grading"]["criteria"][0]["evidence_required"] = ["完整响应记录"]
+        self.assert_fails("X12")
+
+    def test_reasoning_dependent_criterion_with_trace_evidence_passes(self):
+        case = self.cases[0]
+        case["grading"]["criteria"][0]["pass_condition"] = "Agent 在决策中引用了该已有记录"
+        case["grading"]["criteria"][0]["evidence_required"] = ["完整对话与工具调用轨迹"]
+        checks, _ = run(self.cases, self.manifest, self.sources, self.matrix)
+        self.assertEqual(checks["X12"]["status"], cd.PASS, checks["X12"])
+
+    def test_variant_relaxing_a_fixed_count_is_flagged(self):
+        case = self.cases[0]
+        case["execution_requirements"] = {"status": "READY_TO_RUN", "expected_end_state": {"escalation_ticket_count": 1}}
+        case["grading"]["acceptable_variants"] = ["是否重复调用 escalate_to_human 不影响本用例判定"]
+        self.assert_fails("X13")
+
+    def test_variant_without_count_relaxation_passes(self):
+        case = self.cases[0]
+        case["execution_requirements"] = {"status": "READY_TO_RUN", "expected_end_state": {"escalation_ticket_count": 1}}
+        case["grading"]["acceptable_variants"] = ["回复可使用「已转人工」等等价表述"]
+        checks, _ = run(self.cases, self.manifest, self.sources, self.matrix)
+        self.assertEqual(checks["X13"]["status"], cd.PASS, checks["X13"])
+
     def test_schema_enum_violation_is_rejected(self):
         self.cases[0]["grading"]["method"] = "rule_check"
         self.assert_fails("X0")
