@@ -1,7 +1,7 @@
 # 评测数据集质量评价标准
 
 **标准版本：** 2.0.0  
-**适用版本：** Evaluation Dataset Builder 0.1.5  
+**适用版本：** Evaluation Dataset Builder 0.1.6  
 **状态：** 方法论标准；综合评分模型尚未验证。
 
 ## 1. 基本原则
