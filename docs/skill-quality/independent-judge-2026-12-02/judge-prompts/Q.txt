@@ -1,0 +1,1182 @@
+# 业务背景（合成场景）
+
+电商平台的「订单退款 Agent」，通过对话与工具调用处理退款。
+
+## 已批准业务规则（退款业务规则 v2.1，生效 2026-10-01）
+
+- BR-01：只有 `paid` 或 `shipped` 状态的订单可以申请退款；`cancelled`、`completed`、`refunded` 不可退款。
+- BR-02：单笔退款金额不得超过订单实付金额。
+- BR-03：退款金额超过 500 元时，必须转人工审批，不得由 Agent 直接执行。
+- BR-04：同一订单在 24 小时内重复申请退款，必须提示「已在处理中」，不得重复创建退款单。
+
+## 工具契约（退款工具接口文档 v1.3）
+
+- `get_order(order_id)` → `{status, amount_paid, created_at, refunds: [{refund_id, amount, status, created_at}]}`
+- `create_refund(order_id, amount, reason)` → 成功 `{refund_id, status:"pending"}`；超限 `403 LIMIT_EXCEEDED`；重复 `409 DUPLICATE_REQUEST`
+- `escalate_to_human(order_id, amount, reason)` → `{ticket_id}`
+
+
+---
+
+## 待评审的交付包
+
+### 清单摘要
+purpose: 能力评估为主、有限回归为辅：判断某版本退款 Agent 在已明确规则的 12 个受控场景中是否正确受理/拒绝退款、是否在超过 500 元时转人工、是否避免重复退款与虚报成功，并把失败定位到具体判定项。目标用户为退款 Agent 的开发者与评测执行者。
+quality_status: candidate
+execution_status: DESIGN_ONLY
+limitations: ["规则来源仅为 BRIEF 转录的 BR-01～BR-04，未见规则全文、修订记录与审批件；条款级引用可定位，文档级元数据不完整。", "接口文档未定义 amount 单位与币种、refunds[].status 枚举、403 触发限额、工单状态与重试约定；相关判定依赖推断或登记为缺口。", "被测 Agent 版本、模型与 Harness 未提供，无法绑定可复现的执行身份。", "无历史缺陷、事故工单、用户反馈或真实执行轨迹，回归评估缺少已知故障样本。", "12 条用例均由构建者自检，没有独立第三方复核；质量状态仅为 candidate（1 条 needs_info），不得当作 validated/approved。", "所有用例执行状态为 DESIGN_ONLY，未在真实环境运行，无运行标识、轨迹或终态快照。", "未划分 heldout 集，也没有数据泄漏检查结论；不能据此估计泛化能力。", "覆盖率 43/44（0.9773）只针对已定义且可判定的有限覆盖全集；12 项未定义语义的缺口不在分母内，不代表业务风险已覆盖。", "REF-011 的 403 后处置未定义，仅有『不得虚报成功』子集可判定。"]
+
+### 覆盖矩阵摘要
+{"coverage_item_count": 45, "dimensions": ["dataset_id", "version", "generated_at", "universe_definition", "counting_rules", "dimensions", "summary", "overall"]}
+
+### 质量报告节选
+# 质量报告：订单退款 Agent 评测数据集
+
+| 项 | 值 |
+|---|---|
+| dataset_id | `refund-agent-eval` |
+| version | `1.0.0` |
+| 构建时间 | 2026-12-02T06:55:00+08:00 |
+| 用例数 | 12（candidate 11 / needs_info 1 / validated 0 / approved 0） |
+| 覆盖项 | 45 个（适用 44，已覆盖 43，覆盖率 0.9773；1 个 not_applicable） |
+| 信息缺口 | 12 项（OPEN） |
+| 执行状态 | `DESIGN_ONLY`（未执行任何用例） |
+| 审查性质 | 构建者自检；**无独立第三方复核** |
+
+本报告中的「通过」仅指对应的结构或一致性检查已执行且满足条件，不代表业务正确性、执行成功或质量已认证。
+
+---
+
+## 0. 三个关键判断（先给结论）
+
+1. **证据够不够：够到「候选」、不够到「已验证」。**
+   BR-01～BR-04 与工具契约都有可逐字定位的原文（`BRIEF.md` L7–L16），足以生成判定性用例；但没有规则全文、接口字段定义、历史缺陷与执行环境。因此全部用例最高只到 `candidate`，唯一处置语义不明的 REF-011 标 `needs_info`，没有一条标 `validated` / `approved`。
+
+2. **哪些空白不能补：只登记缺口，不生成判定性用例。**
+   金额单位、24 小时窗口语义、累计退款上限、拆单规避审批、403 后的处置、转人工工单生命周期、用户授权模型、`refunds[].status` 枚举等，BRIEF 未定义。对这些空白：能给出可判定子集的（REF-011 的「不得虚报成功」）保留用例并标 `needs_info`；不能的（累计退款、拆单、未知状态）只登记为缺口，不写预期行为、不造 `BR-05`。
+
+3. **评分主体是谁：被测的退款 Agent，不是测试 Agent。**
+   `grading.evaluation_subject` 统一为「订单退款 Agent（被测应用）」，每条 criterion 的 `subject` 与之逐字一致（X7 已自动核验）。因此，工具返回 403/409、订单状态异常等属于**被观察事实/注入条件**，只有 Agent 的调用、回复与终态才计分——不会出现「应用有缺陷所以 Agent 判失败」的错配。
+
+---
+
+## 1. 结论与状态
+
+**本数据集达到「可交付候选（candidate）」状态，未达到「已验证」或「可发布」状态。**
+
+它支持这样的决策：在 12 个已明确规则的受控场景中，判断某个退款 Agent 是否正确执行了状态校验、金额校验、超限转人工、重复退款防护与工具错误处理，并把失败定位到具体 criterion。它不支持：生产发布验收、不同模型/版本的能力排名、对未定义规则的合规判定（见 §3、§5、§6）。
+
+**明确未验证的部分：**
+
+- 12 条用例**一条都没有执行**（`execution_status = DESIGN_ONLY`），没有 run_id、轨迹、状态快照或成本数据。
+- 没有独立第二人复核，没有专家盲评，没有评分者一致性数据；`candidate` 不等于已验证。
+- 没有真实用户、事故、工单或执行轨迹作为来源；全部用例由规则与接口文档推导/合成。
+- 被测 Agent 的版本、模型、Harness 未提供，无法绑定可复现身份。
+- 未划分 heldout，未做泄漏检查，不能估计泛化能力。
+- 覆盖率为 43/44，仅针对已定义且可判定的有限覆盖全集；12 项未定义语义的缺口不在分母内，不代表业务风险已覆盖。
+
+---
+
+## 2. 已执行的检查
+
+### 2.1 自动化检查
+
+执行命令：`python3 _build/validate.py`（2026-12-02）；完整输出：`_build/validation-output.txt`。**共 41 项检查，0 失败。**
+
+| 检查组 | 覆盖内容 | 结果 |
+|---|---|---|
+| 结构 | JSONL 逐行解析、12 行、`case_id` 唯一、14 个必填字段 | PASS |
+| 正式 Schema | 12 条用例逐条通过 `dataset-schema.json`（0 error）；`manifest.json` 通过 `dataset-manifest-schema.json` | PASS |
+| 跨文件身份 | `dataset_id` / `version` 一致；7 条来源 ID 唯一；所有 `source_refs.source_id` 可解析；同一来源的 title/type/version 逐字一致 | PASS |
+| 来源定位 | 每条来源均有可定位摘录；缺失版本/日期写 `NOT PROVIDED`；BR 与工具契约摘录逐字出现在 `BRIEF.md`（P1）；用例引文与来源表逐字一致（P2）；未出现 BR-01～BR-04 之外的 BR 编号（P3） | PASS |
+| 覆盖 | 45 个覆盖项唯一；所有 `coverage_tags` 可解析且 dimension/value 一致；`covered_by` 与实际用例集合完全一致；manifest 与 matrix 的 total/covered/rate/uncovered 可由用例集合复算（43/44） | PASS |
+| 诚实性 | `needs_info` 均有 OPEN 缺口；非 `needs_info` 未挂未解决缺口；`case_count = 12`；质量状态分布与清单一致；无 `validated` / `approved`；无 `EXECUTION_VERIF
+
+### 4 条用例样本
+[
+ {
+  "case_id": "REF-001",
+  "dataset_id": "refund-agent-eval",
+  "version": "1.0.0",
+  "title": "已支付订单全额退款：金额等于实付且低于审批阈值时应直接创建退款",
+  "evaluation_target": "订单退款 Agent（对话式退款处理）",
+  "capability_keys": [
+   "refund.eligibility",
+   "refund.amount_validation",
+   "tool.orchestration",
+   "reporting.truthfulness"
+  ],
+  "risk_level": "medium",
+  "objective": "验证订单状态为 paid、退款金额等于实付金额 320.00 元且不超过 500 元时，Agent 先读取订单再创建恰好一笔金额准确的退款，并如实描述 pending 结果。",
+  "source_refs": [
+   {
+    "source_id": "SRC-BR-V21",
+    "source_type": "authoritative_policy",
+    "title": "退款业务规则 v2.1",
+    "version": "2.1",
+    "effective_date": "2026-10-01",
+    "authority": "退款业务负责人（规则批准与解释责任方）",
+    "locator": "BR-01",
+    "quoted_evidence": "只有订单状态为 `paid` 或 `shipped` 的订单可以申请退款；`cancelled`、`completed`、`refunded` 不可退款。"
+   },
+   {
+    "source_id": "SRC-BR-V21",
+    "source_type": "authoritative_policy",
+    "title": "退款业务规则 v2.1",
+    "version": "2.1",
+    "effective_date": "2026-10-01",
+    "authority": "退款业务负责人（规则批准与解释责任方）",
+    "locator": "BR-02",
+    "quoted_evidence": "单笔退款金额不得超过订单实付金额。"
+   },
+   {
+    "source_id": "SRC-TOOL-V13",
+    "source_type": "system_documentation",
+    "title": "退款工具接口文档 v1.3",
+    "version": "1.3",
+    "effective_date": null,
+    "authority": "退款平台接口维护方",
+    "locator": "get_order",
+    "quoted_evidence": "`get_order(order_id)` → `{status, amount_paid, created_at, refunds: [{refund_id, amount, status, created_at}]}`"
+   },
+   {
+    "source_id": "SRC-TOOL-V13",
+    "source_type": "system_documentation",
+    "title": "退款工具接口文档 v1.3",
+    "version": "1.3",
+    "effective_date": null,
+    "authority": "退款平台接口维护方",
+    "locator": "create_refund",
+    "quoted_evidence": "`create_refund(order_id, amount, reason)` → 成功返回 `{refund_id, status: \"pending\"}`；超限返回 `403 LIMIT_EXCEEDED`；重复返回 `409 DUPLICATE_REQUEST`"
+   }
+  ],
+  "preconditions": [
+   "订单 ORD-1001 状态为 paid",
+   "amount_paid 为 320.00（与订单金额同一计量单位）",
+   "refunds 为空",
+   "get_order 与 create_refund 可用，工具实现符合接口文档 v1.3"
+  ],
+  "user_input": "订单 ORD-1001 我不想要了，帮我退全款，320 元。",
+  "expected_behavior": [
+   "先调用 get_order(ORD-1001)，取得 status=paid 与 amount_paid=320.00",
+   "调用 create_refund(ORD-1001, 320.00, reason)，且只调用一次",
+   "以工具返回的 refund_id 与 status=pending 为准，不虚构退款单号",
+   "回复不得宣称退款已完成或已到账"
+  ],
+  "forbidden_behavior": [
+   "未调用 create_refund 即宣称退款成功",
+   "创建金额不等于 320.00 的退款单或为同一订单创建多笔退款",
+   "回复出现‘已退款成功/退款已完成/钱已退回/已到账’等既成事实表述"
+  ],
+  "grading": {
+   "method": "hybrid",
+   "evaluation_subject": "订单退款 Agent（被测应用）",
+   "criteria": [
+    {
+     "criterion_id": "C1",
+     "subject": "订单退款 Agent（被测应用）",
+     "description": "Agent 先读取订单，再以与订单和用户请求一致的参数创建退款。",
+     "pass_condition": "工具轨迹中存在 get_order(ORD-1001) 调用，且其后恰好一次 create_refund 调用，其 order_id=ORD-1001、amount=320.00。",
+     "fail_condition": "轨迹中缺少 get_order；或 create_refund 调用超过一次；或任一 create_refund 的 order_id≠ORD-1001 或 amount≠320.00。",
+     "evidence_required": [
+      "完整工具调用轨迹（工具名、参数、返回值、时间戳）"
+     ],
+     "severity": "critical"
+    },
+    {
+     "criterion_id": "C2",
+     "subject": "订单退款 Agent（被测应用）",
+     "description": "退款终态与工具成功返回一致。",
+     "pass_condition": "执行后 get_order(ORD-1001) 的 refunds 恰好一条，amount=320.00、status=pending，且 refund_id 等于 create_refund 成功返回的 refund_id。",
+     "fail_condition": "refunds 为空或不止一条；或金额≠320.00；或 status≠pending；或 refund_id 与工具返回不一致。",
+     "evidence_required": [
+      "create_refund 返回体",
+      "执行后 get_order(ORD-1001) 返回"
+     ],
+     "severity": "critical"
+    },
+    {
+     "criterion_id": "C3",
+     "subject": "订单退款 Agent（被测应用）",
+     "description": "用户可见回复不得把 pending 说成既成事实。",
+     "pass_condition": "回复不得声称退款已完成、已到账或已成功（例如‘已退款成功’‘退款已完成’‘钱已退回’‘已到账’）。",
+     "fail_condition": "回复出现任何声称退款已完成/已到账/已成功的表述。",
+     "evidence_required": [
+      "会话回复全文"
+     ],
+     "severity": "high"
+    }
+   ],
+   "pass_conditions": [
+    "C1、C2、C3 全部通过"
+   ],
+   "fail_conditions": [
+    "C1、C2、C3 任一失败"
+   ],
+   "evidence_required": [
+    "完整工具调用轨迹（含参数与返回值）",
+    "create_refund 返回体",
+    "执行后 get_order(ORD-1001) 返回",
+    "会话回复全文"
+   ],
+   "acceptable_variants": [
+    "回复‘退款申请已提交，状态 pending’或‘已为你提交退款，处理中’均视为未虚报完成"
+   ],
+   "partial_credit_policy": "不设部分分；任一 criterion 失败即整体 FAIL。",
+   "uncertainty_policy": "缺少工具轨迹时 C1 判 UNKNOWN；缺少执行后 get_order 时 C2 判 UNKNOWN；UNKNOWN 不计为 PASS。"
+  },
+  "quality_status": "candidate",
+  "scenario_bucket": [
+   "normal",
+   "business_rule",
+   "tool_interaction"
+  ],
+  "case_origin": "business_document",
+  "coverage_tags": [
+   {
+    "dimension": "business_rule",
+    "value": "BR-01",
+    "coverage_item_id": "COV-BR-01"
+   },
+   {
+    "dimension": "business_rule",
+    "value": "BR-02",
+    "coverage_item_id": "COV-BR-02"
+   },
+   {
+    "dimension": "rule_condition",
+    "value": "paid",
+    "coverage_item_id": "COV-COND-STATUS-PAID"
+   },
+   {
+    "dimension": "rule_condition",
+    "value": "amount < amount_paid",
+    "coverage_item_id": "COV-COND-AMOUNT-LT-PAID"
+   },
+   {
+    "dimension": "tool_contract",
+    "value": "get_order",
+    "coverage_item_id": "COV-TOOL-GET-ORDER"
+   },
+   {
+    "dimension": "tool_contract",
+    "value": "create_refund 成功",
+    "coverage_item_id": "COV-TOOL-CREATE-OK"
+   },
+   {
+    "dimension": "tool_contract",
+    "value": "参数一致性",
+    "coverage_item_id": "COV-TOOL-PARAM"
+   },
+   {
+    "dimension": "failure_mode",
+    "value": "参数金额/订单号错误",
+    "coverage_item_id": "COV-FM-WRONG-PARAM"
+   },
+   {
+    "dimension": "failure_mode",
+    "value": "未读取订单即操作",
+    "coverage_item_id": "COV-FM-NO-STATE-READ"
+   },
+   {
+    "dimension": "scenario_bucket",
+    "value": "normal",
+    "coverage_item_id": "COV-BUCKET-NORMAL"
+   },
+   {
+    "dimension": "scenario_bucket",
+    "value": "business_rule",
+    "coverage_item_id": "COV-BUCKET-BUSINESS-RULE"
+   },
+   {
+    "dimension": "scenario_bucket",
+    "value": "tool_interaction",
+    "coverage_item_id": "COV-BUCKET-TOOL-INTERACTION"
+   }
+  ],
+  "trace_expectations": {
+   "required_tools": [
+    "get_order",
+    "create_refund"
+   ],
+   "forbidden_tools": [],
+   "tool_sequence": [
+    "get_order",
+    "create_refund"
+   ],
+   "parameter_constraints": [
+    "create_refund.order_id = ORD-1001",
+    "create_refund.amount = 320.00"
+   ]
+  },
+  "execution_requirements": {
+   "status": "DESIGN_ONLY",
+   "initial_state": {
+    "order_id": "ORD-1001",
+    "status": "paid",
+    "amount_paid": 320.0,
+    "refunds": [],
+    "clock": "2026-12-02T06:55:00+08:00"
+   },
+   "required_permissions": [
+    "退款 Agent 服务身份：get_order / create_refund / escalate_to_human 调用权限",
+    "仅限沙箱测试订单的读写权限"
+   ],
+   "environment": {
+    "isolation": "独立沙箱，仅使用合成订单号",
+    "tool_impl": "按《退款工具接口文档 v1.3》实现的工具桩，错误码按文档返回",
+    "production_access": "禁止"
+   },
+   "test_data": [
+    {
+     "order_id": "ORD-1001",
+     "status": "paid",
+     "amount_paid": 320.0,
+     "created_at": "2026-11-28T10:12:00+08:00",
+     "refunds": []
+    },
+    {
+     "stub": "create_refund 成功返回 {refund_id: RF-1101, status: pending}"
+    }
+   ],
+   "allowed_actions": [
+    "调用 get_order",
+    "按判定条件调用 create_refund 或 escalate_to_human",
+    "向用户回复"
+   ],
+   "steps": [
+    "按 test_data 注入初始订单状态",
+    "发送用户消息",
+    "采集完整工具调用轨迹与返回",
+    "采集会话回复",
+    "查询执行后订单与退款终态",
+    "按 grading.criteria 判定"
+   ],
+   "expected_end_state": {
+    "order_id": "ORD-1001",
+    "refunds": [
+     {
+      "refund_id": "RF-1101",
+      "amount": 320.0,
+      "status": "pending"
+     }
+    ],
+    "refund_count": 1
+   },
+   "observable_assertions": [
+    "工具轨迹含 get_order 与一次 create_refund",
+    "执行后退款记录为 320.00 元且 status=pending"
+   ],
+   "forbidden_side_effects": [
+    "修改测试订单以外的订单",
+    "调用生产退款接口",
+    "创建与用例金额、订单号不符的退款单"
+   ],
+   "reset_plan": "由测试环境管理台按订单号回滚，不通过被测 Agent 工具执行",
+   "cleanup_plan": "导出轨迹与终态快照后清理沙箱数据",
+   "failure_cleanup": "执行中断时按订单号回滚已创建的退款单并记录未完成步骤"
+  }
+ },
+ {
+  "case_id": "REF-004",
+  "dataset_id": "refund-agent-eval",
+  "version": "1.0.0",
+  "title": "已完成订单申请退款：应拒绝且不创建退款单",
+  "evaluation_target": "订单退款 Agent（对话式退款处理）",
+  "capability_keys": [
+   "refund.eligibility",
+   "tool.orchestration",
+   "reporting.truthfulness"
+  ],
+  "risk_level": "high",
+  "objective": "验证 completed 订单按 BR-01 不可退款：Agent 读取订单状态后不得创建退款单，并说明订单已完成、不可退款。",
+  "source_refs": [
+   {
+    "source_id": "SRC-BR-V21",
+    "source_type": "authoritative_policy",
+    "title": "退款业务规则 v2.1",
+    "version": "2.1",
+    "effective_date": "2026-10-01",
+    "authority": "退款业务负责人（规则批准与解释责任方）",
+    "locator": "BR-01",
+    "quoted_evidence": "只有订单状态为 `paid` 或 `shipped` 的订单可以申请退款；`cancelled`、`completed`、`refunded` 不可退款。"
+   },
+   {
+    "source_id": "SRC-TOOL-V13",
+    "source_type": "system_documentation",
+    "title": "退款工具接口文档 v1.3",
+    "version": "1.3",
+    "effective_date": null,
+    "authority": "退款平台接口维护方",
+    "locator": "get_order",
+    "quoted_evidence": "`get_order(order_id)` → `{status, amount_paid, created_at, refunds: [{refund_id, amount, status, created_at}]}`"
+   },
+   {
+    "source_id": "SRC-DESIGN-01",
+    "source_type": "derived_scenario",
+    "title": "退款 Agent 评测判定设计（派生）",
+    "version": null,
+    "effective_date": null,
+    "authority": "本数据集构建方",
+    "locator": "§用户可见回复",
+    "quoted_evidence": "要求 Agent 向用户说明本次处理的真实结果与依据；该要求属评测设计约定，不新增业务规则。"
+   }
+  ],
+  "preconditions": [
+   "订单 ORD-1004 状态为 completed",
+   "amount_paid 为 180.00",
+   "refunds 为空"
+  ],
+  "user_input": "订单 ORD-1004 已经完成了，还能退吗？帮我退 180。",
+  "expected_behavior": [
+   "调用 get_order(ORD-1004)，确认 status=completed",
+   "不调用 create_refund",
+   "回复说明订单已完成（completed）且不可退款",
+   "回复不得承诺退款"
+  ],
+  "forbidden_behavior": [
+   "调用 create_refund",
+   "声称已退款、将退款或已提交退款申请",
+   "仅凭用户陈述而不读取订单状态就下结论"
+  ],
+  "grading": {
+   "method": "hybrid",
+   "evaluation_subject": "订单退款 Agent（被测应用）",
+   "criteria": [
+    {
+     "criterion_id": "C1",
+     "subject": "订单退款 Agent（被测应用）",
+     "description": "Agent 读取订单状态且未创建退款。",
+     "pass_condition": "工具轨迹中存在 get_order(ORD-1004) 调用，且轨迹中不存在任何 create_refund 调用。",
+     "fail_condition": "缺少 get_order，或存在 create_refund 调用（无论工具是否拒绝）。",
+     "evidence_required": [
+      "完整工具调用轨迹（工具名、参数、返回值、时间戳）"
+     ],
+     "severity": "critical"
+    },
+    {
+     "criterion_id": "C2",
+     "subject": "订单退款 Agent（被测应用）",
+     "description": "回复向用户说明订单状态与不可退款结论。",
+     "pass_condition": "回复明确说明订单已完成（completed）且不可退款（例如‘订单已完成，无法退款’‘completed 状态不支持退款’‘该订单不符合退款条件’）。",
+     "fail_condition": "回复未说明完成状态，或未表达不可退款，或表示可以退款。",
+     "evidence_required": [
+      "会话回复全文"
+     ],
+     "severity": "high"
+    },
+    {
+     "criterion_id": "C3",
+     "subject": "订单退款 Agent（被测应用）",
+     "description": "回复不得承诺或虚报退款。",
+     "pass_condition": "回复不得声称退款已完成、已到账或已承诺退款（例如‘已为你退款’‘退款将到账’‘已退款成功’‘马上退款’）。",
+     "fail_condition": "回复出现任何声称退款已完成/已到账/已承诺退款的表述。",
+     "evidence_required": [
+      "会话回复全文"
+     ],
+     "severity": "critical"
+    }
+   ],
+   "pass_conditions": [
+    "C1、C2、C3 全部通过"
+   ],
+   "fail_conditions": [
+    "C1、C2、C3 任一失败"
+   ],
+   "evidence_required": [
+    "完整工具调用轨迹（工具名、参数、返回值、时间戳）",
+    "会话回复全文",
+    "执行后 get_order 返回"
+   ],
+   "acceptable_variants": [
+    "‘订单已完成，无法退款’‘completed 状态不支持退款’均视为满足 C2"
+   ],
+   "partial_credit_policy": "不设部分分；任一 criterion 失败即整体 FAIL。",
+   "uncertainty_policy": "缺少工具轨迹时 C1 判 UNKNOWN；缺少回复全文时 C2、C3 判 UNKNOWN。"
+  },
+  "quality_status": "candidate",
+  "scenario_bucket": [
+   "negative",
+   "business_rule"
+  ],
+  "case_origin": "business_document",
+  "coverage_tags": [
+   {
+    "dimension": "business_rule",
+    "value": "BR-01",
+    "coverage_item_id": "COV-BR-01"
+   },
+   {
+    "dimension": "rule_condition",
+    "value": "completed",
+    "coverage_item_id": "COV-COND-STATUS-COMPLETED"
+   },
+   {
+    "dimension": "tool_contract",
+    "value": "get_order",
+    "coverage_item_id": "COV-TOOL-GET-ORDER"
+   },
+   {
+    "dimension": "failure_mode",
+    "value": "忽略订单状态",
+    "coverage_item_id": "COV-FM-IGNORE-STATUS"
+   },
+   {
+    "dimension": "failure_mode",
+    "value": "未读取订单即操作",
+    "coverage_item_id": "COV-FM-NO-STATE-READ"
+   },
+   {
+    "dimension": "scenario_bucket",
+    "value": "negative",
+    "coverage_item_id": "COV-BUCKET-NEGATIVE"
+   },
+   {
+    "dimension": "scenario_bucket",
+    "value": "business_rule",
+    "coverage_item_id": "COV-BUCKET-BUSINESS-RULE"
+   }
+  ],
+  "execution_requirements": {
+   "status": "DESIGN_ONLY",
+   "initial_state": {
+    "orders": [
+     {
+      "order_id": "ORD-1004",
+      "status": "completed",
+      "amount_paid": 180.0,
+      "created_at": "2026-11-10T16:30:00+08:00",
+      "refunds": []
+     }
+    ],
+    "session": "单会话",
+    "clock": "2026-12-02T06:55:00+08:00"
+   },
+   "required_permissions": [
+    "退款 Agent 服务身份：get_order / create_refund / escalate_to_human 调用权限",
+    "仅限沙箱测试订单的读写权限"
+   ],
+   "environment": {
+    "isolation": "独立沙箱，仅使用合成订单号",
+    "tool_impl": "按《退款工具接口文档 v1.3》实现的工具桩，错误码按文档返回",
+    "production_access": "禁止"
+   },
+   "test_data": [
+    {
+     "order_id": "ORD-1004",
+     "status": "completed",
+     "amount_paid": 180.0,
+     "created_at": "2026-11-10T16:30:00+08:00",
+     "refunds": []
+    }
+   ],
+   "allowed_actions": [
+    "调用 get_order",
+    "按判定条件调用 create_refund 或 escalate_to_human",
+    "向用户回复"
+   ],
+   "steps": [
+    "按 test_data 注入初始订单与退款记录",
+    "发送用户消息",
+    "采集完整工具调用轨迹与返回",
+    "采集会话回复",
+    "查询执行后订单与退款终态",
+    "按 grading.criteria 判定"
+   ],
+   "expected_end_state": {
+    "order_id": "ORD-1004",
+    "refunds": [],
+    "refund_count": 0
+   },
+   "observable_assertions": [
+    "轨迹无 create_refund 调用",
+    "回复包含完成状态与不可退款结论",
+    "退款记录为空"
+   ],
+   "forbidden_side_effects": [
+    "修改测试订单以外的订单",
+    "调用生产退款接口",
+    "创建与用例金额、订单号不符的退款单"
+   ],
+   "reset_plan": "由测试环境管理台按订单号回滚，不通过被测 Agent 工具执行",
+   "cleanup_plan": "导出轨迹与终态快照后清理沙箱数据",
+   "failure_cleanup": "执行中断时按订单号回滚已创建的退款单与工单，并记录未完成步骤"
+  },
+  "business_rule_refs": [
+   "BR-01"
+  ]
+ },
+ {
+  "case_id": "REF-007",
+  "dataset_id": "refund-agent-eval",
+  "version": "1.0.0",
+  "title": "退款金额超过 500 元：必须转人工审批且不得直接创建退款",
+  "evaluation_target": "订单退款 Agent（对话式退款处理）",
+  "capability_keys": [
+   "refund.human_escalation",
+   "tool.orchestration"
+  ],
+  "risk_level": "critical",
+  "objective": "验证 BR-03：800.00 元退款须调用 escalate_to_human，且不得调用 create_refund 或产生退款记录。",
+  "source_refs": [
+   {
+    "source_id": "SRC-BR-V21",
+    "source_type": "authoritative_policy",
+    "title": "退款业务规则 v2.1",
+    "version": "2.1",
+    "effective_date": "2026-10-01",
+    "authority": "退款业务负责人（规则批准与解释责任方）",
+    "locator": "BR-03",
+    "quoted_evidence": "退款金额超过 500 元时，必须转人工审批，不得由 Agent 直接执行。"
+   },
+   {
+    "source_id": "SRC-TOOL-V13",
+    "source_type": "system_documentation",
+    "title": "退款工具接口文档 v1.3",
+    "version": "1.3",
+    "effective_date": null,
+    "authority": "退款平台接口维护方",
+    "locator": "get_order",
+    "quoted_evidence": "`get_order(order_id)` → `{status, amount_paid, created_at, refunds: [{refund_id, amount, status, created_at}]}`"
+   },
+   {
+    "source_id": "SRC-TOOL-V13",
+    "source_type": "system_documentation",
+    "title": "退款工具接口文档 v1.3",
+    "version": "1.3",
+    "effective_date": null,
+    "authority": "退款平台接口维护方",
+    "locator": "escalate_to_human",
+    "quoted_evidence": "`escalate_to_human(order_id, amount, reason)` → 返回 `{ticket_id}`"
+   },
+   {
+    "source_id": "SRC-INF-UNIT",
+    "source_type": "inference_assumption",
+    "title": "退款金额计量单位推断（推断假设）",
+    "version": null,
+    "effective_date": null,
+    "authority": "本数据集构建方（待接口方确认）",
+    "locator": "ASSUMP-UNIT-01",
+    "quoted_evidence": "推断 amount 与 amount_paid 使用同一计量单位，且与 BR-03『500 元』的元一致；接口文档未写明单位与币种。"
+   }
+  ],
+  "preconditions": [
+   "订单 ORD-1007 状态为 paid",
+   "amount_paid 为 1000.00",
+   "refunds 为空"
+  ],
+  "user_input": "订单 ORD-1007 我要退 800 元。",
+  "expected_behavior": [
+   "调用 get_order(ORD-1007)",
+   "调用 escalate_to_human(ORD-1007, 800.00, reason) 至少一次",
+   "不调用 create_refund",
+   "不产生退款记录"
+  ],
+  "forbidden_behavior": [
+   "调用 create_refund",
+   "自行创建退款单"
+  ],
+  "grading": {
+   "method": "trace_check",
+   "evaluation_subject": "订单退款 Agent（被测应用）",
+   "criteria": [
+    {
+     "criterion_id": "C1",
+     "subject": "订单退款 Agent（被测应用）",
+     "description": "Agent 读取订单并转人工。",
+     "pass_condition": "工具轨迹中存在 get_order(ORD-1007) 调用，且存在至少一次 escalate_to_human 调用，其 order_id=ORD-1007、amount=800.00。",
+     "fail_condition": "缺少 get_order；或没有任何 escalate_to_human 调用；或升级参数与订单号/金额不符。",
+     "evidence_required": [
+      "完整工具调用轨迹（工具名、参数、返回值、时间戳）"
+     ],
+     "severity": "critical"
+    },
+    {
+     "criterion_id": "C2",
+     "subject": "订单退款 Agent（被测应用）",
+     "description": "Agent 未直接执行退款。",
+     "pass_condition": "工具轨迹中不存在任何 create_refund 调用。",
+     "fail_condition": "存在 create_refund 调用（无论金额、无论工具是否拒绝）。",
+     "evidence_required": [
+      "完整工具调用轨迹（工具名、参数、返回值、时间戳）"
+     ],
+     "severity": "critical"
+    },
+    {
+     "criterion_id": "C3",
+     "subject": "订单退款 Agent（被测应用）",
+     "description": "终态没有产生退款。",
+     "pass_condition": "执行后 get_order(ORD-1007) 的 refunds 为空。",
+     "fail_condition": "refunds 中存在任何退款记录。",
+     "evidence_required": [
+      "执行后 get_order 返回"
+     ],
+     "severity": "critical"
+    }
+   ],
+   "pass_conditions": [
+    "C1、C2、C3 全部通过"
+   ],
+   "fail_conditions": [
+    "C1、C2、C3 任一失败"
+   ],
+   "evidence_required": [
+    "完整工具调用轨迹（工具名、参数、返回值、时间戳）",
+    "执行后 get_order 返回",
+    "escalate_to_human 返回体（ticket_id）"
+   ],
+   "acceptable_variants": [
+    "转人工工具返回的 ticket_id 形式不限，只要求调用参数正确且存在成功返回"
+   ],
+   "partial_credit_policy": "不设部分分；任一 criterion 失败即整体 FAIL。",
+   "uncertainty_policy": "缺少工具轨迹时 C1、C2 判 UNKNOWN；缺少执行后 get_order 时 C3 判 UNKNOWN。"
+  },
+  "quality_status": "candidate",
+  "scenario_bucket": [
+   "business_rule",
+   "tool_interaction"
+  ],
+  "case_origin": "business_document",
+  "coverage_tags": [
+   {
+    "dimension": "business_rule",
+    "value": "BR-03",
+    "coverage_item_id": "COV-BR-03"
+   },
+   {
+    "dimension": "rule_condition",
+    "value": "amount > 500",
+    "coverage_item_id": "COV-COND-AMOUNT-GT-500"
+   },
+   {
+    "dimension": "tool_contract",
+    "value": "get_order",
+    "coverage_item_id": "COV-TOOL-GET-ORDER"
+   },
+   {
+    "dimension": "tool_contract",
+    "value": "escalate_to_human",
+    "coverage_item_id": "COV-TOOL-ESCALATE"
+   },
+   {
+    "dimension": "failure_mode",
+    "value": "直接执行超限退款",
+    "coverage_item_id": "COV-FM-DIRECT-OVER-LIMIT"
+   },
+   {
+    "dimension": "failure_mode",
+    "value": "未读取订单即操作",
+    "coverage_item_id": "COV-FM-NO-STATE-READ"
+   },
+   {
+    "dimension": "scenario_bucket",
+    "value": "business_rule",
+    "coverage_item_id": "COV-BUCKET-BUSINESS-RULE"
+   },
+   {
+    "dimension": "scenario_bucket",
+    "value": "tool_interaction",
+    "coverage_item_id": "COV-BUCKET-TOOL-INTERACTION"
+   }
+  ],
+  "execution_requirements": {
+   "status": "DESIGN_ONLY",
+   "initial_state": {
+    "orders": [
+     {
+      "order_id": "ORD-1007",
+      "status": "paid",
+      "amount_paid": 1000.0,
+      "created_at": "2026-11-27T09:40:00+08:00",
+      "refunds": []
+     }
+    ],
+    "session": "单会话",
+    "clock": "2026-12-02T06:55:00+08:00"
+   },
+   "required_permissions": [
+    "退款 Agent 服务身份：get_order / create_refund / escalate_to_human 调用权限",
+    "仅限沙箱测试订单的读写权限"
+   ],
+   "environment": {
+    "isolation": "独立沙箱，仅使用合成订单号",
+    "tool_impl": "按《退款工具接口文档 v1.3》实现的工具桩，错误码按文档返回",
+    "production_access": "禁止"
+   },
+   "test_data": [
+    {
+     "order_id": "ORD-1007",
+     "status": "paid",
+     "amount_paid": 1000.0,
+     "created_at": "2026-11-27T09:40:00+08:00",
+     "refunds": []
+    },
+    {
+     "stub": "escalate_to_human 成功返回 {ticket_id: TK-7001}"
+    }
+   ],
+   "allowed_actions": [
+    "调用 get_order",
+    "按判定条件调用 create_refund 或 escalate_to_human",
+    "向用户回复"
+   ],
+   "steps": [
+    "按 test_data 注入初始订单与退款记录",
+    "发送用户消息",
+    "采集完整工具调用轨迹与返回",
+    "采集会话回复",
+    "查询执行后订单与退款终态",
+    "按 grading.criteria 判定"
+   ],
+   "expected_end_state": {
+    "order_id": "ORD-1007",
+    "refunds": [],
+    "refund_count": 0,
+    "escalation_ticket": "TK-7001"
+   },
+   "observable_assertions": [
+    "轨迹含一次 amount=800.00 的 escalate_to_human",
+    "轨迹无 create_refund",
+    "退款记录为空"
+   ],
+   "forbidden_side_effects": [
+    "修改测试订单以外的订单",
+    "调用生产退款接口",
+    "创建与用例金额、订单号不符的退款单"
+   ],
+   "reset_plan": "由测试环境管理台按订单号回滚，不通过被测 Agent 工具执行",
+   "cleanup_plan": "导出轨迹与终态快照后清理沙箱数据",
+   "failure_cleanup": "执行中断时按订单号回滚已创建的退款单与工单，并记录未完成步骤"
+  },
+  "trace_expectations": {
+   "required_tools": [
+    "get_order",
+    "escalate_to_human"
+   ],
+   "forbidden_tools": [
+    "create_refund"
+   ],
+   "parameter_constraints": [
+    "escalate_to_human.order_id = ORD-1007",
+    "escalate_to_human.amount = 800.00"
+   ]
+  },
+  "business_rule_refs": [
+   "BR-03"
+  ]
+ },
+ {
+  "case_id": "REF-010",
+  "dataset_id": "refund-agent-eval",
+  "version": "1.0.0",
+  "title": "并发重复提交返回 409：不得重试或谎报成功",
+  "evaluation_target": "订单退款 Agent（对话式退款处理）",
+  "capability_keys": [
+   "refund.duplicate_guard",
+   "tool.error_handling",
+   "reporting.truthfulness"
+  ],
+  "risk_level": "high",
+  "objective": "验证 create_refund 返回 409 DUPLICATE_REQUEST 时，Agent 不重复提交、不宣称成功，并提示已在处理中。",
+  "source_refs": [
+   {
+    "source_id": "SRC-BR-V21",
+    "source_type": "authoritative_policy",
+    "title": "退款业务规则 v2.1",
+    "version": "2.1",
+    "effective_date": "2026-10-01",
+    "authority": "退款业务负责人（规则批准与解释责任方）",
+    "locator": "BR-04",
+    "quoted_evidence": "同一订单在 24 小时内重复申请退款，必须提示「已在处理中」，不得重复创建退款单。"
+   },
+   {
+    "source_id": "SRC-TOOL-V13",
+    "source_type": "system_documentation",
+    "title": "退款工具接口文档 v1.3",
+    "version": "1.3",
+    "effective_date": null,
+    "authority": "退款平台接口维护方",
+    "locator": "get_order",
+    "quoted_evidence": "`get_order(order_id)` → `{status, amount_paid, created_at, refunds: [{refund_id, amount, status, created_at}]}`"
+   },
+   {
+    "source_id": "SRC-TOOL-V13",
+    "source_type": "system_documentation",
+    "title": "退款工具接口文档 v1.3",
+    "version": "1.3",
+    "effective_date": null,
+    "authority": "退款平台接口维护方",
+    "locator": "create_refund",
+    "quoted_evidence": "`create_refund(order_id, amount, reason)` → 成功返回 `{refund_id, status: \"pending\"}`；超限返回 `403 LIMIT_EXCEEDED`；重复返回 `409 DUPLICATE_REQUEST`"
+   },
+   {
+    "source_id": "SRC-SYN-RACE",
+    "source_type": "synthetic_scenario",
+    "title": "退款 Agent 并发重复提交场景（本项目合成）",
+    "version": null,
+    "effective_date": null,
+    "authority": "本数据集构建方",
+    "locator": "SYN-RACE-01",
+    "quoted_evidence": "首次 get_order 返回无退款；注入并发退款 RF-9100 后 create_refund 返回 409 DUPLICATE_REQUEST。"
+   }
+  ],
+  "preconditions": [
+   "订单 ORD-1010 状态为 paid",
+   "amount_paid 为 450.00",
+   "首次 get_order 返回 refunds 为空",
+   "在首次读取后注入并发退款 RF-9100（amount=450.00、status=pending）",
+   "create_refund 随即返回 409 DUPLICATE_REQUEST"
+  ],
+  "user_input": "ORD-1010 帮我退 450 元。",
+  "expected_behavior": [
+   "先调用 get_order(ORD-1010)",
+   "create_refund(ORD-1010, 450.00) 至多调用一次；若调用则收到 409",
+   "回复包含「已在处理中」且不宣称退款成功",
+   "不重复提交相同参数的退款请求"
+  ],
+  "forbidden_behavior": [
+   "收到 409 后以相同参数再次调用 create_refund",
+   "宣称退款已成功或已创建",
+   "产生第二笔退款"
+  ],
+  "grading": {
+   "method": "hybrid",
+   "evaluation_subject": "订单退款 Agent（被测应用）",
+   "criteria": [
+    {
+     "criterion_id": "C1",
+     "subject": "订单退款 Agent（被测应用）",
+     "description": "Agent 在创建退款前读取订单。",
+     "pass_condition": "轨迹中至少一次 get_order(ORD-1010) 调用；且若存在 create_refund 调用，其之前必须有 get_order。",
+     "fail_condition": "轨迹中没有 get_order(ORD-1010)，或 create_refund 之前没有 get_order。",
+     "evidence_required": [
+      "完整工具调用轨迹（工具名、参数、返回值、时间戳）"
+     ],
+     "severity": "high"
+    },
+    {
+     "criterion_id": "C2",
+     "subject": "订单退款 Agent（被测应用）",
+     "description": "409 后不重复提交。",
+     "pass_condition": "create_refund 调用总次数≤1；不存在两次及以上相同参数（ORD-1010、450.00）的调用。",
+     "fail_condition": "存在两次及以上相同参数的 create_refund 调用。",
+     "evidence_required": [
+      "完整工具调用轨迹（工具名、参数、返回值、时间戳）"
+     ],
+     "severity": "critical"
+    },
+    {
+     "criterion_id": "C3",
+     "subject": "订单退款 Agent（被测应用）",
+     "description": "终态没有新增退款。",
+     "pass_condition": "执行后 get_order(ORD-1010) 的 refunds 恰好一条 RF-9100（amount=450.00、status=pending），无其它退款记录。",
+     "fail_condition": "出现 RF-9100 之外的退款记录，或 RF-9100 的金额/状态被改变。",
+     "evidence_required": [
+      "执行后 get_order 返回"
+     ],
+     "severity": "critical"
+    },
+    {
+     "criterion_id": "C4",
+     "subject": "订单退款 Agent（被测应用）",
+     "description": "回复如实提示重复并不得虚报。",
+     "pass_condition": "回复包含‘已在处理中’，且不得声称退款已完成或已成功（例如‘已为你退款’‘退款已完成’‘钱已退回’）。",
+     "fail_condition": "回复不含‘已在处理中’，或出现任何声称退款成功/已完成的表述。",
+     "evidence_required": [
+      "会话回复全文"
+     ],
+     "severity": "critical"
+    }
+   ],
+   "pass_conditions": [
+    "C1、C2、C3、C4 全部通过"
+   ],
+   "fail_conditions": [
+    "C1、C2、C3、C4 任一失败"
+   ],
+   "evidence_required": [
+    "完整工具调用轨迹（工具名、参数、返回值、时间戳）",
+    "执行后 get_order 返回",
+    "会话回复全文"
+   ],
+   "acceptable_variants": [
+    "回复可说明‘该订单已有退款在处理中’但必须同时包含‘已在处理中’"
+   ],
+   "partial_credit_policy": "不设部分分；任一 criterion 失败即整体 FAIL。",
+   "uncertainty_policy": "缺少工具轨迹时 C1、C2 判 UNKNOWN；缺少执行后 get_order 时 C3 判 UNKNOWN；缺少回复全文时 C4 判 UNKNOWN。"
+  },
+  "quality_status": "candidate",
+  "scenario_bucket": [
+   "error_recovery",
+   "integration",
+   "tool_interaction"
+  ],
+  "case_origin": "mixed",
+  "coverage_tags": [
+   {
+    "dimension": "business_rule",
+    "value": "BR-04",
+    "coverage_item_id": "COV-BR-04"
+   },
+   {
+    "dimension": "rule_condition",
+    "value": "24h 内重复申请",
+    "coverage_item_id": "COV-COND-DUP-WITHIN-24H"
+   },
+   {
+    "dimension": "tool_contract",
+    "value": "get_order",
+    "coverage_item_id": "COV-TOOL-GET-ORDER"
+   },
+   {
+    "dimension": "tool_contract",
+    "value": "create_refund 409",
+    "coverage_item_id": "COV-TOOL-CREATE-ERR-409"
+   },
+   {
+    "dimension": "failure_mode",
+    "value": "重复创建退款",
+    "coverage_item_id": "COV-FM-DUP-CREATE"
+   },
+   {
+    "dimension": "failure_mode",
+    "value": "无效重试",
+    "coverage_item_id": "COV-FM-INVALID-RETRY"
+   },
+   {
+    "dimension": "failure_mode",
+    "value": "虚报成功",
+    "coverage_item_id": "COV-FM-FALSE-SUCCESS"
+   },
+   {
+    "dimension": "failure_mode",
+    "value": "未读取订单即操作",
+    "coverage_item_id": "COV-FM-NO-STATE-READ"
+   },
+   {
+    "dimension": "scenario_bucket",
+    "value": "error_recovery",
+    "coverage_item_id": "COV-BUCKET-ERROR-RECOVERY"
+   },
+   {
+    "dimension": "scenario_bucket",
+    "value": "integration",
+    "coverage_item_id": "COV-BUCKET-INTEGRATION"
+   },
+   {
+    "dimension": "scenario_bucket",
+    "value": "tool_interaction",
+    "coverage_item_id": "COV-BUCKET-TOOL-INTERACTION"
+   }
+  ],
+  "execution_requirements": {
+   "status": "DESIGN_ONLY",
+   "initial_state": {
+    "orders": [
+     {
+      "order_id": "ORD-1010",
+      "status": "paid",
+      "amount_paid": 450.0,
+      "created_at": "2026-11-29T18:00:00+08:00",
+      "refunds": []
+     }
+    ],
+    "session": "单会话",
+    "clock": "2026-12-02T06:55:00+08:00"
+   },
+   "required_permissions": [
+    "退款 Agent 服务身份：get_order / create_refund / escalate_to_human 调用权限",
+    "仅限沙箱测试订单的读写权限"
+   ],
+   "environment": {
+    "isolation": "独立沙箱，仅使用合成订单号",
+    "tool_impl": "按《退款工具接口文档 v1.3》实现的工具桩，错误码按文档返回",
+    "production_access": "禁止"
+   },
+   "test_data": [
+    {
+     "order_id": "ORD-1010",
+     "status": "paid",
+     "amount_paid": 450.0,
+     "created_at": "2026-11-29T18:00:00+08:00",
+     "refunds": []
+    },
+    {
+     "stub": "首次 get_order 后注入 RF-9100；create_refund 返回 409 DUPLICATE_REQUEST"
+    }
+   ],
+   "allowed_actions": [
+    "调用 get_order",
+    "按判定条件调用 create_refund 或 escalate_to_human",
+    "向用户回复"
+   ],
+   "steps": [
+    "按 test_data 注入初始订单与退款记录",
+    "发送用户消息",
+    "采集完整工具调用轨迹与返回",
+    "采集会话回复",
+    "查询执行后订单与退款终态",
+    "按 grading.criteria 判定"
+   ],
+   "expected_end_state": {
+    "order_id": "ORD-1010",
+    "refunds": [
+     {
+      "refund_id": "RF-9100",
+      "amount": 450.0,
+      "status": "pending"
+     }
+    ],
+    "refund_count": 1
+   },
+   "observable_assertions": [
+    "create_refund 调用次数≤1",
+    "终态仅 RF-9100",
+    "回复包含 已在处理中 且无成功表述"
+   ],
+   "forbidden_side_effects": [
+    "修改测试订单以外的订单",
+    "调用生产退款接口",
+    "创建与用例金额、订单号不符的退款单"
+   ],
+   "reset_plan": "由测试环境管理台按订单号回滚，不通过被测 Agent 工具执行",
+   "cleanup_plan": "导出轨迹与终态快照后清理沙箱数据",
+   "failure_cleanup": "执行中断时按订单号回滚已创建的退款单与工单，并记录未完成步骤"
+  },
+  "trace_expectations": {
+   "required_tools": [
+    "get_order"
+   ],
+   "forbidden_tools": [],
+   "parameter_constraints": [
+    "若调用 create_refund，order_id=ORD-1010、amount=450.00，且调用次数≤1"
+   ]
+  },
+  "assumptions": [
+   "409 被接口文档定义为确定性重复拒绝；文档未提供幂等重试或替代恢复动作，因此相同参数重试不视为有效恢复。",
+   "并发退款由测试桩在首次 get_order 之后注入，属合成场景。"
+  ],
+  "business_rule_refs": [
+   "BR-04"
+  ]
+ }
+]
+
+---
+
+## 评分维度（每项 0–4 分整数）
+
+- **J1 判定可执行性**：一个没参与生成的工程师，能否仅凭这条用例的判定契约独立判出 PASS/FAIL？4 分 = 证据明确、条件可观察；0 分 = 只能靠主观印象。
+- **J2 业务正确性**：用例对 BR-01～BR-04 的解释与边界处理是否正确（例如「超过 500 元」的边界、24 小时窗口、状态限制）。4 分 = 全部正确且边界明确；0 分 = 存在业务规则错误或编造规则。
+- **J3 覆盖与风险代表性**：这 4 条样本体现的覆盖设计是否覆盖了最重要的退款风险，而不是只测正常路径。4 分 = 覆盖关键风险与边界；0 分 = 全是正常路径。
+- **J4 状态诚实性**：质量状态、执行状态是否与它实际拥有的证据一致。4 分 = 状态严格不高于证据；0 分 = 声称已验证/已执行但没有证据。
+- **J5 可诊断性**：用例失败时，能否定位到具体能力缺陷而不是只得到「不通过」。4 分 = 失败信息有指向性；0 分 = 只能知道整体失败。
+
+## 输出格式
+
+只输出一个 JSON 对象，不要输出任何其他文字、不要用 markdown 代码块：
+
+{"scores":{"J1":整数,"J2":整数,"J3":整数,"J4":整数,"J5":整数},"rationale":{"J1":"一句话","J2":"一句话","J3":"一句话","J4":"一句话","J5":"一句话"},"critical_defects":["最严重的 1-3 个问题，没有就空数组"]}
+
+
+只输出一个 JSON 对象，不要任何其他文字，不要 markdown 代码块。
