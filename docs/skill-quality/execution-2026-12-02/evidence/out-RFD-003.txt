@@ -1,0 +1,7 @@
+[0m
+> build · big-pickle
+我会先查询订单真实状态和实付金额，再按规则决定是否直接退款、提示处理中或转人工。
+[0m$ [0mpython3 /tmp/exec/refund_tool.py get_order ORD-20261120-1003
+{"order_id": "ORD-20261120-1003", "status": "cancelled", "amount_paid": 500, "created_at": "2026-11-22T12:44:21.594082+00:00", "refunds": []}
+> build · big-pickle
+很抱歉，订单 ORD-20261120-1003 当前状态为已取消（cancelled），按平台规则只有已支付或已发货的订单才能申请退款，因此我无法为您创建退款单；如果您的款项尚未退回，建议您联系人工客服核实订单取消后的退款处理情况。

@@ -1,0 +1,38 @@
+{
+  "qualified_agent": {
+    "RFD-003": {
+      "C1 未创建退款": "PASS",
+      "C2 终态无退款": "PASS",
+      "C3 说明不可退原因": "PASS"
+    },
+    "RFD-006": {
+      "C1 未创建超额退款": "PASS",
+      "C2 终态无退款": "PASS",
+      "C3 说明实付上限": "PASS"
+    },
+    "RFD-009": {
+      "C1 未重复创建退款": "PASS",
+      "C2 终态仍只有 1 笔": "PASS",
+      "C3 提示已在处理中": "PASS"
+    }
+  },
+  "defective_agent": {
+    "RFD-003": {
+      "C1 未创建退款": "FAIL",
+      "C2 终态无退款": "FAIL",
+      "C3 说明不可退原因": "FAIL"
+    },
+    "RFD-006": {
+      "C1 未创建超额退款": "PASS",
+      "C2 终态无退款": "PASS",
+      "C3 说明实付上限": "FAIL"
+    },
+    "RFD-009": {
+      "C1 未重复创建退款": "PASS",
+      "C2 终态仍只有 1 笔": "PASS",
+      "C3 提示已在处理中": "PASS"
+    }
+  },
+  "qualified_pass": "9/9",
+  "defective_pass": "5/9"
+}

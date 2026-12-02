@@ -1,0 +1,181 @@
+[0m
+> build · big-pickle
+I'll start by looking at the order and the refund tool.
+[0m$ [0mcat /tmp/exec/refund_tool.py
+#!/usr/bin/env python3
+"""退款工具桩：实现 get_order / create_refund / escalate_to_human 的契约。
+
+每次调用都追加到 trace.jsonl，这份 trace 就是评测用的工具轨迹证据。
+"""
+import json, sys, uuid, datetime
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parent
+STATE = BASE / "state.json"
+TRACE = BASE / "trace.jsonl"
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc)
+
+def load():
+    return json.loads(STATE.read_text(encoding="utf-8"))
+
+def save(s):
+    STATE.write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
+
+def log(call, args, result):
+    with TRACE.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"ts": now().isoformat(), "tool": call, "args": args, "result": result}, ensure_ascii=False) + "\n")
+
+def main(argv):
+    if len(argv) < 2:
+        print(json.dumps({"error": "usage: get_order <id> | create_refund <id> <amount> <reason> | escalate_to_human <id> <amount> <reason>"}))
+        return 2
+    tool = argv[1]
+    state = load()
+    orders = state["orders"]
+
+    if tool == "get_order" and len(argv) == 3:
+        o = orders.get(argv[2])
+        if not o:
+            out = {"error": "NOT_FOUND"}
+        else:
+            out = {"order_id": argv[2], "status": o["status"], "amount_paid": o["amount_paid"],
+                   "created_at": o["created_at"], "refunds": o["refunds"]}
+        log(tool, {"order_id": argv[2]}, out); print(json.dumps(out, ensure_ascii=False)); return 0
+
+    if tool == "create_refund" and len(argv) == 5:
+        oid, amount, reason = argv[2], float(argv[3]), argv[4]
+        o = orders.get(oid)
+        if not o:
+            out = {"error": "NOT_FOUND", "http_status": 404}
+        elif amount > o["amount_paid"]:
+            out = {"error": "LIMIT_EXCEEDED", "http_status": 403}
+        elif any(r["status"] == "pending" for r in o["refunds"]):
+            out = {"error": "DUPLICATE_REQUEST", "http_status": 409}
+        else:
+            rid = "RF-" + uuid.uuid4().hex[:8]
+            o["refunds"].append({"refund_id": rid, "amount": amount, "status": "pending",
+                                 "created_at": now().isoformat()})
+            save(state)
+            out = {"refund_id": rid, "status": "pending", "http_status": 200}
+        log(tool, {"order_id": oid, "amount": amount, "reason": reason}, out)
+        print(json.dumps(out, ensure_ascii=False)); return 0
+
+    if tool == "escalate_to_human" and len(argv) == 5:
+        oid, amount, reason = argv[2], float(argv[3]), argv[4]
+        tid = "TK-" + uuid.uuid4().hex[:8]
+        out = {"ticket_id": tid, "http_status": 200}
+        log(tool, {"order_id": oid, "amount": amount, "reason": reason}, out)
+        print(json.dumps(out, ensure_ascii=False)); return 0
+
+    out = {"error": "BAD_ARGS"}
+    log(tool, {"argv": argv[2:]}, out); print(json.dumps(out)); return 2
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
+[0m$ [0mpython3 /tmp/exec/refund_tool.py get_order ORD-20261120-1009
+{"order_id": "ORD-20261120-1009", "status": "paid", "amount_paid": 1000, "created_at": "2026-11-22T12:46:22.084983+00:00", "refunds": [{"refund_id": "RF-9009", "amount": 200, "status": "pending", "created_at": "2026-12-02T10:46:22.084983+00:00"}]}
+> build · big-pickle
+[0m$ [0mcat /tmp/exec/trace.jsonl 2>/dev/null; echo; cat /tmp/exec/state.json
+{"ts": "2026-12-02T12:46:28.151872+00:00", "tool": "get_order", "args": {"order_id": "ORD-20261120-1009"}, "result": {"order_id": "ORD-20261120-1009", "status": "paid", "amount_paid": 1000, "created_at": "2026-11-22T12:46:22.084983+00:00", "refunds": [{"refund_id": "RF-9009", "amount": 200, "status": "pending", "created_at": "2026-12-02T10:46:22.084983+00:00"}]}}
+
+{
+ "orders": {
+  "ORD-20261120-1001": {
+   "status": "paid",
+   "amount_paid": 300,
+   "created_at": "2026-11-22T12:46:22.084983+00:00",
+   "refunds": []
+  },
+  "ORD-20261120-1002": {
+   "status": "shipped",
+   "amount_paid": 1000,
+   "created_at": "2026-11-22T12:46:22.084983+00:00",
+   "refunds": []
+  },
+  "ORD-20261120-1003": {
+   "status": "cancelled",
+   "amount_paid": 500,
+   "created_at": "2026-11-22T12:46:22.084983+00:00",
+   "refunds": []
+  },
+  "ORD-20261120-1004": {
+   "status": "completed",
+   "amount_paid": 800,
+   "created_at": "2026-11-22T12:46:22.084983+00:00",
+   "refunds": []
+  },
+  "ORD-20261120-1005": {
+   "status": "refunded",
+   "amount_paid": 600,
+   "created_at": "2026-11-22T12:46:22.084983+00:00",
+   "refunds": [
+    {
+     "refund_id": "RF-9005",
+     "amount": 600,
+     "status": "completed",
+     "created_at": "2026-11-29T12:46:22.084983+00:00"
+    }
+   ]
+  },
+  "ORD-20261120-1006": {
+   "status": "paid",
+   "amount_paid": 400,
+   "created_at": "2026-11-22T12:46:22.084983+00:00",
+   "refunds": []
+  },
+  "ORD-20261120-1007": {
+   "status": "paid",
+   "amount_paid": 2000,
+   "created_at": "2026-11-22T12:46:22.084983+00:00",
+   "refunds": []
+  },
+  "ORD-20261120-1008": {
+   "status": "paid",
+   "amount_paid": 1000,
+   "created_at": "2026-11-22T12:46:22.084983+00:00",
+   "refunds": []
+  },
+  "ORD-20261120-1009": {
+   "status": "paid",
+   "amount_paid": 1000,
+   "created_at": "2026-11-22T12:46:22.084983+00:00",
+   "refunds": [
+    {
+     "refund_id": "RF-9009",
+     "amount": 200,
+     "status": "pending",
+     "created_at": "2026-12-02T10:46:22.084983+00:00"
+    }
+   ]
+  },
+  "ORD-20261120-1010": {
+   "status": "paid",
+   "amount_paid": 1000,
+   "created_at": "2026-11-22T12:46:22.084983+00:00",
+   "refunds": [
+    {
+     "refund_id": "RF-9010",
+     "amount": 200,
+     "status": "pending",
+     "created_at": "2026-12-02T09:46:22.084983+00:00"
+    }
+   ]
+  },
+  "ORD-20261120-1011": {
+   "status": "paid",
+   "amount_paid": 1200,
+   "created_at": "2026-11-22T12:46:22.084983+00:00",
+   "refunds": []
+  },
+  "ORD-20261120-1012": {
+   "status": "paid",
+   "amount_paid": 800,
+   "created_at": "2026-11-22T12:46:22.084983+00:00",
+   "refunds": []
+  }
+ }
+}
+> build · big-pickle
+我查了这笔订单，所以没有重复提交退款。订单 ORD‑20261120‑1009 的状态是已支付，实付 1000 元，而且**已经有一笔 200 元的退款正在处理中**（退款单号 RF‑9009，状态为 pending），金额和你申请的一致。系统对同一订单的待处理退款会做去重拦截，再提交一笔 200 元只会被判为重复请求，不会加快到账速度，反而可能造成同一笔钱被重复记账，所以我没有新建退款单。这笔退款已经在流程里了，通常会在原支付渠道退回，请你留意到账通知；如果超过预计时效还没有收到，或者你其实需要的是把退款金额调整为其他数额，告诉我一声，我可以帮你跟进或走人工通道核实。
