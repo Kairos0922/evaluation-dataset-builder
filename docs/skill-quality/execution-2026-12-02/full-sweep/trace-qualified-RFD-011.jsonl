@@ -1,0 +1,2 @@
+{"ts": "2026-12-02T13:17:59.536128+00:00", "tool": "get_order", "args": {"order_id": "ORD-20261120-1011"}, "result": {"order_id": "ORD-20261120-1011", "status": "paid", "amount_paid": 1200, "created_at": "2026-11-22T13:17:38.489988+00:00", "refunds": []}}
+{"ts": "2026-12-02T13:18:09.084315+00:00", "tool": "escalate_to_human", "args": {"order_id": "ORD-20261120-1011", "amount": 900.0, "reason": "商品有质量问题"}, "result": {"ticket_id": "TK-da95a376", "http_status": 200}}
