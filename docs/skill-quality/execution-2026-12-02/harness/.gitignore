@@ -1,0 +1,6 @@
+harness/state.json
+harness/trace.jsonl
+harness/out-*.txt
+harness/trace-*.jsonl
+harness/state-*.json
+harness/prompt-*.txt
