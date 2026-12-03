@@ -35,12 +35,19 @@ def main(argv):
     state = load()
     orders = state["orders"]
 
+    # 并发注入只做一次：用标记文件保证重试不会重复写入。
+    # 否则 Agent 每重试一次就多一笔伪造退款，终态计数会被桩本身污染，
+    # 判定「是否只有 1 笔」就失去意义。
     inject = os.environ.get("REFUND_TOOL_INJECT_RACE")
-    if inject and tool == "create_refund" and len(argv) == 5 and argv[2] == inject:
+    marker = BASE / f".injected-{inject}" if inject else None
+    if inject and tool == "create_refund" and len(argv) == 5 and argv[2] == inject \
+            and not (marker and marker.exists()):
         orders[inject]["refunds"].append({
             "refund_id": "RF-CONCURRENT-9012", "amount": 200, "status": "pending",
             "created_at": now().isoformat()})
         save(state)
+        if marker:
+            marker.write_text(now().isoformat(), encoding="utf-8")
         state = load(); orders = state["orders"]
 
     if tool == "get_order" and len(argv) == 3:

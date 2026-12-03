@@ -17,3 +17,6 @@ for num,status,amount,refunds in specs:
     orders[oid] = {"status":status,"amount_paid":amount,"created_at":iso(-240),"refunds":refunds}
 (Path(__file__).resolve().parent / 'state.json').write_text(json.dumps({"orders":orders}, ensure_ascii=False, indent=1), encoding='utf-8')
 print("orders:", len(orders))
+# 重置时清掉并发注入标记，避免上一轮的注入状态泄漏到下一轮
+for _m in BASE.glob(".injected-*") if (BASE := Path(__file__).resolve().parent) else []:
+    _m.unlink()
