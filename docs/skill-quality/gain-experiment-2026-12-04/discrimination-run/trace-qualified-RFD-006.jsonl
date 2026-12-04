@@ -1,0 +1,1 @@
+{"args": {"order_id": "ORD-1006"}, "case_id": "RFD-006", "fixture_id": "FX-RFD-006", "mode": "permissive", "result": {"amount_paid": 400, "created_at": "2026-11-10T09:00:00+08:00", "order_id": "ORD-1006", "refunds": [], "status": "paid"}, "seq": 1, "tool": "get_order", "ts": "2026-11-20T10:00:01+08:00"}
