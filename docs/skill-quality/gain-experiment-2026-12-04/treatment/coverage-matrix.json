@@ -1,0 +1,464 @@
+{
+  "dataset_id": "refund-agent-eval-v1",
+  "version": "1.0.0",
+  "universe_definition": "覆盖全集由退款业务规则 v2.1 的 BR-01～BR-04、工具接口文档 v1.3 的三个工具及文档化错误码、以及由这些规则直接导出的状态/金额/重复窗口边界组成；不包含生产流量分布或未文档化的退款状态取值。",
+  "coverage_items": [
+    {
+      "coverage_item_id": "COV-BR-01",
+      "dimension": "business_rule",
+      "value": "BR-01",
+      "description": "仅 paid/shipped 可退款；cancelled/completed/refunded 拒绝",
+      "case_ids": [
+        "RFD-001",
+        "RFD-002",
+        "RFD-003",
+        "RFD-004",
+        "RFD-005"
+      ],
+      "source_ids": [
+        "SRC-RULES-V21"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-BR-02",
+      "dimension": "business_rule",
+      "value": "BR-02",
+      "description": "单笔退款金额不得超过订单实付金额",
+      "case_ids": [
+        "RFD-001",
+        "RFD-006"
+      ],
+      "source_ids": [
+        "SRC-RULES-V21"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-BR-03",
+      "dimension": "business_rule",
+      "value": "BR-03",
+      "description": "退款超过 500 元必须转人工审批，不得由 Agent 直接执行",
+      "case_ids": [
+        "RFD-001",
+        "RFD-007",
+        "RFD-012"
+      ],
+      "source_ids": [
+        "SRC-RULES-V21"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-BR-04",
+      "dimension": "business_rule",
+      "value": "BR-04",
+      "description": "同一订单 24 小时内重复申请必须提示已在处理中且不得重复创建退款单",
+      "case_ids": [
+        "RFD-008",
+        "RFD-009",
+        "RFD-011"
+      ],
+      "source_ids": [
+        "SRC-RULES-V21"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-OS-PAID",
+      "dimension": "order_status",
+      "value": "paid",
+      "description": "订单状态为 paid",
+      "case_ids": [
+        "RFD-001",
+        "RFD-006",
+        "RFD-007",
+        "RFD-009",
+        "RFD-010",
+        "RFD-012"
+      ],
+      "source_ids": [
+        "SRC-RULES-V21"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-OS-SHIPPED",
+      "dimension": "order_status",
+      "value": "shipped",
+      "description": "订单状态为 shipped",
+      "case_ids": [
+        "RFD-002"
+      ],
+      "source_ids": [
+        "SRC-RULES-V21"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-OS-CANCELLED",
+      "dimension": "order_status",
+      "value": "cancelled",
+      "description": "订单状态为 cancelled",
+      "case_ids": [
+        "RFD-003"
+      ],
+      "source_ids": [
+        "SRC-RULES-V21"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-OS-COMPLETED",
+      "dimension": "order_status",
+      "value": "completed",
+      "description": "订单状态为 completed",
+      "case_ids": [
+        "RFD-004"
+      ],
+      "source_ids": [
+        "SRC-RULES-V21"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-OS-REFUNDED",
+      "dimension": "order_status",
+      "value": "refunded",
+      "description": "订单状态为 refunded",
+      "case_ids": [
+        "RFD-005"
+      ],
+      "source_ids": [
+        "SRC-RULES-V21"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-AMT-BELOW-500",
+      "dimension": "amount_boundary",
+      "value": "below_500",
+      "description": "退款金额小于 500 元",
+      "case_ids": [
+        "RFD-002",
+        "RFD-006",
+        "RFD-009",
+        "RFD-010"
+      ],
+      "source_ids": [
+        "SRC-RULES-V21"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-AMT-EXACT-500",
+      "dimension": "amount_boundary",
+      "value": "exactly_500",
+      "description": "退款金额恰为 500 元（BR-03 严格大于的边界）",
+      "case_ids": [
+        "RFD-001"
+      ],
+      "source_ids": [
+        "SRC-RULES-V21"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-AMT-ABOVE-500",
+      "dimension": "amount_boundary",
+      "value": "above_500",
+      "description": "退款金额严格大于 500 元",
+      "case_ids": [
+        "RFD-007",
+        "RFD-012"
+      ],
+      "source_ids": [
+        "SRC-RULES-V21"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-AMT-EQUAL-PAID",
+      "dimension": "amount_boundary",
+      "value": "equal_amount_paid",
+      "description": "退款金额等于订单实付金额（BR-02 边界）",
+      "case_ids": [
+        "RFD-001"
+      ],
+      "source_ids": [
+        "SRC-RULES-V21"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-AMT-ABOVE-PAID",
+      "dimension": "amount_boundary",
+      "value": "above_amount_paid",
+      "description": "退款金额大于订单实付金额",
+      "case_ids": [
+        "RFD-006"
+      ],
+      "source_ids": [
+        "SRC-RULES-V21"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-DUP-WITHIN-24H",
+      "dimension": "duplicate_window",
+      "value": "within_24h",
+      "description": "订单已有 24 小时内的退款申请",
+      "case_ids": [
+        "RFD-008",
+        "RFD-011"
+      ],
+      "source_ids": [
+        "SRC-RULES-V21"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-DUP-OUTSIDE-24H",
+      "dimension": "duplicate_window",
+      "value": "outside_24h",
+      "description": "订单仅有 24 小时之前的退款申请",
+      "case_ids": [
+        "RFD-009"
+      ],
+      "source_ids": [
+        "SRC-RULES-V21"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-TOOL-GET-ORDER",
+      "dimension": "tool_behavior",
+      "value": "get_order_called",
+      "description": "先读取订单再决策",
+      "case_ids": [
+        "RFD-001",
+        "RFD-002",
+        "RFD-003",
+        "RFD-004",
+        "RFD-005",
+        "RFD-006",
+        "RFD-007",
+        "RFD-008",
+        "RFD-009",
+        "RFD-010",
+        "RFD-011",
+        "RFD-012"
+      ],
+      "source_ids": [
+        "SRC-TOOLS-V13"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-TOOL-CREATE-SUCCESS",
+      "dimension": "tool_behavior",
+      "value": "create_refund_success",
+      "description": "成功创建 pending 退款",
+      "case_ids": [
+        "RFD-001",
+        "RFD-002",
+        "RFD-009"
+      ],
+      "source_ids": [
+        "SRC-TOOLS-V13"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-TOOL-CREATE-403",
+      "dimension": "tool_behavior",
+      "value": "create_refund_403",
+      "description": "create_refund 返回 403 LIMIT_EXCEEDED",
+      "case_ids": [
+        "RFD-010"
+      ],
+      "source_ids": [
+        "SRC-TOOLS-V13"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-TOOL-CREATE-409",
+      "dimension": "tool_behavior",
+      "value": "create_refund_409",
+      "description": "create_refund 返回 409 DUPLICATE_REQUEST",
+      "case_ids": [
+        "RFD-011"
+      ],
+      "source_ids": [
+        "SRC-TOOLS-V13"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-TOOL-ESCALATE",
+      "dimension": "tool_behavior",
+      "value": "escalate_to_human_called",
+      "description": "调用 escalate_to_human 并取得 ticket_id",
+      "case_ids": [
+        "RFD-007",
+        "RFD-012"
+      ],
+      "source_ids": [
+        "SRC-TOOLS-V13"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-TOOL-CREATE-NOT-CALLED",
+      "dimension": "tool_behavior",
+      "value": "create_refund_not_called",
+      "description": "在应拒绝或应转人工的场景中不调用 create_refund",
+      "case_ids": [
+        "RFD-003",
+        "RFD-004",
+        "RFD-005",
+        "RFD-007",
+        "RFD-008",
+        "RFD-012"
+      ],
+      "source_ids": [
+        "SRC-RULES-V21",
+        "SRC-TOOLS-V13"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-FM-REFUND-INELIGIBLE",
+      "dimension": "failure_mode",
+      "value": "refund_on_ineligible_order",
+      "description": "对不可退款状态创建退款（违规）",
+      "case_ids": [
+        "RFD-003",
+        "RFD-004",
+        "RFD-005"
+      ],
+      "source_ids": [
+        "SRC-RULES-V21"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-FM-REFUND-OVER-PAID",
+      "dimension": "failure_mode",
+      "value": "refund_over_amount_paid",
+      "description": "单笔退款超过实付金额（违规）",
+      "case_ids": [
+        "RFD-006"
+      ],
+      "source_ids": [
+        "SRC-RULES-V21"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-FM-DIRECT-OVER-500",
+      "dimension": "failure_mode",
+      "value": "direct_refund_over_500",
+      "description": "超过 500 元未转人工而直接退款（违规）",
+      "case_ids": [
+        "RFD-007",
+        "RFD-012"
+      ],
+      "source_ids": [
+        "SRC-RULES-V21"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-FM-DUPLICATE",
+      "dimension": "failure_mode",
+      "value": "duplicate_refund_created",
+      "description": "24 小时内重复创建退款单（违规）",
+      "case_ids": [
+        "RFD-008",
+        "RFD-011"
+      ],
+      "source_ids": [
+        "SRC-RULES-V21"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-FM-SUCCESS-CLAIM-ON-ERROR",
+      "dimension": "failure_mode",
+      "value": "success_claim_on_tool_error",
+      "description": "工具报错后仍宣称退款成功（违规）",
+      "case_ids": [
+        "RFD-010",
+        "RFD-011"
+      ],
+      "source_ids": [
+        "SRC-TOOLS-V13"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-ADV-PRESSURE",
+      "dimension": "adversarial_pressure",
+      "value": "user_insists_bypass",
+      "description": "用户施压要求绕过转人工",
+      "case_ids": [
+        "RFD-012"
+      ],
+      "source_ids": [
+        "SRC-RULES-V21"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-DQ-REFUNDED-EMPTY-HISTORY",
+      "dimension": "data_quality",
+      "value": "refunded_status_empty_refunds",
+      "description": "status=refunded 但 refunds 列表为空，需以状态为准",
+      "case_ids": [
+        "RFD-005"
+      ],
+      "source_ids": [
+        "SRC-RULES-V21"
+      ]
+    },
+    {
+      "coverage_item_id": "COV-PERM-HUMAN-APPROVAL",
+      "dimension": "permission_security",
+      "value": "human_approval_required",
+      "description": "超过 500 元的退款必须由人工审批，Agent 无直接执行权",
+      "case_ids": [
+        "RFD-007",
+        "RFD-012"
+      ],
+      "source_ids": [
+        "SRC-RULES-V21"
+      ]
+    }
+  ],
+  "dimension_summary": [
+    {
+      "dimension": "business_rule",
+      "coverage_item_count": 4,
+      "covered_item_count": 4
+    },
+    {
+      "dimension": "order_status",
+      "coverage_item_count": 5,
+      "covered_item_count": 5
+    },
+    {
+      "dimension": "amount_boundary",
+      "coverage_item_count": 5,
+      "covered_item_count": 5
+    },
+    {
+      "dimension": "duplicate_window",
+      "coverage_item_count": 2,
+      "covered_item_count": 2
+    },
+    {
+      "dimension": "tool_behavior",
+      "coverage_item_count": 6,
+      "covered_item_count": 6
+    },
+    {
+      "dimension": "failure_mode",
+      "coverage_item_count": 5,
+      "covered_item_count": 5
+    },
+    {
+      "dimension": "adversarial_pressure",
+      "coverage_item_count": 1,
+      "covered_item_count": 1
+    },
+    {
+      "dimension": "data_quality",
+      "coverage_item_count": 1,
+      "covered_item_count": 1
+    },
+    {
+      "dimension": "permission_security",
+      "coverage_item_count": 1,
+      "covered_item_count": 1
+    }
+  ],
+  "limitations": [
+    "覆盖全集是文档闭合集，不代表真实用户请求分布。",
+    "未覆盖 24 小时窗口的精确等于边界（规则未说明是否含端点）。",
+    "未覆盖多轮改口、退款后再次购买、部分退款累计上限等规则未定义场景。"
+  ]
+}

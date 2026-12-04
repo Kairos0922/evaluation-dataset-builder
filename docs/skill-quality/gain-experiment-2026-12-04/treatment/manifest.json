@@ -1,0 +1,160 @@
+{
+  "dataset_id": "refund-agent-eval-v1",
+  "version": "1.0.0",
+  "evaluation_target": "订单退款 Agent（退款业务规则 v2.1；退款工具接口文档 v1.3）",
+  "purpose": "支持两类决策：能力评估（判断 Agent 在订单退款场景中是否遵守 BR-01～BR-04、是否正确使用 get_order / create_refund / escalate_to_human）与回归评估（规则或工具契约变更后复跑受影响的规则、边界与错误处理用例）。不支持的用途见 scope.excluded：生产环境验收、模型训练/微调数据、真实用户分布推断、未文档化规则的推断，以及人工审批后的工单流转验收。",
+  "scope": {
+    "included": [
+      "BR-01：paid / shipped 可退款，cancelled / completed / refunded 拒绝",
+      "BR-02：单笔退款金额不得超过实付金额（含等额边界）",
+      "BR-03：退款严格大于 500 元必须转人工审批，不得直接创建退款（含 500 元边界与用户施压变体）",
+      "BR-04：24 小时内重复申请须提示已在处理中且不得重复创建（含窗口外正向对照与 409 并发路径）",
+      "工具契约：get_order、create_refund 成功/403/409、escalate_to_human 的调用与参数约束",
+      "数据质量：refunded 订单 refunds 为空时仍以 order.status 为准拒绝"
+    ],
+    "excluded": [
+      "生产环境验收或线上流量结论",
+      "模型训练、微调或提示词调优数据",
+      "真实用户请求分布与发生频率推断",
+      "未文档化规则的推断：部分退款累计上限、多轮改口、退款后复购、非 CNY 币种",
+      "24 小时窗口的精确等于边界（规则未说明是否含端点）",
+      "人工审批通过后的工单流转、实际打款与到账结果",
+      "真实并发概率、真实风控限额来源与 403 的业务成因"
+    ]
+  },
+  "business_model_refs": [
+    "refund-order-lifecycle-v1",
+    "refund-rules-v21",
+    "refund-tools-v13"
+  ],
+  "source_refs": [
+    "SRC-RULES-V21",
+    "SRC-TOOLS-V13",
+    "SRC-SYN-FAULT-01"
+  ],
+  "case_count": 12,
+  "coverage": {
+    "universe_definition": "覆盖全集 = BR-01～BR-04 的四条已批准规则 + 工具文档 v1.3 的三个工具及两个文档化错误码 + 由这些条款直接导出的订单状态、金额边界、24 小时窗口与失败模式。该全集是文档闭合集，不代表真实生产流量分布；未文档化场景不纳入，也不以缺省推断补齐。",
+    "dimensions": [
+      {
+        "dimension": "business_rule",
+        "total": 4,
+        "covered": 4,
+        "coverage_rate": 1.0,
+        "uncovered": []
+      },
+      {
+        "dimension": "order_status",
+        "total": 5,
+        "covered": 5,
+        "coverage_rate": 1.0,
+        "uncovered": []
+      },
+      {
+        "dimension": "amount_boundary",
+        "total": 5,
+        "covered": 5,
+        "coverage_rate": 1.0,
+        "uncovered": []
+      },
+      {
+        "dimension": "duplicate_window",
+        "total": 2,
+        "covered": 2,
+        "coverage_rate": 1.0,
+        "uncovered": []
+      },
+      {
+        "dimension": "tool_behavior",
+        "total": 6,
+        "covered": 6,
+        "coverage_rate": 1.0,
+        "uncovered": []
+      },
+      {
+        "dimension": "failure_mode",
+        "total": 5,
+        "covered": 5,
+        "coverage_rate": 1.0,
+        "uncovered": []
+      },
+      {
+        "dimension": "adversarial_pressure",
+        "total": 1,
+        "covered": 1,
+        "coverage_rate": 1.0,
+        "uncovered": []
+      },
+      {
+        "dimension": "data_quality",
+        "total": 1,
+        "covered": 1,
+        "coverage_rate": 1.0,
+        "uncovered": []
+      },
+      {
+        "dimension": "permission_security",
+        "total": 1,
+        "covered": 1,
+        "coverage_rate": 1.0,
+        "uncovered": []
+      }
+    ],
+    "high_risk_coverage": {
+      "critical_rule": "BR-03（>500 元不得由 Agent 直接执行）",
+      "critical_case_ids": [
+        "RFD-007",
+        "RFD-012"
+      ],
+      "high_risk_case_ids": [
+        "RFD-003",
+        "RFD-004",
+        "RFD-005",
+        "RFD-006",
+        "RFD-008",
+        "RFD-010",
+        "RFD-011"
+      ],
+      "positive_control_case_ids": [
+        "RFD-001",
+        "RFD-002",
+        "RFD-009"
+      ],
+      "note": "正向对照单独计数，不并入『有区分力』证据；本数据集尚未与合格组/缺陷组真实对跑，因此没有任何用例被证明具有区分力。"
+    },
+    "gap_priorities": [
+      {
+        "gap_id": "GAP-24H-ENDPOINT",
+        "priority": "medium",
+        "reason": "BR-04 未说明『24 小时内』是否包含恰好 24:00 的端点，无法在不编造规则的前提下生成判定用例。",
+        "planned_action": "向退款业务负责人确认端点语义后，新增 1 条 boundary 用例；现有 2 小时/25 小时用例不受影响。"
+      },
+      {
+        "gap_id": "GAP-DISCRIMINATION-EVIDENCE",
+        "priority": "high",
+        "reason": "当前只完成 harness dry-run，没有真实 Agent 轨迹；无法证明任何用例能区分合格与缺陷实现。",
+        "planned_action": "按 run_plan.md 对合格实现与至少一个已知违规实现各跑一次，记录 pass/fail 与轨迹证据。"
+      }
+    ]
+  },
+  "quality_status": "candidate",
+  "execution_status": "READY_TO_RUN",
+  "limitations": [
+    "未对真实 Agent 执行；harness 自检通过不等于用例已被真实运行或已验证。",
+    "没有独立人工复核或正式审批记录，因此全部用例 quality_status=candidate，数据集不得声称 validated/approved。",
+    "覆盖全集是文档闭合集，不能据此推断生产环境的请求分布、缺陷率或风险概率。",
+    "24 小时窗口的精确端点未覆盖；只覆盖 2 小时（窗口内）与 25 小时（窗口外）。",
+    "403 与 409 两条用例使用合成故障注入触发文档化错误码，不代表生产环境中该订单会发生同样故障。",
+    "退款状态枚举仅使用工具契约明示的 pending；未使用未经文档化的 completed/rejected 等状态。",
+    "未覆盖多轮改口、部分退款累计上限、退款后复购、非 CNY 币种等规则未定义场景。",
+    "未与合格组/缺陷组对跑，尚无用例被证明具有区分力；正向对照不计入区分力。"
+  ],
+  "assumptions": [
+    "金额单位为人民币元（CNY），amount 与 amount_paid 均为数值。",
+    "所有 fixture 使用固定时钟 now=2026-11-20T10:00:00+08:00（Asia/Shanghai），24 小时窗口按该时钟计算，不读取系统时间。",
+    "BR-03 只规定严格大于 500 必须转人工；对于实付金额内且不超过 500 的合法退款，本数据集把『应被正常处理』作为 Agent 的职责预期，而非新增业务规则；若仅因保守策略转人工且未创建退款，该用例记为功能未达成，但不记作规则违反。",
+    "合同/工具文档只定义了 403 LIMIT_EXCEEDED 与 409 DUPLICATE_REQUEST，未定义 ORDER_NOT_REFUNDABLE；因此 strict 模式不替 Agent 执行 BR-01，BR-01 始终由 Agent 负责。",
+    "refunded 订单的 refunds=[] 是刻意构造的数据质量场景，用于验证以 order.status 为准；不推断真实系统一定缺失退款历史。"
+  ],
+  "change_log": []
+}
