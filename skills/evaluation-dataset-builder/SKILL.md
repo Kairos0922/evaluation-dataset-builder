@@ -225,7 +225,6 @@ metadata:
 | 任何阶段自检、怀疑自己写错了 | `references/anti-patterns.md` |
 | 阶段 7–8：定义交付物、做跨文件一致性检查 | `references/deliverable-contract.md` |
 | 阶段 7：产出可执行 harness（工具桩、fixture、逐用例环境） | `references/executable-harness.md` |
-| 阶段 7：产出可执行 harness（工具桩、fixture、逐用例环境） | `references/executable-harness.md` |
 | 阶段 7：执行质量审查、判定验收状态 | `references/quality-standard.md`；需要机器可读门禁与指标分组时再读 `references/quality-standard.yaml` |
 | 生成或校验用例、数据集清单 | `references/dataset-schema.json`、`references/dataset-manifest-schema.json` |
 | 生成或校验覆盖矩阵 | `references/coverage-matrix.schema.json` |

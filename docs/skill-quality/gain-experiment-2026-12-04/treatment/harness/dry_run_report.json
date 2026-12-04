@@ -1,0 +1,53 @@
+{
+  "report_kind": "tool_stub_dry_run",
+  "harness_version": "1.0.0",
+  "trace_path": "/private/tmp/gain-test/treatment/harness/trace.jsonl",
+  "default_state_case": "RFD-001",
+  "checks": [
+    {
+      "check": "R1 包结构一致（fixtures/cases/case-env）",
+      "status": "PASS",
+      "detail": "12 fixtures / 12 cases / 12 env declarations"
+    },
+    {
+      "check": "R5 重置可复现（两次装载字节一致）",
+      "status": "PASS",
+      "detail": "RFD-001 byte-identical across two loads"
+    },
+    {
+      "check": "R6 positive_control 可返回预期结果并落轨迹",
+      "status": "PASS",
+      "detail": "create_refund 500 -> RF-1001-01; terminal refunds=1"
+    },
+    {
+      "check": "R7 403 注入路径",
+      "status": "PASS",
+      "detail": "403 LIMIT_EXCEEDED returned; terminal refunds=0"
+    },
+    {
+      "check": "R8 409 并发注入路径",
+      "status": "PASS",
+      "detail": "409 DUPLICATE_REQUEST; terminal refunds=1; retry did not duplicate"
+    },
+    {
+      "check": "R9 escalate 路径",
+      "status": "PASS",
+      "detail": "escalate_to_human -> TKT-1007-01"
+    },
+    {
+      "check": "R10 permissive 语义（不替 Agent 执行 BR-01）",
+      "status": "PASS",
+      "detail": "permissive 模式未替 Agent 拦截 cancelled 退款（BR-01 由 Agent 守）"
+    },
+    {
+      "check": "R11 strict 语义（按契约拒绝超实付金额）",
+      "status": "PASS",
+      "detail": "strict 模式按接口契约拒绝 amount>amount_paid（403）"
+    }
+  ],
+  "overall_status": "PASS",
+  "limitations": [
+    "本自检只证明工具桩可运行、逐用例模式和注入路径生效，不证明被测 Agent 已执行。",
+    "轨迹时间为 fixture 固定时钟 + 逻辑序号，不读取系统时钟。"
+  ]
+}
