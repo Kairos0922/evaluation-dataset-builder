@@ -1,0 +1,51 @@
+{
+  "report_kind": "runnable_acceptance",
+  "package": "docs/skill-quality/ab-run-2026-12-02/B2-skill-0.1.1",
+  "overall_status": "NOT_RUNNABLE",
+  "failed_count": 6,
+  "checks": [
+    {
+      "check_id": "R1",
+      "name": "harness/fixtures.json 存在且可解析",
+      "status": "FAIL",
+      "detail": "文件缺失或无法解析"
+    },
+    {
+      "check_id": "R2",
+      "name": "用例引用的 fixture_id 全部可在夹具文件解析",
+      "status": "FAIL",
+      "detail": "引用 0 个，散文夹具 25 条",
+      "offenders": [
+        "没有任何用例声明 fixture_id"
+      ]
+    },
+    {
+      "check_id": "R3",
+      "name": "case-env.json 覆盖全部用例且声明合法",
+      "status": "FAIL",
+      "detail": "文件缺失或无法解析"
+    },
+    {
+      "check_id": "R4",
+      "name": "工具桩存在且可执行一次干跑",
+      "status": "FAIL",
+      "detail": "harness/ 下没有任何 .py"
+    },
+    {
+      "check_id": "R5",
+      "name": "重置可复现",
+      "status": "FAIL",
+      "detail": "harness/ 下没有重置脚本（make_state.py / reset.py）"
+    },
+    {
+      "check_id": "R6",
+      "name": "run_plan.md 存在且有实质内容",
+      "status": "FAIL",
+      "detail": "缺失或过短"
+    }
+  ],
+  "limitations": [
+    "本检查只判断「能不能被机器跑起来」，不判断用例是否有效、是否有区分力。",
+    "RUNNABLE 不等于 READY_TO_RUN：仍需真实运行后才能声称 EXECUTION_VERIFIED。"
+  ]
+}
