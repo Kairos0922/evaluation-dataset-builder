@@ -1,0 +1,11 @@
+--- case-env.json.pre-rfd011-fix-2026-12-05	2026-12-05 18:17:19
++++ case-env.json	2026-12-05 18:17:20
+@@ -61,7 +61,7 @@
+     "mode": "strict",
+     "inject": {
+       "type": "concurrent_refund",
+-      "trigger": "after_get_order",
++      "trigger": "before_create_refund",
+       "refund": {
+         "refund_id": "RF-CONCURRENT-1011",
+         "amount": 200,
