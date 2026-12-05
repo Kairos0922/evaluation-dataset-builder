@@ -121,7 +121,8 @@ mv results-<label>.json trace-<label>-RFD-*.jsonl reply-<label>-RFD-*.txt state-
 
 | 路径 | 内容 |
 |---|---|
-| `prompts/bp-*.md`、`prompts/fl-*.md` | 12 个完整 prompt |
+| `ALL-PROMPTS.md` | 12 条任务 2 prompt + r2 prompt 的单文件可粘合集 |
+| `prompts/bp-*.md`、`prompts/fl-*.md` | 12 个完整 prompt（分文件） |
 | `scopes/run-scope-*.txt` | 12 个归档范围文件（RFD-010、RFD-011） |
 | `runs/<label>/` | 每轮的 `results-*.json`、轨迹、回复、终态（跑完后生成） |
 | `score_model_variation.py` | 批量判分脚本（`NOT_RUN` 阶段先写好，跑完后用） |
