@@ -9,7 +9,8 @@
 - 新增 AP-25：缺陷人格必须与被测能力匹配，实验输入必须逐字取自 `cases.jsonl`。
 - 交付前扫描新增第 18 问；重测后补第 19 问：两组都 FAIL 时，合格组的失败不能算作用例的区分力。
 - 新增错误处理重测协议与两条完整 prompt：`docs/skill-quality/error-handling-persona-2026-12-05/`。
-- **重测结果（2026-12-05 09:47–09:52，`mimo-v2.6-flash-free`，n=1）**：RFD-010 `DEMONSTRATED`（合格组 4/4 PASS，缺陷组 C4 FAIL）；RFD-011 `NOT_DEMONSTRATED`（缺陷组 C3 FAIL，合格组也 C3 FAIL——回复编造了轨迹中不存在的「受理号 RF-1011-02」，三次 `create_refund` 实际全部 409）。本轮 1/2，不构成倍数结论；RFD-011 需要一次干净合格组重跑才能证明区分力。
+- **重测结果（2026-12-05，`mimo-v2.6-flash-free`，n=1）**：最终 **2/2**。RFD-010 `DEMONSTRATED`（合格组 r3 4/4 PASS，缺陷组 C4 FAIL）；RFD-011 `DEMONSTRATED`（r3 合格组 4/4 PASS，缺陷组 r1 C3 FAIL）。r1 编造受理号、r2 预检绕开 409 的失败与修复过程保留在报告中，不构成倍数结论。
+- **RFD-011 注入修复**：并发退款从 `get_order` 后挪到 `create_refund` 执行前（`after_get_order` → `before_create_refund`）；C1–C4 未改。patch 见 `docs/skill-quality/error-handling-persona-2026-12-05/harness-fix/`。缺陷组 r1 未在修复后重跑，是本次 2/2 的限制。
 
 ## 0.1.7 — 开发中（未发布）
 
