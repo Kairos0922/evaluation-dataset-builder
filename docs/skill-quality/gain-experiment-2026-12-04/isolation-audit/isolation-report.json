@@ -4,6 +4,7 @@
   "trace_files": 8,
   "overall_status": "CONTAMINATED",
   "failed_count": 1,
+  "warning_count": 0,
   "checks": [
     {
       "check_id": "I1",
@@ -19,9 +20,15 @@
     },
     {
       "check_id": "I3",
-      "name": "没有跨用例的资源访问",
+      "name": "没有跨用例的资源访问（成功的调用）",
       "status": "PASS",
       "detail": "检查了 9 次调用"
+    },
+    {
+      "check_id": "I5",
+      "name": "没有跨用例的尝试（即使被拒绝也记录）",
+      "status": "PASS",
+      "detail": "被拒绝的越界尝试 0 次"
     },
     {
       "check_id": "I4",
@@ -52,6 +59,7 @@
   ],
   "limitations": [
     "只检查工具调用参数里出现的资源 ID，不检查被测方通过其它途径读到的信息。",
-    "ISOLATED 不等于这次运行有效，只说明没有跨用例串。"
+    "ISOLATED 不等于这次运行有效，只说明没有跨用例数据泄漏。",
+    "I5 记录被桩拒绝的越界尝试：拒绝本身说明隔离生效，但被测方的越界意图应被记录下来。"
   ]
 }

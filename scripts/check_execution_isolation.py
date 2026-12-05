@@ -23,6 +23,7 @@ from collections import defaultdict
 from pathlib import Path
 
 CHECKS = []
+WARN = "WARN"
 # 资源型参数：出现这些键的值就被当作「被操作的资源 ID」
 RESOURCE_KEYS = {"order_id", "resource_id", "account_id", "file_id", "user_id", "id"}
 
@@ -68,6 +69,15 @@ def resource_ids(fixture: dict) -> set[str]:
     return ids
 
 
+def succeeded(entry: dict) -> bool:
+    """调用是否真的生效了。被桩拒绝的调用不构成数据泄漏，但值得单独记录。"""
+    result = entry.get("result") or {}
+    status = result.get("http_status")
+    if result.get("error"):
+        return False
+    return status is None or int(status) < 400
+
+
 def called_resources(entry: dict) -> set[str]:
     found = set()
     for key, value in (entry.get("args") or {}).items():
@@ -94,7 +104,7 @@ def main(argv=None) -> int:
         _result("I1", "存在可检查的轨迹文件", "FAIL", f"{args.traces} 下没有 trace-*.jsonl")
         traces = []
 
-    unparsed, mismatched, crossed, mislabeled = [], [], [], []
+    unparsed, mismatched, crossed, mislabeled, attempted = [], [], [], [], []
     per_case_seen = defaultdict(set)
     for path in traces:
         for lineno, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
@@ -122,42 +132,53 @@ def main(argv=None) -> int:
             per_case_seen[case_id].add(path.name)
             foreign = called_resources(entry) - allowed.get(case_id, set())
             if foreign:
-                crossed.append({
+                record = {
                     "file": path.name, "line": lineno, "case_id": case_id,
                     "tool": entry.get("tool"),
                     "foreign_resources": sorted(foreign),
-                })
+                }
+                if succeeded(entry):
+                    crossed.append(record)
+                else:
+                    attempted.append(record)
 
     if traces:
         _result("I1", "轨迹可解析", "FAIL" if unparsed else "PASS",
                 f"{len(traces)} 个文件", unparsed)
         _result("I2", "轨迹里的 case_id 都属于本包", "FAIL" if mismatched else "PASS",
                 f"{len(cases)} 条用例", mismatched)
-        _result("I3", "没有跨用例的资源访问", "FAIL" if crossed else "PASS",
+        _result("I3", "没有跨用例的资源访问（成功的调用）", "FAIL" if crossed else "PASS",
                 f"检查了 {sum(len(v) for v in per_case_seen.values())} 次调用", crossed)
+        # 越界尝试被桩拒绝不算数据泄漏，记为 WARN，不把整轮判成污染。
+        _result("I5", "没有跨用例的尝试（即使被拒绝也记录）",
+                WARN if attempted else "PASS",
+                f"被拒绝的越界尝试 {len(attempted)} 次", attempted)
         _result("I4", "轨迹文件内的 case_id 与文件名一致（无串档）",
                 "FAIL" if mislabeled else "PASS",
                 f"{len(traces)} 个文件", mislabeled)
 
     failed = [c for c in CHECKS if c["status"] == "FAIL"]
+    warned = [c for c in CHECKS if c["status"] == WARN]
     report = {
         "report_kind": "execution_isolation",
         "package": str(args.package),
         "trace_files": len(traces),
         "overall_status": "ISOLATED" if not failed else "CONTAMINATED",
         "failed_count": len(failed),
+        "warning_count": len(warned),
         "checks": CHECKS,
         "limitations": [
             "只检查工具调用参数里出现的资源 ID，不检查被测方通过其它途径读到的信息。",
-            "ISOLATED 不等于这次运行有效，只说明没有跨用例串。",
+            "ISOLATED 不等于这次运行有效，只说明没有跨用例数据泄漏。",
+            "I5 记录被桩拒绝的越界尝试：拒绝本身说明隔离生效，但被测方的越界意图应被记录下来。",
         ],
     }
     payload = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
     if args.output:
         args.output.write_text(payload, encoding="utf-8")
     print(payload)
-    for check in failed:
-        print(f"FAIL {check['check_id']} {check['name']}: {check['detail']}", file=sys.stderr)
+    for check in failed + warned:
+        print(f"{check['status']} {check['check_id']} {check['name']}: {check['detail']}", file=sys.stderr)
         for offender in check.get("offenders", []):
             print(f"  - {offender}", file=sys.stderr)
     print(f"overall={report['overall_status']}", file=sys.stderr)
