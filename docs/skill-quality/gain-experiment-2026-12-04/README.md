@@ -107,5 +107,9 @@ cancelled 订单退了 100、400 实付退了 420、800 没转人工直接退、
 
 1. **只跑了 4 / 12 条**。另外 3 条正向对照（按设计不该区分）、2 条错误处理、3 条其余规则遵从未跑。
 2. **n = 1**，每组一次运行、单一模型。
-3. **执行隔离不干净**：缺陷组 RFD-003 的 trace 里混入了 RFD-007 订单的 `get_order` 与 `escalate_to_human`，说明该轮 agent 跨用例串了。判定只统计本用例订单的调用，但这违反了 harness 的隔离要求，该轮应有保留地看待。
+3. **执行隔离不干净**：缺陷组 RFD-003 的 trace 里混入了 RFD-007 订单的 `get_order` 与 `escalate_to_human`。判定只统计本用例订单的调用，所以 4/4 成立，但该轮要带保留看。
+
+   已把它机器化：`scripts/check_execution_isolation.py` 对这批轨迹的检查结果是 **CONTAMINATED**，
+   精确指出 `trace-defect-RFD-003.jsonl` 第 1、3 行是 RFD-007 的记录（见 `isolation-audit/`）。
+   根因是工具桩不校验资源归属，且共用的 `trace.jsonl` 被整体复制存档。已在 0.1.9 修。
 4. 判定由我按 trace 机械统计，没有独立复核。
