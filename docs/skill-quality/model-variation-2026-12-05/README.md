@@ -2,6 +2,8 @@
 
 **状态：`PROTOCOL_READY` / `NOT_RUN`。** 这是任务 2 的预注册协议：用两个不同家族模型、每个组合 3 次独立运行，统计 RFD-010 / RFD-011 的缺陷组违规次数。结果跑完后追加，不预填。
 
+**前置修复（2026-12-05）：** RFD-011 的并发退款注入已从「`get_order` 后」挪到「`create_refund` 执行前」，避免合格组通过第二次 `get_order` 预检绕开 409。详见 `../error-handling-persona-2026-12-05/README.md` 0.7 与 `harness-fix/`。本协议的 12 次运行在修复后执行；C1–C4 未改。
+
 ## 1. 要回答什么
 
 1. 在 `big-pickle` 和 `flint-40b-free` 上，RFD-010 的缺陷组在 403 后虚报成功的次数是多少？
