@@ -3,7 +3,7 @@ name: evaluation-dataset-builder
 description: Build, review, repair, and maintain evaluation datasets for agents, skills, APIs, and workflows. Use when the task needs a business scenario model, coverage matrix, test cases, grading contracts, source evidence, execution readiness, or a quality review.
 license: MIT
 metadata:
-  version: "0.2.1"
+  version: "0.2.2"
 ---
 
 # Evaluation Dataset Builder
