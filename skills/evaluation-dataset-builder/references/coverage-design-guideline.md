@@ -28,7 +28,7 @@ Coverage rate is:
 
 `covered applicable items / applicable items`
 
-Report the numerator, denominator, uncovered items, and counting rule. A case with several tags counts once for case counts and once for each applicable coverage item. A denominator of zero is `NOT_APPLICABLE`, not 0 percent.
+Report the numerator, denominator, uncovered items, and counting rule. A case with several tags counts once in the case count, and once for each applicable coverage item. A denominator of zero is `NOT_APPLICABLE`, not 0 percent.
 
 Do not count `needs_info` items as covered. Do not count a positive control as evidence of discrimination. Keep positive controls in a separate bucket.
 

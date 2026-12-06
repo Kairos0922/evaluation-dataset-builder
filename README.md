@@ -10,13 +10,15 @@ The skill helps an agent turn business material into a structured dataset with:
 - an executable harness when the cases need execution;
 - a six-section quality report.
 
-## What this repository contains
+## Skill package layout
 
 ```text
 skills/evaluation-dataset-builder/
   SKILL.md
   references/
 ```
+
+The repository also contains `scripts/`, `docs/`, `datasets/`, `tests/`, and `examples/`.
 
 The skill follows the Agent Skills directory format. It contains no host-specific installer, permission model, or runtime.
 

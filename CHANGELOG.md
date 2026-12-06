@@ -2,7 +2,18 @@
 
 This file records all notable changes. The format follows Keep a Changelog. Versions follow semantic versioning.
 
-## 0.2.0 - Unreleased
+## 0.2.1 - Unreleased
+
+### Fixed
+
+- Aligned quality gate definitions and check status terms.
+- Corrected R0-R6 and I1-I5 descriptions.
+- Removed ambiguous terms and passive wording.
+- Aligned defect record fields across documents.
+- Clarified `NOT_RUN`, `DESIGN_ONLY`, `READY_TO_RUN`, `NOT_CHECKED`, and `NOT_ASSESSED`.
+- Corrected the example PASS statement for the unchecked X14 item.
+
+## 0.2.0 - 2026-12-06
 
 ### Changed
 

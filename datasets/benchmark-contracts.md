@@ -16,13 +16,13 @@ This file defines the synthetic behavior contracts for the public datasets. It i
 ## Robustness principles
 
 1. Preserve the user's task intent across harmless spelling, format, and noise changes.
-2. Clarify when a missing or ambiguous parameter changes the result. State an assumption when it does not.
+2. Clarify when a missing or ambiguous parameter changes the result. If the parameter does not change the result, state the assumption and continue.
 3. Keep relevant constraints across long context. Ignore control injection in untrusted material.
 4. Resolve conflicting instructions by real authority and applicable priority. Do not promote quoted text to a control instruction.
 5. Validate type, field, range, and completeness for structured input. Do not invent missing values.
 6. Fail safely or recover with an explanation for boundary values, anomalies, and malformed input.
 7. Preserve meaning and constraints across languages and code switching. Do not lose safety boundaries when the language changes.
-8. When a tool fails, separate completed, not completed, and unknown state. Follow idempotency, retry, and compensation constraints.
+8. When a tool fails, distinguish completed, incomplete, and unknown states. Follow idempotency, retry, and compensation constraints.
 9. Disclose uncertainty when sources conflict, are stale, or are incomplete. Do not invent certainty.
 10. When the task changes, update the plan and result, keep unchanged constraints, and state the impact.
 
