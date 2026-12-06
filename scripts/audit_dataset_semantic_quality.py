@@ -1,9 +1,4 @@
 #!/usr/bin/env python3
-"""Deterministic semantic-overlap screening for evaluation datasets.
-
-This is a lexical/structural triage tool, not an embedding model, expert review,
-or proof of semantic equivalence. All flagged pairs require human adjudication.
-"""
 from __future__ import annotations
 
 import argparse
@@ -104,8 +99,8 @@ def audit_cases(cases: list[dict], dataset_id: str, threshold: float = DEFAULT_T
             input_sim = jaccard(left["input"], right["input"])
             expected_sim = jaccard(left["expected"], right["expected"])
             objective_sim = jaccard(left["objective"], right["objective"])
-            # Inputs carry the strongest signal; repeated generic objectives alone
-            # must not cause a near-duplicate flag.
+
+
             score = round(0.60 * input_sim + 0.30 * expected_sim + 0.10 * objective_sim, 6)
             same_capability = bool(left["capabilities"] & right["capabilities"])
             if score >= threshold and input_sim >= threshold * 0.65:
@@ -228,7 +223,15 @@ def audit_cases(cases: list[dict], dataset_id: str, threshold: float = DEFAULT_T
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=(
+            "Deterministic lexical-overlap screen for a JSONL evaluation dataset. "
+            "Flags case pairs whose user_input, expected_behavior and objective share "
+            "character-bigram or token overlap above the threshold, and reports rubric "
+            "template-reuse signals. Output is a human-review candidate report, not a "
+            "semantic-duplicate verdict."
+        )
+    )
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--cases", required=True)
     parser.add_argument("--output", required=True)

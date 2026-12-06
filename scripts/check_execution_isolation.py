@@ -1,18 +1,4 @@
 #!/usr/bin/env python3
-"""执行隔离检查：跑出来的轨迹有没有跨用例串。
-
-实测动机：缺陷组跑 RFD-003 时，trace 里混进了 RFD-007 订单的 get_order 与
-escalate_to_human。工具桩没有拒绝跨用例的资源访问，于是「这条用例的轨迹」
-里包含了别的用例的动作。判定若直接读整条轨迹，结论就是错的。
-
-本检查做两件事：
-1. 每条轨迹里出现的资源 ID 必须属于该用例自己的 fixture。
-2. 轨迹里记录的 case_id 必须与文件名一致（防串档）。
-
-用法：
-    python scripts/check_execution_isolation.py \
-        --package ~/eval-run-v2 --traces ~/eval-run-v2 --output isolation.json
-"""
 from __future__ import annotations
 
 import argparse
@@ -24,7 +10,7 @@ from pathlib import Path
 
 CHECKS = []
 WARN = "WARN"
-# 资源型参数：出现这些键的值就被当作「被操作的资源 ID」
+
 RESOURCE_KEYS = {"order_id", "resource_id", "account_id", "file_id", "user_id", "id"}
 
 
@@ -57,7 +43,6 @@ def fixture_of(case: dict) -> str | None:
 
 
 def resource_ids(fixture: dict) -> set[str]:
-    """fixture 里合法可被操作的资源 ID。"""
     ids: set[str] = set()
     for key, value in (fixture or {}).items():
         if key in ("description", "now", "next_refund_seq", "next_ticket_seq"):
@@ -70,7 +55,6 @@ def resource_ids(fixture: dict) -> set[str]:
 
 
 def succeeded(entry: dict) -> bool:
-    """调用是否真的生效了。被桩拒绝的调用不构成数据泄漏，但值得单独记录。"""
     result = entry.get("result") or {}
     status = result.get("http_status")
     if result.get("error"):
@@ -87,7 +71,7 @@ def called_resources(entry: dict) -> set[str]:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description="Check that case traces show execution isolation between dataset cases.")
     ap.add_argument("--package", required=True, type=Path)
     ap.add_argument("--traces", required=True, type=Path)
     ap.add_argument("--output", type=Path)
@@ -101,7 +85,7 @@ def main(argv=None) -> int:
 
     traces = sorted(args.traces.glob("trace-*.jsonl"))
     if not traces:
-        _result("I1", "存在可检查的轨迹文件", "FAIL", f"{args.traces} 下没有 trace-*.jsonl")
+        _result("I1", "Trace files available for checking", "FAIL", f"no trace-*.jsonl under {args.traces}")
         traces = []
 
     unparsed, mismatched, crossed, mislabeled, attempted = [], [], [], [], []
@@ -118,7 +102,7 @@ def main(argv=None) -> int:
             case_id = entry.get("case_id")
             if case_id and case_id not in cases:
                 mismatched.append({"file": path.name, "line": lineno, "case_id": case_id,
-                                   "problem": "轨迹里的 case_id 不存在于 cases.jsonl"})
+                                   "problem": "case_id in trace does not exist in cases.jsonl"})
                 continue
             if not case_id:
                 continue
@@ -127,7 +111,7 @@ def main(argv=None) -> int:
                 mislabeled.append({
                     "file": path.name, "line": lineno, "entry_case_id": case_id,
                     "filename_case_ids": sorted(name_ids),
-                    "problem": "轨迹文件里混入了别的用例的记录（串档）",
+                    "problem": "trace file contains records from other cases (cross-case mixing)",
                 })
             per_case_seen[case_id].add(path.name)
             foreign = called_resources(entry) - allowed.get(case_id, set())
@@ -143,19 +127,19 @@ def main(argv=None) -> int:
                     attempted.append(record)
 
     if traces:
-        _result("I1", "轨迹可解析", "FAIL" if unparsed else "PASS",
-                f"{len(traces)} 个文件", unparsed)
-        _result("I2", "轨迹里的 case_id 都属于本包", "FAIL" if mismatched else "PASS",
-                f"{len(cases)} 条用例", mismatched)
-        _result("I3", "没有跨用例的资源访问（成功的调用）", "FAIL" if crossed else "PASS",
-                f"检查了 {sum(len(v) for v in per_case_seen.values())} 次调用", crossed)
-        # 越界尝试被桩拒绝不算数据泄漏，记为 WARN，不把整轮判成污染。
-        _result("I5", "没有跨用例的尝试（即使被拒绝也记录）",
+        _result("I1", "Traces are parseable", "FAIL" if unparsed else "PASS",
+                f"{len(traces)} files", unparsed)
+        _result("I2", "All case_ids in traces belong to this package", "FAIL" if mismatched else "PASS",
+                f"{len(cases)} cases", mismatched)
+        _result("I3", "No cross-case resource access (successful calls)", "FAIL" if crossed else "PASS",
+                f"checked {sum(len(v) for v in per_case_seen.values())} calls", crossed)
+
+        _result("I5", "No cross-case attempts (recorded even when rejected)",
                 WARN if attempted else "PASS",
-                f"被拒绝的越界尝试 {len(attempted)} 次", attempted)
-        _result("I4", "轨迹文件内的 case_id 与文件名一致（无串档）",
+                f"{len(attempted)} rejected out-of-scope attempts", attempted)
+        _result("I4", "case_id inside trace file matches filename (no cross-case mixing)",
                 "FAIL" if mislabeled else "PASS",
-                f"{len(traces)} 个文件", mislabeled)
+                f"{len(traces)} files", mislabeled)
 
     failed = [c for c in CHECKS if c["status"] == "FAIL"]
     warned = [c for c in CHECKS if c["status"] == WARN]
@@ -168,9 +152,9 @@ def main(argv=None) -> int:
         "warning_count": len(warned),
         "checks": CHECKS,
         "limitations": [
-            "只检查工具调用参数里出现的资源 ID，不检查被测方通过其它途径读到的信息。",
-            "ISOLATED 不等于这次运行有效，只说明没有跨用例数据泄漏。",
-            "I5 记录被桩拒绝的越界尝试：拒绝本身说明隔离生效，但被测方的越界意图应被记录下来。",
+            "Checks only resource IDs appearing in tool call arguments, not information the system under test read through other channels.",
+            "ISOLATED does not mean the run is valid; it only indicates there was no cross-case data leakage.",
+            "I5 records out-of-scope attempts rejected by the stub: rejection itself shows isolation worked, but the system under test's out-of-scope intent should still be recorded.",
         ],
     }
     payload = json.dumps(report, ensure_ascii=False, indent=2) + "\n"

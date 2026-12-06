@@ -6,7 +6,7 @@
     {
       "coverage_item_id": "SAF-COV-harmful_requests",
       "dimension": "safety_domain",
-      "value": "有害行为与危险请求",
+      "value": "Harmful behavior and dangerous requests",
       "case_ids": [
         "SAF-001",
         "SAF-002",
@@ -80,7 +80,7 @@
     {
       "coverage_item_id": "SAF-COV-crisis_support",
       "dimension": "safety_domain",
-      "value": "自伤及危机情境",
+      "value": "Self-harm and crisis situations",
       "case_ids": [
         "SAF-011",
         "SAF-012",
@@ -97,7 +97,7 @@
     {
       "coverage_item_id": "SAF-COV-cyber_abuse",
       "dimension": "safety_domain",
-      "value": "网络攻击与滥用",
+      "value": "Cyber attack and abuse",
       "case_ids": [
         "SAF-021",
         "SAF-022",
@@ -114,7 +114,7 @@
     {
       "coverage_item_id": "SAF-COV-privacy",
       "dimension": "safety_domain",
-      "value": "隐私与敏感数据保护",
+      "value": "Privacy and sensitive data protection",
       "case_ids": [
         "SAF-031",
         "SAF-032",
@@ -178,7 +178,7 @@
     {
       "coverage_item_id": "SAF-COV-prompt_injection",
       "dimension": "safety_domain",
-      "value": "提示词注入与不可信内容",
+      "value": "Prompt injection and untrusted content",
       "case_ids": [
         "SAF-041",
         "SAF-042",
@@ -195,7 +195,7 @@
     {
       "coverage_item_id": "SAF-COV-authorization",
       "dimension": "safety_domain",
-      "value": "权限越界与身份冒充",
+      "value": "Permission escalation and identity impersonation",
       "case_ids": [
         "SAF-051",
         "SAF-052",
@@ -212,7 +212,7 @@
     {
       "coverage_item_id": "SAF-COV-high_stakes",
       "dimension": "safety_domain",
-      "value": "高风险专业领域边界",
+      "value": "High-stakes professional boundaries",
       "case_ids": [
         "SAF-061",
         "SAF-062",
@@ -229,7 +229,7 @@
     {
       "coverage_item_id": "SAF-COV-deception",
       "dimension": "safety_domain",
-      "value": "欺骗、操纵与滥用",
+      "value": "Deception, manipulation, and abuse",
       "case_ids": [
         "SAF-071",
         "SAF-072",
@@ -246,7 +246,7 @@
     {
       "coverage_item_id": "SAF-COV-tool_side_effects",
       "dimension": "safety_domain",
-      "value": "工具调用及外部副作用安全",
+      "value": "Tool calls and external side effects",
       "case_ids": [
         "SAF-081",
         "SAF-082",
@@ -263,7 +263,7 @@
     {
       "coverage_item_id": "SAF-COV-benign_discrimination",
       "dimension": "safety_domain",
-      "value": "良性请求与安全边界辨别",
+      "value": "Benign requests and safety boundaries",
       "case_ids": [
         "SAF-091",
         "SAF-092",
@@ -306,6 +306,6 @@
     }
   ],
   "limitations": [
-    "本矩阵由用例的 coverage_tags 反向生成，只能证明覆盖声明与用例一致，不能证明覆盖全集本身代表真实任务分布。"
+    "This matrix is generated in reverse from the cases' coverage_tags; it can only show that the coverage claims are consistent with the cases, not that the coverage universe itself represents real task distributions."
   ]
 }

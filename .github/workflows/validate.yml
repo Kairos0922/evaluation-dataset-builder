@@ -60,6 +60,9 @@ jobs:
       - name: Validate documentation
         run: python scripts/check_docs.py --strict
 
+      - name: Validate code style and data language
+        run: python scripts/check_code_style.py
+
       - name: Validate example delivery
         run: |
           set -euo pipefail
