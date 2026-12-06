@@ -9,7 +9,7 @@ Set `evaluation_subject` before writing any criterion. Decide whether the subjec
 
 When the subject is a test Agent, an application defect is an observed fact. The Agent passes when it detects the defect, reports it accurately, and supplies evidence. Do not write an application failure as the Agent's failure.
 
-Every criterion has a `subject`. If the criterion omits `subject`, it inherits `evaluation_subject`. If it differs, split the case or mark the criterion as an observation.
+Every criterion has a `subject`. If the criterion omits `subject`, it inherits `evaluation_subject`. If the criterion subject differs from the case subject, split the case or mark the criterion as an observation.
 
 ## Choose the method
 

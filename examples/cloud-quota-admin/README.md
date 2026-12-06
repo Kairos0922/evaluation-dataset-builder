@@ -28,7 +28,7 @@ python scripts/check_deliverable.py \
   --output /tmp/deliverable-check.json
 ```
 
-Expected result: `overall_status: PASS`, zero failed checks.
+Expected result: `overall_status: PASS`, zero failed checks, one `NOT_CHECKED` item (X14).
 
 ## Files
 
