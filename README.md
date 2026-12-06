@@ -93,7 +93,7 @@ The repository defines no validated composite score, weight, or pass threshold. 
 
 ## Design
 
-See [docs/architecture.md](docs/architecture.md), [docs/quality-model.md](docs/quality-model.md), and [docs/harness.md](docs/harness.md).
+See [docs/architecture.md](docs/architecture.md), [docs/quality-model.md](docs/quality-model.md), and [docs/harness.md](docs/harness.md). See [docs/future-plan.md](docs/future-plan.md) for deferred work.
 
 ## Contributing
 
