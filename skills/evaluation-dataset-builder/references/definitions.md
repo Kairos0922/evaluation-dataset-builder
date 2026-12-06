@@ -2,6 +2,17 @@
 
 Use these terms exactly. The schemas enforce the enum values. This file defines their meaning.
 
+## Check status
+
+| Value | Meaning |
+|---|---|
+| `PASS` | The check ran and met its condition. |
+| `FAIL` | The check ran and did not meet its condition. |
+| `NOT_CHECKED` | The check did not run. State the reason. |
+| `NOT_APPLICABLE` | The check does not apply. State the reason. |
+
+Do not use `NOT_RUN` for a check. `NOT_RUN` is an execution status. Use `NOT_ASSESSED` for a quality gate that no one evaluated. Use `RERUN_REQUIRED` only for a change-control rerun.
+
 ## Quality status
 
 | Value | Meaning |
@@ -57,10 +68,20 @@ Use these terms exactly. The schemas enforce the enum values. This file defines 
 ## Core terms
 
 - **Evaluation target**: the system, Agent, Skill, API, workflow, or capability under test.
-- **Evaluation subject**: the entity whose behavior a criterion judges. It must match the case subject.
+- **Evaluation subject**: the entity whose behavior a criterion judges. It must match the case `evaluation_subject`.
 - **Coverage universe**: the complete, scoped set of coverage items used as the denominator.
 - **Grading contract**: the criteria, pass conditions, fail conditions, evidence, and uncertainty policy for one case.
 - **Evidence**: a verifiable artifact that supports or rejects a judgment.
 - **Gold**: a verified expected result. A generated answer is not gold.
+- **Oracle**: an independent source or process that determines the correct result.
+- **Defect persona**: a controlled behavior profile that amplifies one target defect. It is not a real user.
+- **Positive control**: a case that checks the success path. It is not evidence of discrimination.
+- **Prose fixture**: a fixture written only as text. It is not an executable initial state.
+- **Injection**: a controlled side effect that the harness adds before or during a call.
+- **Discriminating result**: a result where the qualified group passes and the defect group fails.
 - **Held-out set**: data not used for tuning. Record independence evidence.
 - **Synthetic gap fill**: a constructed case that fills a coverage gap. Mark it.
+
+## Defect record fields
+
+A defect record contains: evidence, impact, repair, owner, affected case IDs, status, retest scope, and defect type. Add the defect persona or test profile when the defect depends on it.

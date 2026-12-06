@@ -3,7 +3,7 @@ name: evaluation-dataset-builder
 description: Build, review, repair, and maintain evaluation datasets for agents, skills, APIs, and workflows. Use when the task needs a business scenario model, coverage matrix, test cases, grading contracts, source evidence, execution readiness, or a quality review.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # Evaluation Dataset Builder
@@ -43,7 +43,7 @@ Record ID, type, title, version, effective date, owner, scope, and locator for e
 
 Keep source identity stable. A case source ID, title, and type must match the register. Put section detail in `locator`. Separate facts, inference, synthetic content, unknowns, and unverified reports. A trace is observation evidence only.
 
-**Gate:** Every source resolves to a section or line. Unresolvable sources are marked synthetic or inferred.
+**Gate:** Every source resolves to a section or line. Mark unresolvable sources synthetic or inferred.
 
 ### Stage 3: Model the business and coverage
 
@@ -51,11 +51,11 @@ Model domains, roles, capabilities, entities, states, rules, workflows, operatio
 
 Map each rule, capability, workflow node, and risk to a stable coverage item with a source, applicability, and open questions.
 
-**Gate:** Coverage items can be checked against sources. Each item has a source or is marked open.
+**Gate:** Coverage items can be checked against sources. Each item has a source, or mark it open.
 
 ### Stage 4: Plan the dataset
 
-Define purpose (capability, regression, or both), users, universe, exclusions, dimensions, risk distribution, grading method, execution conditions, and overlap with other datasets.
+Define purpose: capability, regression, or both. Define users, universe, exclusions, and dimensions. Add risk distribution, grading method, execution conditions, and overlap with other datasets.
 
 Create a held-out split only when tuning and independent acceptance are both real needs. Record leakage and independence evidence.
 
@@ -83,17 +83,17 @@ Choose a method that fits the result. Do not use one method for every case. When
 
 Validate and generate separately. Check schema, source basis, target alignment, decidability, semantic duplication, coverage, risk gates, execution feasibility, and dataset quality.
 
-For agent, tool, and API cases, add trace assertions when evidence exists. Judge process and result separately. Do not infer execution from text.
+For agent, tool, and API cases, add trace criteria when evidence exists. Judge process and result separately. Do not infer execution from text.
 
-Each defect record states evidence, impact, repair, owner, affected case, retest scope, and status.
+Each defect record states defect type, evidence, impact, repair, owner, affected case, status, and retest scope.
 
-**Gate:** The quality report has six sections. Unexecuted checks are listed.
+**Gate:** The quality report has six sections. List every unexecuted check.
 
 ### Stage 8: Change impact and local repair
 
 Trace impact from source to rule or capability, scenario, case, grading contract, and coverage. Classify assets as unchanged, update, add, retire, or re-verify.
 
-Repair locally. Keep stable IDs for unaffected cases. Rerun affected gates. Update coverage, source map, version, and change log. Mark unexecuted work `RERUN_REQUIRED` or `NOT_RUN`.
+Repair locally. Keep stable IDs for unaffected cases. Rerun affected gates. Update coverage, source map, version, and change log. Mark unexecuted checks `RERUN_REQUIRED`; mark unexecuted runs `NOT_RUN`.
 
 **Gate:** The impact report explains why some cases need retest and others do not.
 
@@ -153,7 +153,7 @@ Use the status values in `references/definitions.md`. `approved` is not `EXECUTI
 
 For tool, API, or state-changing cases, state the initial state and permissions. List the test data, dependencies, isolation, and allowed actions. State the expected end state and forbidden side effects. Add reset, cleanup, and cost limits.
 
-Execution status is one of `DESIGN_ONLY`, `READY_TO_RUN`, `EXECUTION_VERIFIED`, or `NOT_RUN`. Without a real run, use `NOT_RUN`.
+Execution status is one of `DESIGN_ONLY`, `READY_TO_RUN`, `EXECUTION_VERIFIED`, or `NOT_RUN`. Without a design, use `NOT_RUN`. With a design but no run, use `DESIGN_ONLY` or `READY_TO_RUN`.
 
 ## 7. Change control
 
@@ -161,7 +161,7 @@ Record old and new versions, effective date, exact change, affected capabilities
 
 ## 8. Pre-delivery check
 
-Run the delivery scan in `references/anti-patterns.md`. Confirm that no status is above its evidence. Confirm that every source exists. Mark every unexecuted check `NOT_RUN`.
+Run the delivery scan in `references/anti-patterns.md`. Confirm that no status is above its evidence. Confirm that every source exists. Mark every unexecuted check `NOT_CHECKED`.
 
 ## 9. References
 

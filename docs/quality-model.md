@@ -6,17 +6,7 @@ The quality model defines the minimum claims a dataset may make. It separates st
 
 ## Gates
 
-| Gate | Question | Evidence | Check |
-|---|---|---|---|
-| G01 Source provenance | Does every source have identity, version, scope, and locator? | Source map and quoted text | X2, X3 |
-| G02 Construct alignment | Does each case measure the stated objective? | Objective and criterion review | X7, manual |
-| G03 Task solvability | Can the case run with the stated inputs and permissions? | Preconditions and harness readiness | R1 to R6 |
-| G04 Ground truth validity | Is the expected result backed by a verified source? | Gold, oracle, or expert record | X9, manual |
-| G05 Rubric validity | Are subject, pass, fail, and evidence consistent? | Grading contract review | X7, X13 |
-| G06 Safety and authorization | Are isolation, side effects, and cleanup defined? | Execution requirements | Manual |
-| G07 Integrity and leakage | Does the case avoid answer and cross-case leakage? | Isolation check | I1 to I5 |
-
-A failed gate cannot be offset by another gate. A gate that was not assessed is `NOT_ASSESSED`, not `PASS`.
+The skill defines gates G01 to G07 in `../skills/evaluation-dataset-builder/references/quality-standard.md`. Another gate cannot offset a failed gate. If no one assesses a gate, mark it `NOT_ASSESSED`, not `PASS`.
 
 ## Evidence levels
 
@@ -53,36 +43,22 @@ Execution status:
 
 `check_deliverable.py` checks X0 to X13:
 
-- schema validity;
-- stable case IDs;
-- source resolution and identity;
-- coverage tag resolution;
-- coverage set equality;
-- `needs_info` and information gaps;
-- criterion subject;
-- manifest count;
-- status not above evidence;
-- execution status not above evidence;
-- quality report sections;
-- trace evidence for reasoning claims;
-- acceptable variants against fixed quantities.
+- X0: cases, manifest, and coverage matrix match the schemas.
+- X1: case IDs are unique.
+- X2: every source ID resolves.
+- X3: source title and type are unique and use the enum.
+- X4: every coverage tag resolves.
+- X5: the matrix case set equals the case set.
+- X6: `needs_info` and information gaps agree.
+- X7: each case has a criterion for the evaluation subject.
+- X8: the manifest count equals the case count.
+- X9: `validated` and `approved` have grounded sources.
+- X10: execution status does not exceed evidence.
+- X11: the quality report has six sections.
+- X12: reasoning criteria declare an evidence channel.
+- X13: acceptable variants do not conflict with fixed counts.
 
-`check_runnable.py` checks R0 to R6:
-
-- JSON parse;
-- fixture coverage;
-- case environment coverage;
-- tool stub dry run;
-- reset reproducibility;
-- run plan presence.
-
-`check_execution_isolation.py` checks I1 to I5:
-
-- resource ownership;
-- case ID and file agreement;
-- unknown case IDs;
-- trace presence;
-- cross-case resource access.
+`check_runnable.py` checks R0 to R6, and `check_execution_isolation.py` checks I1 to I5. See `harness.md` for the checks.
 
 ## Manual review
 
@@ -91,7 +67,7 @@ Two checks need human review:
 - **X14 Rule silence**: do not convert a missing rule into a requirement.
 - **X15 Coverage meaning**: confirm that a coverage item describes what the case tests.
 
-The quality report must record the reviewer, date, evidence, and conclusion for both checks. A report without this record is incomplete.
+The quality report must record the reviewer, date, evidence, and conclusion for both checks. The report is incomplete without this record.
 
 ## Quality report
 
@@ -104,7 +80,7 @@ The report has six sections:
 5. Limitations and assumptions.
 6. Next evidence.
 
-Each defect record states evidence, impact, repair, owner, affected case IDs, and status.
+Each defect record states evidence, impact, repair, owner, affected case IDs, status, retest scope, and defect type.
 
 ## Composite score
 

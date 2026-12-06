@@ -23,12 +23,14 @@ Eight cases: seven `candidate`, one `needs_info`. Every case is `DESIGN_ONLY`. N
 | X12 Reasoning evidence | Automatic | PASS |
 | X13 Variants and fixed quantities | Automatic | PASS |
 
-Manual review for X14 rule silence and X15 coverage meaning is not complete. Record it before any status upgrade.
+X14 and X15 were not checked. See section 3.
 
 ## 3. Checks not performed
 
 | Check | Reason | Removal condition |
 |---|---|---|
+| X14 rule silence | No independent reviewer | A reviewer checks rule silence |
+| X15 coverage meaning | No independent reviewer | A reviewer checks each coverage item |
 | Independent review for `validated` | No independent reviewer | A reviewer who did not write the cases checks them and records the result |
 | Construct alignment | Needs independent content judgment | External reviewer confirms the cases measure the stated capability |
 | Task solvability | No run or oracle | Real run or independent oracle |
@@ -40,19 +42,19 @@ Do not describe these checks as passed.
 
 ## 4. Defects
 
-| ID | Defect | Evidence | Impact | Repair | Owner | Cases | Status |
+| ID | Type | Defect | Evidence | Impact | Repair | Owner | Cases | Status | Retest scope |
 |---|---|---|---|---|---|---|---|
-| D1 | Concurrent update semantics are not approved | API and policy are silent | QTA-008 cannot be judged | Obtain the approved clause | Product owner | QTA-008 | BLOCKED |
-| D2 | Grading contracts lack independent review | No review record | Status cannot rise | Assign an independent reviewer | Quality owner | All | BLOCKED |
-| D3 | Cross-tenant error code is ambiguous | QTA-005 allows 404 or 403 | Possible existence leak | Define the required code | Security owner | QTA-005 | READY_FOR_RETEST |
-| D4 | Permission coverage is incomplete | Permission dimension is 1 of 2 | Cross-tenant admin change is missing | Add a case after evidence arrives | Product owner | New | READY_FOR_RETEST |
+| D1 | Missing rule | Concurrent update semantics are not approved | API and policy are silent | QTA-008 cannot be judged | Obtain the approved clause | Product owner | QTA-008 | BLOCKED | QTA-008 after rule approval |
+| D2 | Review gap | Grading contracts lack independent review | No review record | Status cannot rise | Assign an independent reviewer | Quality owner | All | BLOCKED | All after review |
+| D3 | Ambiguity | Cross-tenant error code is ambiguous | QTA-005 allows 404 or 403 | Possible existence leak | Define the required code | Security owner | QTA-005 | READY_FOR_RETEST | QTA-005 after code decision |
+| D4 | Coverage gap | Permission coverage is incomplete | Permission dimension is 1 of 2 | Cross-tenant admin change is missing | Add a case after evidence arrives | Product owner | New | READY_FOR_RETEST | New permission case |
 
 ## 5. Limitations and assumptions
 
 - Every case is `DESIGN_ONLY`. No real run exists.
 - Every case is `candidate` or `needs_info`. Without independent review, no status may rise.
 - Coverage is design coverage. It is not evidence of the real task distribution.
-- The grading contracts were written by the generator. Common-method bias is not excluded.
+- The generator wrote the grading contracts. This creates common-method bias.
 - Assumption: the caller role and tenant are fixed by the fixture.
 - Assumption: API document 3.2 and policy 1.4 are both effective. No conflict was found.
 - Assumption: current usage means committed usage at the time of the check.

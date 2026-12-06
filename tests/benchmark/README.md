@@ -13,9 +13,9 @@ tests/benchmark/
 
 ## Checks
 
-`validate_benchmark.py` checks a benchmark run against its task, fixtures, ground truth, and coverage. `validate_l3_output.py` checks an L3 dataset output against the core case and manifest schemas.
+`validate_benchmark.py` checks a benchmark run against its task, fixtures, Gold, and coverage. `validate_l3_output.py` checks a service-desk dataset output against the core case and manifest schemas.
 
-The L3 sample provides policy, capability, tool contract, observations, and a task brief. It is a fixture, not a real business case.
+The service-desk sample provides policy, capability, tool contract, observations, and a task brief. It is a fixture, not a real business case.
 
 ## Run
 

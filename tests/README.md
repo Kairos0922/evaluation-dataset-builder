@@ -27,7 +27,7 @@ python -m unittest discover -s tests -p "test_*.py" -v
 
 - `tests/test_*.py`: offline contract tests.
 - `tests/fixtures/`: small regression fixtures.
-- `tests/benchmark/`: benchmark schema, fixture, and L3 sample.
+- `tests/benchmark/`: benchmark schema, fixture, and service-desk sample.
 - `tests/trigger-evals.json`: English positive and negative trigger cases.
 
 ## Limits
