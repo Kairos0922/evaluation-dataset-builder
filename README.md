@@ -79,6 +79,13 @@ python scripts/check_deliverable.py \
   --quality-report examples/cloud-quota-admin/quality-report.md
 ```
 
+Run the documentation and code-style checks:
+
+```bash
+python scripts/check_docs.py --strict
+python scripts/check_code_style.py
+```
+
 Run the offline tests:
 
 ```bash

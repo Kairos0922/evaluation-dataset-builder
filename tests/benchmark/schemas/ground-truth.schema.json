@@ -271,7 +271,7 @@
               "type": "string",
               "minLength": 1
             },
-            "description": "该覆盖要求适用的数据集 ID；省略时适用于本任务全部数据集。"
+            "description": "Dataset IDs to which this coverage requirement applies; when omitted, it applies to all datasets in this task."
           }
         }
       }

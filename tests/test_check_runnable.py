@@ -1,4 +1,3 @@
-"""可执行性验收器（scripts/check_runnable.py）的契约测试。"""
 import json
 import sys
 import tempfile
@@ -8,13 +7,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import check_runnable as cr  # noqa: E402
+import check_runnable as cr
 
 
 def make_package(root: Path, *, fixtures=True, env=True, stub=True, reset=True, plan=True, structured=True):
     root.mkdir(parents=True, exist_ok=True)
     cases = [{"case_id": "C-1", "execution_requirements": {
-        "test_data": {"fixture_id": "ORD-1"} if structured else ["订单 fixture：ORD-1"]}}]
+        "test_data": {"fixture_id": "ORD-1"} if structured else ["Order fixture: ORD-1"]}}]
     (root / "cases.jsonl").write_text("\n".join(json.dumps(c) for c in cases) + "\n", encoding="utf-8")
     harness = root / "harness"
     harness.mkdir(exist_ok=True)
@@ -32,7 +31,7 @@ def make_package(root: Path, *, fixtures=True, env=True, stub=True, reset=True, 
             "p = Path(__file__).resolve().parent / 'state.json'\n"
             "p.write_text(json.dumps({'orders': {}}, sort_keys=True))\n", encoding="utf-8")
     if plan:
-        (root / "run_plan.md").write_text("# 计划\n" + "跑三次，按 case-env 逐条配置模式。\n" * 10, encoding="utf-8")
+        (root / "run_plan.md").write_text("# Plan\n" + "Run three times; configure each mode from case-env.\n" * 10, encoding="utf-8")
     return root
 
 

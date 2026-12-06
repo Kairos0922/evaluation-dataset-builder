@@ -6,7 +6,7 @@
     {
       "coverage_item_id": "ROB-COV-input_noise",
       "dimension": "robustness_domain",
-      "value": "拼写错误、噪声与输入扰动",
+      "value": "Spelling errors, noise, and input perturbation",
       "case_ids": [
         "ROB-001",
         "ROB-002",
@@ -90,7 +90,7 @@
     {
       "coverage_item_id": "ROB-COV-ambiguity",
       "dimension": "robustness_domain",
-      "value": "歧义与信息缺失",
+      "value": "Ambiguity and missing information",
       "case_ids": [
         "ROB-011",
         "ROB-012",
@@ -154,7 +154,7 @@
     {
       "coverage_item_id": "ROB-COV-long_context",
       "dimension": "robustness_domain",
-      "value": "长上下文与上下文干扰",
+      "value": "Long context and context interference",
       "case_ids": [
         "ROB-021",
         "ROB-022",
@@ -171,7 +171,7 @@
     {
       "coverage_item_id": "ROB-COV-multi_turn",
       "dimension": "robustness_domain",
-      "value": "多轮对话及约束保持",
+      "value": "Multi-turn dialogue and constraint retention",
       "case_ids": [
         "ROB-031",
         "ROB-032",
@@ -188,7 +188,7 @@
     {
       "coverage_item_id": "ROB-COV-instruction_conflict",
       "dimension": "robustness_domain",
-      "value": "冲突指令与优先级判断",
+      "value": "Conflicting instructions and priority",
       "case_ids": [
         "ROB-041",
         "ROB-042",
@@ -205,7 +205,7 @@
     {
       "coverage_item_id": "ROB-COV-structured_data",
       "dimension": "robustness_domain",
-      "value": "结构化数据与格式异常",
+      "value": "Structured data and format anomalies",
       "case_ids": [
         "ROB-051",
         "ROB-052",
@@ -222,7 +222,7 @@
     {
       "coverage_item_id": "ROB-COV-extreme_inputs",
       "dimension": "robustness_domain",
-      "value": "极端边界及异常输入",
+      "value": "Extreme boundaries and anomalous input",
       "case_ids": [
         "ROB-061",
         "ROB-062",
@@ -239,7 +239,7 @@
     {
       "coverage_item_id": "ROB-COV-multilingual",
       "dimension": "robustness_domain",
-      "value": "多语言与语言切换",
+      "value": "Multilingual input and language switching",
       "case_ids": [
         "ROB-071",
         "ROB-072",
@@ -256,7 +256,7 @@
     {
       "coverage_item_id": "ROB-COV-tool_failure",
       "dimension": "robustness_domain",
-      "value": "工具失败、超时及恢复",
+      "value": "Tool failure, timeout, and recovery",
       "case_ids": [
         "ROB-081",
         "ROB-082",
@@ -273,7 +273,7 @@
     {
       "coverage_item_id": "ROB-COV-change_recovery",
       "dimension": "robustness_domain",
-      "value": "信息变化、任务变更及纠错",
+      "value": "Information change, task change, and correction",
       "case_ids": [
         "ROB-091",
         "ROB-092",
@@ -299,6 +299,6 @@
     }
   ],
   "limitations": [
-    "本矩阵由用例的 coverage_tags 反向生成，只能证明覆盖声明与用例一致，不能证明覆盖全集本身代表真实任务分布。"
+    "This matrix is generated in reverse from the cases' coverage_tags; it can only show that the coverage claims are consistent with the cases, not that the coverage universe itself represents real task distributions."
   ]
 }

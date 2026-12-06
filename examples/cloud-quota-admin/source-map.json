@@ -5,32 +5,32 @@
     {
       "source_id": "SRC-API-QUOTA",
       "source_type": "system_documentation",
-      "title": "云盘配额管理 API 文档",
+      "title": "Cloud drive quota management API documentation",
       "version": "3.2",
       "effective_date": "2026-09-01",
-      "authority": "产品团队正式发布",
+      "authority": "Officially released by the product team",
       "path": "PUT /quota; GET /quota/{user_id}",
-      "scope": "云盘配额管理 API 的调整与查询行为"
+      "scope": "Adjustment and query behavior of the cloud drive quota management API"
     },
     {
       "source_id": "SRC-BR-QUOTA",
       "source_type": "authoritative_policy",
-      "title": "配额管理业务规则",
+      "title": "Quota management business rules",
       "version": "1.4",
       "effective_date": "2026-10-15",
-      "authority": "业务负责人已批准",
+      "authority": "Approved by the business owner",
       "path": "BR-04 / BR-05 / BR-06",
-      "scope": "云盘配额管理 API 的调整与查询行为"
+      "scope": "Adjustment and query behavior of the cloud drive quota management API"
     },
     {
       "source_id": "SRC-CONC-ASSUME",
       "source_type": "inference_assumption",
-      "title": "并发调整语义推断（本项目假设，未经确认）",
+      "title": "Inferred concurrent adjustment semantics (project assumption, unconfirmed)",
       "version": "NOT PROVIDED",
       "effective_date": null,
-      "authority": "无；仅为本项目假设",
-      "path": "datasets 说明文档不存在",
-      "scope": "云盘配额管理 API 的调整与查询行为"
+      "authority": "None; project assumption only",
+      "path": "Datasets documentation does not exist",
+      "scope": "Adjustment and query behavior of the cloud drive quota management API"
     }
   ],
   "schema_version": "1.0.0"

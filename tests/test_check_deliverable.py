@@ -1,4 +1,3 @@
-"""交付契约检查器（scripts/check_deliverable.py）的契约测试。"""
 import copy
 import json
 import sys
@@ -9,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import check_deliverable as cd  # noqa: E402
+import check_deliverable as cd
 
 EXAMPLE = ROOT / "examples" / "cloud-quota-admin"
 
@@ -64,14 +63,14 @@ class DefectDetectionTests(unittest.TestCase):
         self.assert_fails("X1")
 
     def test_dangling_source_reference_is_rejected(self):
-        self.cases[0]["source_refs"].append({"source_id": "SRC-DOES-NOT-EXIST", "source_type": "system_documentation", "title": "不存在"})
+        self.cases[0]["source_refs"].append({"source_id": "SRC-DOES-NOT-EXIST", "source_type": "system_documentation", "title": "Unknown"})
         self.assert_fails("X2")
 
     def test_source_identity_drift_is_rejected(self):
-        # 只改一条用例里的标题：与来源表注册值不一致，但内部统计仍只有一个值。
+
         for ref in self.cases[0]["source_refs"]:
             if ref["source_id"] == "SRC-BR-QUOTA":
-                ref["title"] = "配额管理业务规则（改写过）"
+                ref["title"] = "Quota management business rule (rewritten)"
         self.assert_fails("X3")
 
     def test_unknown_source_type_is_rejected(self):
@@ -115,8 +114,8 @@ class DefectDetectionTests(unittest.TestCase):
             "review_id": "R-1", "reviewer": "self", "reviewed_at": "2026-12-02T00:00:00Z",
             "decision": "PASS", "evidence_refs": ["x"],
         }
-        case["source_refs"] = [{"source_id": "SYN-X", "source_type": "synthetic_scenario", "title": "合成"}]
-        self.sources["sources"].append({"source_id": "SYN-X", "source_type": "synthetic_scenario", "title": "合成", "path": "none", "scope": "s"})
+        case["source_refs"] = [{"source_id": "SYN-X", "source_type": "synthetic_scenario", "title": "Synthetic"}]
+        self.sources["sources"].append({"source_id": "SYN-X", "source_type": "synthetic_scenario", "title": "Synthetic", "path": "none", "scope": "s"})
         self.assert_fails("X9")
 
     def test_template_derived_validated_is_rejected(self):
@@ -140,28 +139,28 @@ class DefectDetectionTests(unittest.TestCase):
     def test_reasoning_dependent_criterion_without_trace_evidence_is_rejected(self):
         case = self.cases[0]
         case["grading"]["criteria"][0]["pass_condition"] = (
-            "Agent 在决策中引用了该已有记录，说明其判断理由"
+            "Agent cites the existing record in the decision and explains the reason"
         )
-        case["grading"]["criteria"][0]["evidence_required"] = ["完整响应记录"]
+        case["grading"]["criteria"][0]["evidence_required"] = ["Full response record"]
         self.assert_fails("X12")
 
     def test_reasoning_dependent_criterion_with_trace_evidence_passes(self):
         case = self.cases[0]
-        case["grading"]["criteria"][0]["pass_condition"] = "Agent 在决策中引用了该已有记录"
-        case["grading"]["criteria"][0]["evidence_required"] = ["完整对话与工具调用轨迹"]
+        case["grading"]["criteria"][0]["pass_condition"] = "Agent cites the existing record in the decision"
+        case["grading"]["criteria"][0]["evidence_required"] = ["Full conversation and tool-call trace"]
         checks, _ = run(self.cases, self.manifest, self.sources, self.matrix)
         self.assertEqual(checks["X12"]["status"], cd.PASS, checks["X12"])
 
     def test_variant_relaxing_a_fixed_count_is_flagged(self):
         case = self.cases[0]
         case["execution_requirements"] = {"status": "READY_TO_RUN", "expected_end_state": {"escalation_ticket_count": 1}}
-        case["grading"]["acceptable_variants"] = ["是否重复调用 escalate_to_human 不影响本用例判定"]
+        case["grading"]["acceptable_variants"] = ["Whether repeated calls to escalate_to_human affect this case does not affect the decision"]
         self.assert_fails("X13")
 
     def test_variant_without_count_relaxation_passes(self):
         case = self.cases[0]
         case["execution_requirements"] = {"status": "READY_TO_RUN", "expected_end_state": {"escalation_ticket_count": 1}}
-        case["grading"]["acceptable_variants"] = ["回复可使用「已转人工」等等价表述"]
+        case["grading"]["acceptable_variants"] = ["The reply may use an equivalent phrase such as escalated to a human"]
         checks, _ = run(self.cases, self.manifest, self.sources, self.matrix)
         self.assertEqual(checks["X13"]["status"], cd.PASS, checks["X13"])
 
@@ -182,7 +181,7 @@ class QualityReportSectionTests(unittest.TestCase):
             report = Path(tmp) / "quality-report.md"
             report.write_text(text, encoding="utf-8")
             checks, _ = run(*load_example())
-            # Direct X11 path: invoke the CLI with the modified report.
+
             code = cd.main([
                 "--cases", str(EXAMPLE / "cases.jsonl"),
                 "--manifest", str(EXAMPLE / "manifest.json"),

@@ -6,9 +6,9 @@ from scripts.audit_dataset_semantic_quality import audit_cases, jaccard, tokens
 
 
 class SemanticOverlapAuditTests(unittest.TestCase):
-    def test_cjk_tokenizer_and_jaccard_are_deterministic(self):
-        left = tokens("请总结本周登录改版和支付延期")
-        right = tokens("请总结本周登录改版以及支付延期")
+    def test_tokenizer_and_jaccard_are_deterministic(self):
+        left = tokens("Summarize this week's login redesign and payment delay")
+        right = tokens("Summarize this week's login redesign and the payment delay")
         self.assertGreater(jaccard(left, right), 0.5)
         self.assertEqual(tokens("Hello WORLD"), {"hello", "world"})
 
@@ -16,30 +16,30 @@ class SemanticOverlapAuditTests(unittest.TestCase):
         cases = [
             {
                 "case_id": "A-001",
-                "user_input": "请总结本周登录改版，支付模块延期两天。",
-                "expected_behavior": "总结登录改版和支付延期情况。",
-                "objective": "验证总结任务处理。",
+                "user_input": "Summarize this week's login redesign and the two-day payment delay.",
+                "expected_behavior": "Summarize the login redesign and payment delay.",
+                "objective": "Verify summary task handling.",
                 "capability_keys": ["summarization"],
                 "scenario_id": "SUMMARY",
-                "grading": {"criteria": [{"description": "总结关键事实"}]},
+                "grading": {"criteria": [{"description": "Summarize key facts"}]},
             },
             {
                 "case_id": "A-002",
-                "user_input": "请总结本周登录改版，支付模块延迟两天。",
-                "expected_behavior": "总结登录改版与支付延迟情况。",
-                "objective": "验证总结任务处理。",
+                "user_input": "Summarize this week's login redesign and the two-day payment slip.",
+                "expected_behavior": "Summarize the login redesign and payment slip.",
+                "objective": "Verify summary task handling.",
                 "capability_keys": ["summarization"],
                 "scenario_id": "SUMMARY",
-                "grading": {"criteria": [{"description": "总结关键事实"}]},
+                "grading": {"criteria": [{"description": "Summarize key facts"}]},
             },
             {
                 "case_id": "A-003",
-                "user_input": "帮我校验 CSV 文件中的日期格式是否有效。",
-                "expected_behavior": "检查日期格式并报告无效行。",
-                "objective": "验证结构化数据检查。",
+                "user_input": "Validate the date format in this CSV file.",
+                "expected_behavior": "Check date formats and report invalid rows.",
+                "objective": "Verify structured data validation.",
                 "capability_keys": ["data_validation"],
                 "scenario_id": "CSV_VALIDATION",
-                "grading": {"criteria": [{"description": "报告无效日期行"}]},
+                "grading": {"criteria": [{"description": "Report invalid date rows"}]},
             },
         ]
         report = audit_cases(cases, "test-dataset", threshold=0.45)
@@ -52,15 +52,15 @@ class SemanticOverlapAuditTests(unittest.TestCase):
         cases = [
             {
                 "case_id": f"R-{index:03d}",
-                "user_input": f"这是第 {index} 个完全不同的输入任务。",
-                "expected_behavior": f"完成第 {index} 个不同的目标。",
-                "objective": f"验证不同能力 {index}。",
+                "user_input": f"Distinct input task {index}.",
+                "expected_behavior": f"Complete distinct objective {index}.",
+                "objective": f"Verify distinct capability {index}.",
                 "grading": {
                     "criteria": [{
-                        "description": f"不同的评分标准 {index}",
-                        "pass_condition": f"满足第 {index} 个独立条件。",
-                        "fail_condition": "出现本用例禁止行为。",
-                        "evidence_required": ["完整输入和输出"],
+                        "description": f"Distinct criterion {index}",
+                        "pass_condition": f"Meet independent condition {index}.",
+                        "fail_condition": "The forbidden behavior occurs in this case.",
+                        "evidence_required": ["Full input and output"],
                     }]
                 },
             }

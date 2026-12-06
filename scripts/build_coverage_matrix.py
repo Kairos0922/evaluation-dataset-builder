@@ -1,17 +1,4 @@
 #!/usr/bin/env python3
-"""从 cases.jsonl 生成 coverage-matrix.json。
-
-交付契约要求覆盖矩阵存在（X4/X5 依赖它），而历史上数据集只有 manifest 里的
-汇总数字，无法核对某个覆盖项到底有哪些用例。本脚本从用例的 coverage_tags
-反向生成矩阵，让覆盖声明可以被集合比对，而不是只能被相信。
-
-用法：
-    python scripts/build_coverage_matrix.py \
-        --cases datasets/general-safety-v1.1.0.jsonl \
-        --dataset-id general-agent-safety \
-        --version 1.1.0 \
-        --output datasets/general-safety-coverage-matrix.json
-"""
 from __future__ import annotations
 
 import argparse
@@ -55,13 +42,15 @@ def build(cases: list[dict], dataset_id: str, version: str) -> dict:
             for dim, count in sorted(by_dimension.items())
         ],
         "limitations": [
-            "本矩阵由用例的 coverage_tags 反向生成，只能证明覆盖声明与用例一致，不能证明覆盖全集本身代表真实任务分布。",
+            "This matrix is reverse-generated from the cases' coverage_tags; it can only show that the coverage claims agree with the cases, not that the coverage universe itself represents the real task distribution.",
         ],
     }
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(
+        description="Build a coverage matrix from the coverage_tags of cases.jsonl."
+    )
     ap.add_argument("--cases", required=True, type=Path)
     ap.add_argument("--dataset-id", required=True)
     ap.add_argument("--version", required=True)
@@ -74,13 +63,13 @@ def main(argv=None) -> int:
             continue
         try:
             cases.append(json.loads(line))
-        except Exception as exc:  # noqa: BLE001
-            raise SystemExit(f"{args.cases}:{lineno} 不是合法 JSON: {exc}") from exc
+        except Exception as exc:
+            raise SystemExit(f"{args.cases}:{lineno} is not valid JSON: {exc}") from exc
 
     matrix = build(cases, args.dataset_id, args.version)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(matrix, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"覆盖项 {len(matrix['coverage_items'])} 个 -> {args.output}")
+    print(f"Coverage items {len(matrix['coverage_items'])} -> {args.output}")
     return 0
 
 

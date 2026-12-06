@@ -7,9 +7,9 @@
       "title": "General Agent Robustness Evaluation Contract v1.1.0",
       "version": "1.1.0",
       "effective_date": null,
-      "authority": "项目自建合成基准契约；不代表所有任务的统一策略。",
+      "authority": "Project-built synthetic benchmark contract; does not represent a uniform policy for all tasks.",
       "path": "datasets/benchmark-contracts.md#robustness-principles",
-      "scope": "通用 Agent 鲁棒性行为的合成操作化测试"
+      "scope": "Synthetic operationalized tests of general Agent robustness behavior"
     }
   ]
 }

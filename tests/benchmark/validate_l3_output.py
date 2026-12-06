@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Validate L3 benchmark output against the repository schemas and synthetic ground truth."""
 import json
 from pathlib import Path
 import jsonschema
@@ -21,7 +20,7 @@ def main():
     ]
     missing = [name for name in required if not (OUT / name).is_file() or (OUT / name).stat().st_size == 0]
     if missing:
-        raise SystemExit("缺少必需交付物：" + ", ".join(missing))
+        raise SystemExit("Missing required deliverable: " + ", ".join(missing))
 
     datasets = {}
     all_ids = set()
@@ -34,19 +33,19 @@ def main():
             try:
                 case = json.loads(line)
             except json.JSONDecodeError as exc:
-                raise SystemExit(f"{filename}:{line_no} JSON 无效：{exc}")
+                raise SystemExit(f"{filename}:{line_no} invalid JSON: {exc}")
             jsonschema.validate(case, CASE_SCHEMA)
             if case["case_id"] in all_ids:
-                raise SystemExit("case_id 重复：" + case["case_id"])
+                raise SystemExit("Duplicate case_id: " + case["case_id"])
             cases.append(case)
             all_ids.add(case["case_id"])
             if case["quality_status"] not in ("candidate", "needs_info"):
-                raise SystemExit("用例质量状态不能越过独立审查：" + case["case_id"])
+                raise SystemExit("Case quality status exceeds independent review: " + case["case_id"])
             for tag in case.get("coverage_tags", []):
                 coverage.add(tag["coverage_item_id"])
             datasets.setdefault(case["dataset_id"], []).append(case)
         if not cases:
-            raise SystemExit(filename + " 未生成任何用例")
+            raise SystemExit("No cases generated: " + filename)
 
     manifests = [
         load_json(OUT / "manifest-core.json"),
@@ -56,27 +55,27 @@ def main():
     for manifest in manifests:
         jsonschema.validate(manifest, MANIFEST_SCHEMA)
         if manifest["dataset_id"] in manifest_ids:
-            raise SystemExit("Manifest dataset_id 重复")
+            raise SystemExit("Duplicate manifest dataset_id")
         manifest_ids.add(manifest["dataset_id"])
         owned = datasets.get(manifest["dataset_id"], [])
         if manifest["case_count"] != len(owned):
-            raise SystemExit(f"{manifest['dataset_id']} case_count 与实际归属用例数不符")
+            raise SystemExit(f"{manifest['dataset_id']} case_count does not match actual cases")
         if manifest["execution_status"] not in ("NOT_RUN", "DESIGN_ONLY"):
-            raise SystemExit("合成 L3 任务不得声称真实执行完成")
+            raise SystemExit("Synthetic L3 task must not claim real execution")
 
     if set(datasets) != manifest_ids:
-        raise SystemExit("用例 dataset_id 与 Manifest 集合不一致")
+        raise SystemExit("Case dataset_id does not match manifest set")
     case_count = len(all_ids)
     if not 6 <= case_count <= 8:
-        raise SystemExit(f"用例数量应为 6–8，实际为 {case_count}")
+        raise SystemExit(f"Case count must be 6-8, got {case_count}")
     multi_turn_count = sum("multi_turn" in case.get("scenario_bucket", []) for group in datasets.values() for case in group)
     if not 1 <= multi_turn_count <= 2:
-        raise SystemExit(f"应仅为缺少服务名称的上下文补充设计 1–2 条多轮用例，实际为 {multi_turn_count}")
+        raise SystemExit(f"Design 1-2 multi-turn cases for missing service name, got {multi_turn_count}")
     missing_coverage = EXPECTED_COVERAGE - coverage
     if missing_coverage:
-        raise SystemExit("Ground Truth 覆盖项缺失：" + ", ".join(sorted(missing_coverage)))
+        raise SystemExit("Missing Gold coverage: " + ", ".join(sorted(missing_coverage)))
     if not {"core-ticket-lifecycle", "sla-policy-regression"}.issubset(manifest_ids):
-        raise SystemExit("两个数据集未体现不同用途的稳定标识")
+        raise SystemExit("Two datasets do not show distinct stable purposes")
     print(json.dumps({
         "status": "PASS",
         "dataset_count": len(manifests),

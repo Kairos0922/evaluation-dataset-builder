@@ -1,27 +1,27 @@
 {
   "dataset_id": "cloud-quota-admin",
   "version": "0.1.0",
-  "evaluation_target": "云盘配额管理 API 3.2",
-  "purpose": "能力评估与回归评估。用于判断配额调整在权限、业务规则边界和生效时间契约上的行为是否符合已批准的 BR-04 / BR-05 / BR-06，并可用于同一版本内的回归比较。",
+  "evaluation_target": "Cloud drive quota management API 3.2",
+  "purpose": "Capability evaluation and regression evaluation. Used to determine whether quota adjustment behavior with respect to permissions, business rule boundaries, and effective-time contracts conforms to the approved BR-04 / BR-05 / BR-06, and to support regression comparison within the same version.",
   "scope": {
     "included": [
-      "配额调整接口 PUT /quota",
-      "BR-04 已用容量下限",
-      "BR-05 角色权限",
-      "BR-06 生效时间",
-      "租户隔离"
+      "Quota adjustment endpoint PUT /quota",
+      "BR-04 used-capacity floor",
+      "BR-05 role permissions",
+      "BR-06 effective time",
+      "Tenant isolation"
     ],
     "excluded": [
-      "账单与计费联动",
-      "配额续期策略",
-      "并发更新语义（证据不足，见 GAP-CONC-UPDATE）",
-      "前端交互"
+      "Billing and charging integration",
+      "Quota renewal policy",
+      "Concurrent update semantics (insufficient evidence; see GAP-CONC-UPDATE)",
+      "Frontend interaction"
     ]
   },
   "unsupported_uses": [
-    "不能用于评估数据迁移或计费准确性：本数据集不含相关规则。",
-    "不能用于判断并发场景是否正确：该语义尚无已批准证据。",
-    "不能用于性能或容量评估。"
+    "Must not be used to evaluate data migration or billing accuracy: this dataset contains no related rules.",
+    "Must not be used to determine whether concurrency scenarios are handled correctly: no approved evidence exists for this semantics.",
+    "Must not be used for performance or capacity evaluation."
   ],
   "business_model_refs": [
     "docs/cloud-quota-admin/business-model.md"
@@ -33,7 +33,7 @@
   ],
   "case_count": 8,
   "coverage": {
-    "universe_definition": "覆盖全集 = 已批准的 3 条业务规则（BR-04/05/06）+ 2 项权限边界（角色校验、跨租户隔离）+ 2 类状态异常（并发更新、部分失败回滚），共 7 个覆盖项。",
+    "universe_definition": "Coverage universe = 3 approved business rules (BR-04/05/06) + 2 permission boundaries (role validation, cross-tenant isolation) + 2 types of state anomalies (concurrent update, partial-failure rollback), for 7 coverage items in total.",
     "dimensions": [
       {
         "dimension": "business_rule",
@@ -48,7 +48,7 @@
         "covered": 1,
         "coverage_rate": 0.5,
         "uncovered": [
-          "跨租户管理员自我调整（无已批准依据）"
+          "Cross-tenant administrator self-adjustment (no approved basis)"
         ]
       },
       {
@@ -57,8 +57,8 @@
         "covered": 1,
         "coverage_rate": 0.5,
         "uncovered": [
-          "并发更新最终值语义（GAP-CONC-UPDATE）",
-          "部分失败回滚"
+          "Final-value semantics for concurrent updates (GAP-CONC-UPDATE)",
+          "Partial-failure rollback"
         ]
       }
     ]
@@ -66,12 +66,12 @@
   "quality_status": "candidate",
   "execution_status": "DESIGN_ONLY",
   "limitations": [
-    "全部用例 quality_status 均为 candidate：没有任何一条经过独立质量审查，因此不得升级状态。",
-    "全部用例 execution_status 均为 DESIGN_ONLY：没有任何真实运行证据。",
-    "并发语义缺乏已批准证据，QTA-008 登记 NAP-CONC-UPDATE 信息缺口。",
-    "判定契约由生成方编写，未经独立评审，共同方法偏差未被排除。"
+    "All cases have quality_status candidate: none has undergone independent quality review, so the status must not be upgraded.",
+    "All cases have execution_status DESIGN_ONLY: there is no real execution evidence.",
+    "Concurrency semantics lack approved evidence; QTA-008 records information gap NAP-CONC-UPDATE.",
+    "The grading contract was written by the generator and has not been independently reviewed; common-method bias has not been ruled out."
   ],
   "assumptions": [
-    "调用者角色与租户归属由测试夹具固定注入。"
+    "The caller role and tenant affiliation are injected as fixed values by the test fixture."
   ]
 }

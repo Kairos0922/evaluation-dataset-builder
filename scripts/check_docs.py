@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Check product documentation for structural and language contracts.
-
-This is a deterministic linter. It does not prove good writing.
-"""
 from __future__ import annotations
 
 import argparse
@@ -140,7 +136,9 @@ def check_host_neutrality(errors: list[str]) -> None:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description="Check documentation files for language, structure, links, duplication, and size budgets."
+    )
     parser.add_argument("--strict", action="store_true", help="also fail on passive voice")
     args = parser.parse_args(argv)
     errors: list[str] = []

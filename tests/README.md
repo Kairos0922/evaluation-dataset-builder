@@ -11,7 +11,9 @@ The tests cover offline contracts:
 - executable harness readiness R0 to R6;
 - trace isolation I1 to I5;
 - dataset schema, count, version, and coverage;
-- documentation links, budgets, counts, and generated blocks.
+- documentation links, budgets, counts, and generated blocks;
+- no Python comments or docstrings;
+- English-only code and JSON data.
 
 The tests do not call a model or a production service.
 
