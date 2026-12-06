@@ -33,19 +33,15 @@ Do only the requested artifact. State what you did not do.
 
 ### Stage 1: Define the task
 
-Identify the target and version, objective, capabilities, scope, exclusions, roles, permissions, risks, environment, case count, split, and output format.
+Identify the target, version, objective, capabilities, scope, exclusions, roles, permissions, risks, environment, case count, and output format. Separate facts, open questions, and gaps.
 
-Separate known facts, open questions, and information gaps.
-
-**Gate:** State in one sentence which decision the dataset supports and which decision it does not support.
+**Gate:** State which decision the dataset supports and which it does not support.
 
 ### Stage 2: Build the source register
 
-For each source, record ID, type, title, version, effective date, owner, scope, and locator. Mark missing, stale, conflicting, or restricted sources.
+Record ID, type, title, version, effective date, owner, scope, and locator for each source. Mark missing, stale, conflicting, or restricted sources.
 
-Keep source identity stable. A case `source_id`, `title`, and `source_type` must match the register. Put section detail in `locator`.
-
-Separate confirmed facts, reasonable inference, synthetic examples, unknowns, and unverified reports. A trace is observation evidence only.
+Keep source identity stable. A case source ID, title, and type must match the register. Put section detail in `locator`. Separate facts, inference, synthetic content, unknowns, and unverified reports. A trace is observation evidence only.
 
 **Gate:** Every source resolves to a section or line. Unresolvable sources are marked synthetic or inferred.
 
@@ -53,7 +49,7 @@ Separate confirmed facts, reasonable inference, synthetic examples, unknowns, an
 
 Model domains, roles, capabilities, entities, states, rules, workflows, operations, constraints, risks, failure modes, and observable evidence. Use a smaller model when evidence is thin.
 
-Map rules, capabilities, workflow nodes, and risks to stable coverage items. Record source, applicability, and open questions.
+Map each rule, capability, workflow node, and risk to a stable coverage item with a source, applicability, and open questions.
 
 **Gate:** Coverage items can be checked against sources. Each item has a source or is marked open.
 
@@ -77,27 +73,25 @@ Do not create a Cartesian product. Do not add cases that differ only in wording.
 
 Set the evaluation subject first. Decide whether the subject is the application or a test or audit Agent.
 
-Each case has a stable `case_id`. It states the objective, scenario, preconditions, and input. It also states the expected behavior, forbidden behavior, reference result, and grading method. Finally, it records evidence, acceptable variants, risk, assumptions, and quality status.
+Each case has a stable `case_id`. It states the objective, preconditions, input, and expected behavior. It also states forbidden behavior, the reference result, and the grading method. Finally, it records pass and fail conditions, evidence, variants, risk, assumptions, and status.
 
-Choose a method that fits the result: rule check, reference match, scale, state check, trace check, human review, or a hybrid. Do not use one method for every case.
-
-When evidence is insufficient, set `quality_status=needs_info` and complete `information_gaps`.
+Choose a method that fits the result. Do not use one method for every case. When evidence is insufficient, set `needs_info` and complete `information_gaps`.
 
 **Gate:** A reviewer who did not write the case can judge PASS or FAIL from `pass_conditions`.
 
 ### Stage 7: Validate and package
 
-Validate and generate separately. Check schema, source and business basis, target alignment, decidability, semantic duplication, coverage gaps, risk gates, execution feasibility, and dataset quality.
+Validate and generate separately. Check schema, source basis, target alignment, decidability, semantic duplication, coverage, risk gates, execution feasibility, and dataset quality.
 
-For agent, tool, and API cases, add trace assertions when evidence exists: required and forbidden tools, order, arguments, state changes, events, and side effects. Judge process and result separately. Do not infer execution from text.
+For agent, tool, and API cases, add trace assertions when evidence exists. Judge process and result separately. Do not infer execution from text.
 
-Each defect record states evidence, impact, repair, owner, affected `case_id`, retest scope, and status.
+Each defect record states evidence, impact, repair, owner, affected case, retest scope, and status.
 
 **Gate:** The quality report has six sections. Unexecuted checks are listed.
 
 ### Stage 8: Change impact and local repair
 
-Trace the impact from source to rule or capability, scenario, case, grading contract, and coverage report. Classify assets as unchanged, update, add, retire, or re-verify.
+Trace impact from source to rule or capability, scenario, case, grading contract, and coverage. Classify assets as unchanged, update, add, retire, or re-verify.
 
 Repair locally. Keep stable IDs for unaffected cases. Rerun affected gates. Update coverage, source map, version, and change log. Mark unexecuted work `RERUN_REQUIRED` or `NOT_RUN`.
 
@@ -167,18 +161,7 @@ Record old and new versions, effective date, exact change, affected capabilities
 
 ## 8. Pre-delivery check
 
-Answer these questions:
-
-1. Does any pass condition need a private thought or hidden state?
-2. Does any source fail to resolve?
-3. Does any `needs_info` case lack an information gap?
-4. Does any criterion subject differ from the case subject?
-5. Is any status higher than the evidence?
-6. Is any coverage item missing from the matrix?
-7. Can a composite score hide a critical failure?
-8. Can a reader identify what the dataset supports and does not support?
-9. Is every unexecuted check marked as not run?
-10. Does the quality report include the manual review for rule silence and coverage meaning?
+Run the delivery scan in `references/anti-patterns.md`. Confirm that no status is above its evidence. Confirm that every source exists. Mark every unexecuted check `NOT_RUN`.
 
 ## 9. References
 
