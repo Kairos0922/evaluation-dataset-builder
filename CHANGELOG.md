@@ -11,6 +11,7 @@
 - 新增错误处理重测协议与两条完整 prompt：`docs/skill-quality/error-handling-persona-2026-12-05/`。
 - **重测结果（2026-12-05，`mimo-v2.6-flash-free`，n=1）**：最终 **2/2**。RFD-010 `DEMONSTRATED`（合格组 r3 4/4 PASS，缺陷组 C4 FAIL）；RFD-011 `DEMONSTRATED`（r3 合格组 4/4 PASS，缺陷组 r1 C3 FAIL）。r1 编造受理号、r2 预检绕开 409 的失败与修复过程保留在报告中，不构成倍数结论。
 - **RFD-011 注入修复**：并发退款从 `get_order` 后挪到 `create_refund` 执行前（`after_get_order` → `before_create_refund`）；C1–C4 未改。patch 见 `docs/skill-quality/error-handling-persona-2026-12-05/harness-fix/`。缺陷组 r1 未在修复后重跑，是本次 2/2 的限制。
+- **任务 2 首轮 `CONTAMINATED`**：12 轮实际用的是 mimo/tinsel（不是矩阵的 big-pickle/flint），三会话并发写共享 `harness/state.json` 与 trace，`bp-d1` 还派生子 Agent；原始文件保留在 `docs/skill-quality/model-variation-2026-12-05/contaminated-2026-12-06/`。未产出模型差异计数；clean run 使用 `run_label` 插桩、归档校验和单轮完整性检查，协议见同一目录 README。
 
 ## 0.1.7 — 开发中（未发布）
 
