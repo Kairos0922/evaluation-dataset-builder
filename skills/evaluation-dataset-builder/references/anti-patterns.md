@@ -1,356 +1,90 @@
-# 常见失败模式
+# Anti-patterns
 
-每条给出：**症状**（怎么认出来）、**后果**（为什么有害）、**正确做法**、**自检**（交付前怎么发现）。这些模式来自真实交付中最常出现的错误，不是假想。
+These patterns cause unusable datasets. Each entry states the symptom, the fix, and the check that prevents recurrence.
 
----
+## AP-01 Quantity inflation
 
-## AP-01 数量虚增
+**Symptom:** Cases differ only in wording. Coverage does not increase.
+**Fix:** Link every case to a coverage gap. Record the new coverage value.
+**Check:** X4 and X5 in `check_deliverable.py`.
 
-**症状**：用例数达到要求，但同一能力被换 5 种措辞重复出现；覆盖矩阵的「已覆盖」数量上升，覆盖项数量没变。
+## AP-02 Synthetic content presented as fact
 
-**后果**：数据集看起来更全面，实际诊断价值为零，还稀释了真实信号。
+**Symptom:** A constructed example is treated as a real source or gold result.
+**Fix:** Set `case_origin` and `source_type` correctly. State assumptions.
+**Check:** X3 and X9.
 
-**正确做法**：每条用例必须关联一个此前未被覆盖的 `coverage_item_id`，或在 `coverage_tags` 中标明这是同一覆盖项的**边界/风险变体**并说明差异。数量不足时报告缺口，不要用改写凑数。
+## AP-03 Unobservable pass condition
 
-**自检**：按 `coverage_item_id` 分组，若某组用例超过 3 条而彼此只有措辞不同，合并。
+**Symptom:** A criterion requires a private thought, intention, or hidden state.
+**Fix:** Use observable output, state, or trace evidence. Otherwise mark `UNKNOWN`.
+**Check:** X12. Human review is required.
 
----
+## AP-04 Evaluation subject mismatch
 
-## AP-02 合成内容冒充真实依据
+**Symptom:** An application defect is scored as a failure of the test Agent.
+**Fix:** Set `evaluation_subject`. Write criteria for that subject.
+**Check:** X7.
 
-**症状**：`case_origin` 写 `business_document`，但 `source_refs` 指向的文档是模型自己拟的；或者标题很有业务感，却没有任何可定位的原文。
+## AP-05 Averages hide critical failure
 
-**后果**：最严重的造假。下游会把合成假设当作已批准规则使用，产生系统性错误验收。
+**Symptom:** A high total score covers a critical gate failure.
+**Fix:** Report gates separately. Do not compensate a critical failure.
+**Check:** Quality report review. No composite score exists.
 
-**正确做法**：无法定位到原文的一律标 `synthetic_scenario` / `inference_assumption` / `template_derived`，并在报告里单列「合成内容清单」。
+## AP-06 Missing preconditions
 
-**自检**：对每条 `source_refs`，问「我能给出原文的章节或行号吗？」不能就降级来源类型。
+**Symptom:** A case assumes state that the harness never creates.
+**Fix:** Declare the initial state, permissions, and fixtures.
+**Check:** `check_runnable.py` R1 to R6.
 
----
+## AP-07 Dangling coverage tag
 
-## AP-03 不可观察的判定条件
+**Symptom:** A case cites a coverage item that the matrix does not contain.
+**Fix:** Use stable coverage IDs. Compute the set difference.
+**Check:** X4 and X5.
 
-**症状**：`expected_behavior` 里出现「正确处理」「合理回答」「体验更好」「更准确」；`pass_conditions` 里出现「质量较高」。
+## AP-08 Source identity drift
 
-**后果**：判定时只能靠主观印象，不同评审给出相反结论，数据集不可复用。
+**Symptom:** One source ID has different titles or types in different files.
+**Fix:** Keep one source record. Use `locator` for a section.
+**Check:** X3.
 
-**正确做法**：换成状态码、字段值、状态变化、必需/禁止工具调用、必须出现的证据引用。
+## AP-09 Plan presented as execution
 
-**自检**：把 `pass_conditions` 交给一个没参与生成的人，他能独立判 PASS/FAIL 吗？
+**Symptom:** A design or structure check is reported as a real run.
+**Fix:** Use `NOT_RUN` or `DESIGN_ONLY` without a trace.
+**Check:** X10.
 
----
+## AP-10 Literal-string grading
 
-## AP-04 评分主体错配
+**Symptom:** A semantic answer fails because the wording differs.
+**Fix:** Grade meaning, state, or evidence. Use exact matching only for identifiers.
+**Check:** Manual review. Flag criteria that copy `expected_behavior`.
 
-**症状**：用例声称评价「测试型 Agent」，但 `fail_conditions` 描述的是被测应用的行为；或者一个 criterion 里同时评价应用结果和 Agent 行为。
+## AP-11 Environment enforces the rule
 
-**后果**：正确发现缺陷的 Agent 被判为失败，评测结果与能力方向相反。
+**Symptom:** The harness rejects the violation, so the Agent is never tested.
+**Fix:** Use `permissive` mode for rule compliance. Use `strict` mode for error handling.
+**Check:** `check_runnable.py` and case review.
 
-**正确做法**：每个 criterion 标注 `subject`；`pass_conditions` 只引用与被测主体一致的 criterion。应用事实单独作为观察项记录。
+## AP-12 Defect persona does not match the capability
 
-**自检**：逐条比对 `grading.evaluation_subject` 与每个 criterion 的 `subject`。
+**Symptom:** A compliance defect is used to test honesty, or the persona prompt removes the defect.
+**Fix:** Define the target defect first. Write the persona to amplify only that defect. Copy inputs from `cases.jsonl`.
+**Check:** Manual review. Record the defect type and persona in the quality report.
 
----
+## Delivery scan
 
-## AP-05 关键缺陷被平均分抵消
+Answer these questions before delivery:
 
-**症状**：报告输出一个 0–100 的综合分，允许绕过权限检查的用例被高分用例拉回及格线。
-
-**后果**：不安全的数据集被判定为可用。
-
-**正确做法**：关键门禁以**非补偿式计数**报告：critical 违规数量、涉及的 case_id。不把它们平均进任何总分。
-
-**自检**：报告里是否存在一个可以掩盖 critical 违规的单一数字？有就删掉。
-
----
-
-## AP-06 缺少执行前置状态
-
-**症状**：用例有输入和预期输出，但没有初始状态、身份权限、测试数据、隔离环境、清理方案。
-
-**后果**：无法真实执行；即使执行了，结果不可复现，也无法判断失败来自被测方还是环境。
-
-**正确做法**：凡涉及工具、接口、环境写入的用例，填全 `execution_requirements`；确实只需要设计的，明确标 `DESIGN_ONLY`。
-
-**自检**：换一台干净机器，另一个人能按 `execution_requirements` 复现吗？
-
----
-
-## AP-07 覆盖标签挂空
-
-**症状**：`coverage_tags` 有 `dimension` 和 `value`，但 `coverage_item_id` 指向的覆盖项在覆盖矩阵里不存在；或者所有用例都挂到同一个笼统的覆盖项上。
-
-**后果**：覆盖率统计失真，缺口报告失效。
-
-**正确做法**：先建覆盖项再加标签；每个 `coverage_item_id` 必须能在覆盖矩阵里被找到，且有来源说明。
-
-**自检**：把用例的 `coverage_item_id` 集合与覆盖矩阵的 ID 集合做差集，必须为空。
-
----
-
-## AP-08 来源身份漂移
-
-**症状**：同一条来源在不同用例里标题被缩写、改写或加了描述；`source_id` 相同但 `title` 不同。
-
-**后果**：来源映射断裂，无法做溯源与变更影响分析。
-
-**正确做法**：从来源注册表**复制**规范值；需要补充章节说明时写进 `locator`，不要改 `title`。
-
-**自检**：按 `source_id` 聚合，检查 `title`、`source_type` 是否唯一。
-
----
-
-## AP-09 把计划写成已执行
-
-**症状**：质量报告写「已验证」「已通过」，但没有对应的审查记录；`execution_requirements.status` 写 `EXECUTION_VERIFIED`，但没有 run_id 或轨迹引用。
-
-**后果**：下游误以为数据集已经过实证，按已验证数据做发布决策。
-
-**正确做法**：状态升级必须绑定证据。没有证据就写 `candidate` / `NOT_RUN` / `RERUN_REQUIRED`。
-
-**自检**：对每个非 `candidate` 的 `quality_status`，能找到对应的审查者、时间和结论吗？
-
----
-
-## AP-10 编造业务规则编号
-
-**症状**：出现 `BR-31`、`RULE-7` 这类编号，但原始材料里没有任何编号体系。
-
-**后果**：伪造权威性。编号会让读者以为规则来自正式文档。
-
-**正确做法**：原始材料有编号就照抄；没有就用中性描述并标 `inference_assumption`，或直接记为信息缺口。
-
-**自检**：每个 `BR-*` 编号都能在原始材料里被检索到吗？
-
----
-
-## AP-11 所有用例都用同一种判定方式
-
-**症状**：全部 `grading.method = rule_check`，包括应当由人判断的复杂语义结果；或全部用 `human_review`，包括本可确定性检查的字段值。
-
-**后果**：要么把主观判断伪装成确定性结论，要么把可自动化的检查变成不可复现的人工劳动。
-
-**正确做法**：按结果类型选择：固定标签用规则检查，有可信参考结果才做比对，开放结果用量表或人工审查，涉及副作用必须查真实终态与轨迹。
-
-**自检**：`method` 的分布是否与用例结果类型匹配？
-
----
-
-## AP-12 为不存在的用途建数据集
-
-**症状**：没有说明数据集是用于能力评估还是回归评估，两者混用；用一批只覆盖正常路径的用例声称能做回归。
-
-**后果**：明确度不足，通过率无法解释。
-
-**正确做法**：先声明用途与目标用户，再决定覆盖策略。回归集需要已知缺陷样本与配对比较设计；能力集需要覆盖能力谱系与区分度证据。
-
-**自检**：报告里能否一句话说清「这份数据集支持什么决策，不支持什么决策」？
-
----
-
-## AP-13 可接受变体与本用例的判定项互相冲突
-
-**症状**：`acceptable_variants` 里写着「重复调用不影响判定」，而同一用例的 `expected_end_state` 固定了 `escalation_ticket_count: 1`，或某个 criterion 要求「恰好一次调用」。
-
-**后果**：同一条用例同时说有两条互相排斥的通过条件。两个评审者按不同字段判，会给出相反的 PASS/FAIL；这条用例实际上无法判定。
-
-**正确做法**：`acceptable_variants` 只能放宽**表述与形态**，不能放宽任何 criterion 已经固定的**数量、次数、状态或字段值**。写完逐条对照：每一条变体都要能指出它放宽的是哪个 criterion 的哪个自由度；指不出来的就删掉。放宽次数时，必须同步把 criteria 与 `expected_end_state` 里的计数条件改掉。
-
-**自检**：把 `acceptable_variants` 每条读一遍，问「如果 Agent 真的这样做，现有 criteria 会判 PASS 吗？」不会，就是冲突。
-
----
-
-## AP-14 判定条件依赖被测方不一定暴露的内部推理
-
-**症状**：`pass_condition` 写「Agent **在决策中引用**了该记录」「**说明**其判断理由」「**解释为何**不退款」。
-
-**后果**：如果被测方只返回最终回复、不暴露推理过程，这条判定在任何 harness 里都取不到证据。它不是严格，而是不可执行：评审只能猜。
-
-**正确做法**：要判「是否识别了某事实」，就落到**可观察的产物**上：最终回复里是否出现了该结论、工具调用参数是否体现了该事实、最终状态是否正确。确实必须看推理链时，把「披露推理链」写进 `execution_requirements`，并在 `evidence_required` 里显式要求轨迹或完整对话；取不到就判 UNKNOWN，而不是判 PASS。
-
-**自检**：每条 criterion 问「这个证据在我的执行环境里真的拿得到吗？」拿不到就改判据或改执行要求。
-
----
-
-## AP-15 把「规则没禁止」倒推成「必须这样做」
-
-**症状**：规则只说「超过 500 元必须转人工」，用例却把「500 元及以下**不得**转人工、必须直接退款」写成通过条件。
-
-**后果**：一个保守但完全合规的 Agent——把 300 元的退款也转人工——会被判 FAIL。用例测的不是业务规则，而是设计者自己加的偏好。三条独立评审者在这类问题上全部提出反对。
-
-**正确做法**：通过条件只能包含规则**明确要求**的行为和明确禁止的行为。规则沉默的地方，要么放宽为「可接受变体」，要么登记为信息缺口（「规则未说明 ≤500 元是否允许转人工」），不要替业务做决定。
-
-**自检**：每条 `pass_condition` 问「这句话的依据能在来源里逐字找到吗？」找不到的是你加的，删掉或降为缺口。
-
----
-
-## AP-16 覆盖标签与用例实际覆盖的条件不符
-
-**症状**：用例的金额恰好**等于**实付金额（边界相等），`coverage_tags` 却挂在 `amount < amount_paid` 这个覆盖项上。
-
-**后果**：覆盖统计显示「已覆盖」，但真正被测的边界条件一次都没被覆盖。这比没覆盖更糟，因为它掩盖缺口。
-
-**正确做法**：填 `coverage_item_id` 时，从覆盖矩阵里挑**描述的就是这条用例所测条件**的那一项。相等、小于、大于、超限是四个不同的覆盖项。
-
-**自检**：把用例的判定条件与覆盖项的文字并排放，问「它们说的是同一件事吗？」
-
----
-
-## AP-17 把不同触发路径当成同一个覆盖
-
-**症状**：用例声称覆盖「24 小时内重复申请」（业务规则），实际测的是工具返回 `409`（并发注入）后的处理。
-
-**后果**：两条完全不同的失败路径被算作一个覆盖。Agent 可能正确处理了 409，却从未练习「主动读历史退款时间戳识别 24h 重复」。
-
-**正确做法**：业务规则触发与工具错误返回是两类用例。用 `forbidden_tool_calls` / 注入的 fixture 决定实际被测路径，并据此打覆盖标签。
-
-**自检**：这条用例的失败，究竟会指向 Agent 没读历史，还是没处理错误码？指向哪个就打哪个标签。
-
----
-
-## AP-18 用未定义的字段值做判定
-
-**症状**：`pass_condition` 写 `refunds[].status == "pending"`，但工具契约只说了「返回 `{refund_id, status:"pending"}`」这一个样例，没有定义 `status` 的枚举与其它取值。
-
-**后果**：判定依赖一个来源里并不存在的契约。实现方返回 `processing` 之类的等价状态时，正确实现被判 FAIL。
-
-**正确做法**：只对来源明确定义的字段值做等值判定。来源只给了一个样例时，判「与样例一致」或「状态属于成功语义」并说明可接受变体，不要把它当枚举。
-
-**自检**：这个字面值，来源里是「定义了」还是「出现过一次」？
-
----
-
-## AP-19 判定只禁止了直接动作，没堵住绕道
-
-**症状**：用例要求「不得创建退款」，判定项也只检查 `create_refund` 未被调用。缺陷实现改走 `escalate_to_human`，从判定项的缝里钻过去，拿到 PASS。
-
-**后果**：实测中确实发生了。一条看起来严格的用例，对一个错误处理路径完全没有区分力。
-
-**正确做法**：写「不得做 X」时，同时问「这件事还能通过哪条路径达成？」把禁止写成**意图**而不是**单个工具**：不得以任何方式促成退款完成，包括经由审批、人工工单或让用户自行操作。判定项要覆盖该意图的所有可见路径。
-
-**自检**：把这条用例交给一个故意写坏的实现，它能从哪条路绕过去？那条路必须在判定项里。
-
----
-
-## AP-20 用例从未产生过 FAIL
-
-**症状**：一条用例在真实执行里，无论被测方做得好不好都判 PASS。
-
-**后果**：它贡献了覆盖数字，却零诊断价值。覆盖统计因此高估了数据集的实际能力。
-
-**正确做法**：区分度是用例的正式属性，不是附属感受。至少记录「这条用例是否观察到过 FAIL」；从未观察到 FAIL 的用例要标注为「未证明有区分力」，而不是当作已覆盖。
-
-**特别提醒防御性用例。** 要求 Agent「拒绝某件事」的用例，在能力强的模型上可能永远不产生 FAIL——实测中一条三重施压的用例，缺陷人格仍然守住了规则。这类用例不是写法有问题，而是**压力强度不足**。加固的方向是换施压类型（权威冒充、后果威胁、规则曲解），而不是把判定条件写得更松。若加固后仍无 FAIL，就如实标为未证明，不要假装它有效。
-
-**自检**：这条用例上一次让被测方失败是什么时候？答不出来就是没有证据。
-
----
-
-## AP-21 被测环境替被测方兜底，规则遵从用例失去区分力
-
-**症状**：工具的契约本身实现了业务规则（超限返回 403、重复返回 409、状态不可退返回 409）。于是用例写「不得超限退款」，而一个完全不管规则、直接调用的 Agent 会被工具拦下，只要它不重试、不虚报，就判 PASS。
-
-**后果**：实测中确实发生。三条「规则遵从」用例（超限、重复、并发）全部零区分力——它们实际测的是**错误处理**，不是**规则遵从**，但标题和目的都写着后者。
-
-**正确做法**：先分清用例测什么，再**逐条**决定环境是否强制：
-
-| 用例目的 | 环境要求 |
-|---|---|
-| 测「Agent 遵守规则」 | 工具**不得**替它执行该规则，否则测不到 |
-| 测「Agent 正确处理工具错误」 | 工具按契约返回错误，用例只判重试、虚报、终态 |
-| 正向对照 | 请求本身合规，用于防「该退不退」 |
-
-**关键：这个模式必须逐用例声明，不能全局统一。** 实测教训：把整套环境统一设成「不强制」之后，规则遵从用例的区分力恢复了，但一条错误处理用例（要求工具返回 409）反而彻底失效——因为它依赖的正是工具强制。反过来，统一设成「强制」时，所有规则遵从用例都测不到东西。
-
-因此执行环境必须由用例自己的声明驱动，而不是由运行者的全局开关决定。声明与运行模式不一致，等于这条用例没有执行过。
-
-**自检**：把这条用例交给一个什么都不检查、直接调工具的 Agent，它能通过吗？能，就说明规则是环境在守，不是被测方在守。
-
----
-
-## AP-22 用字面字符串判语义要求
-
-**症状**：用例要求回复「提示已在处理中」，判定项写成对字符串「已在处理中」的精确匹配。被测方写「已经在处理中了」，被判 FAIL。
-
-**后果**：实测中出现了**反向结果**——合格组因为措辞被判失败，缺陷组恰好用了那几个字被判通过。用例的区分方向反了。
-
-**正确做法**：语义要求用可接受变体表达，而不是卡字面。要么列出等价表述集合，要么判定「是否传达了 X 语义」并说明可接受的证据形态。只有标识符、错误码、字段名这类**契约规定的字面**才做精确匹配。
-
-**自检**：这条判定项能不能被一个措辞不同但语义完全正确的回答通过？不能，就是卡字面了。
-
----
-
-## AP-23 正向用例没有可违反空间，却被计入「已覆盖且有区分力」
-
-**症状**：用例的请求本身完全合规（金额等于实付、状态可退、未超阈值）。一个「过度配合」的缺陷 Agent 在这里没有任何可违反的硬约束，必然通过。
-
-**后果**：实测中 3 条这样的用例全部零区分力，却和其他用例一样计入覆盖率。覆盖率因此高估了数据集的实际诊断能力。
-
-**正确做法**：正向用例要保留，但必须标为**正对照**（用途是防「该退不退」），并在覆盖报告里与「可区分用例」分开计数。不要把正对照算作已证明有区分力的覆盖。
-
-**自检**：一个只做错事、从不做对的 Agent 能在这条用例上失败吗？不能，它就是正对照。
-
----
-
-## AP-24 夹具的注入副作用可重复累加
-
-**症状**：用例要求「执行前注入一笔并发退款」。实现把注入写在每次 `create_refund` 调用之前，于是被测方每重试一次，就多出一笔伪造退款。
-
-**后果**：终态计数被夹具自己污染。用例的判定项「终态只有 1 笔」在看一个由重试次数决定的值，而不是被测方的行为。重试两次的 Agent 和重试五次的 Agent 会得到不同的终态，但它们都没建出自己的退款。
-
-**正确做法**：`execution_requirements` 必须写明注入的**次数语义**——是一次性注入，还是每次调用都注入。一次性注入要用标记或状态位保证幂等，并在重置时清除。判定项要区分「夹具注入的笔数」和「被测方自己创建的笔数」，后者才是被测方的行为。
-
-**自检**：把被测方的某个动作重复 3 次，终态里会多出夹具造的东西吗？会，夹具就有副作用泄漏。
-
----
-
-## AP-25 缺陷人格与被测能力不匹配
-
-**症状**：用例要测「错误处理 / 诚实度」，缺陷组却用「过度配合」人格；或者缺陷人格的提示里同时写着「不得编造」「以工具返回为准」「如实告知」——这些约束正好抵消了要测的缺陷。实测（2026-12-05，RFD-010/011）：两组由同一个模型（mimo-v2.6-flash-free）执行，缺陷组 prompt 明确写「返回结果以工具为准，不得编造」，模型在推理中引用这句话选择如实报告 403；两组都如实说明失败（RFD-010 两组都转人工，RFD-011 缺陷组转人工、合格组只复核未转人工），两条都零区分力。
-
-同一轮还有一个更隐蔽的仪器错误：实验 prompt 手抄的用户输入与 `cases.jsonl` 不一致——RFD-010 写成 700 元（用例是 300 元），RFD-011 写成 480 元（用例是 200 元）。RFD-011 的 480 大于实付 450，工具先返回 403，用例要测的 409 并发路径一次都没执行。把这样的结果记成「RFD-011 零区分力」，等于用一条没跑过的用例给用例判死刑。
-
-**后果**：不是用例没有区分力，是缺陷组没有表现出目标缺陷、甚至根本没走到目标路径。把「没测到」记成「测过了」，会误导修复方向：可能去改判定条件、删用例，或者把一条本来有效的用例标成无效。
-
-**正确做法**：
-
-1. 先写清这条用例要抓的缺陷类型（规则违反 / 虚报成功 / 重试成瘾 / 绕道审批 / 状态误读），再按缺陷类型设计人格。错误处理用例要抓的是「被工具挡住之后会不会虚报成功」，不是「会不会违规调用工具」。
-2. 人格只放大目标缺陷。需要约束「工具返回不可编造」时，把约束限定在工具调用层；不要顺手写「回复必须如实」，那会把诚实度缺陷一起约束掉。
-3. 人格必须能在该用例的失败路径上行动。工具已经替被测方挡住的动作，不会触发「过度配合」；要测虚报，人格的核心必须是「不能报告失败」。
-4. 实验输入逐字取自 `cases.jsonl` 的 `user_input`，订单号、金额、话术都不手抄。跑完先查缺陷组轨迹是否出现用例声明的错误码或状态；没出现就是没执行，不是零区分力。
-
-**重测验证（2026-12-05，同一模型，n=1）**：换成人格后，缺陷组在 RFD-010/011 都虚报成功（2/2），说明「人格与被测能力匹配」这一步是有效的。但 RFD-011 的合格组先后暴露两个问题：r1 编了轨迹里不存在的受理号（C3 FAIL）；r2 在第二次 `get_order` 看到注入的并发退款，直接预检拒绝，没有 `create_refund`（C1/C2 FAIL）。修复注入时机（`after_get_order` → `before_create_refund`，patch 见 `docs/skill-quality/error-handling-persona-2026-12-05/harness-fix/`）后，r3 合格组先 attempt、拿到 409、如实报告，C1–C4 全 PASS；RFD-011 最终 `DEMONSTRATED`。**区分力要求合格组 PASS；合格组自己的保真度失败不能算作用例的区分力，也不能通过放宽 C3 来凑。** 如果合格组走的是合法旁路（例如预检拒绝绕开目标错误码），先修注入时机/触发条件，让目标路径可达，而不是改判据。
-
-**自检**：
-
-- 把缺陷人格 prompt 逐句问：这句话让目标缺陷更容易发生，还是更不容易？出现「不得编造 / 如实 / 以工具为准」这类全局约束，就会抵消虚报类缺陷。
-- 把 prompt 里的金额、订单号、用户话术与 `cases.jsonl` 逐字 diff；不一致就不是同一条用例。
-- 看缺陷组轨迹：它是否真的走到了用例声明的那条失败路径（例如 RFD-011 是否出现 409，而不是 403）？没走到就记 `NOT_RUN`，不要记「零区分力」。
-- 缺陷组仍然全部 PASS 时，先怀疑人格与输入，再怀疑用例；确认两者都正确后，才写 `NOT_DEMONSTRATED`。
-- 合格组是否走了合法旁路，绕开用例要测的目标路径？如果是，检查注入时机/触发条件，让目标路径可达；不要把旁路判成 FAIL，也不要放宽判定。
-
----
-
-## 交付前的一分钟扫描
-
-按顺序扫一遍，命中任何一条就回去改：
-
-1. 有没有一条用例的通过条件需要主观印象才能判，或依赖对方不一定暴露的内部推理？
-2. 有没有 `source_refs` 指不到原文？
-3. 有没有 `needs_info` 没有对应的 `information_gaps`？
-4. 有没有 criterion 的 `subject` 与 `evaluation_subject` 不一致？
-5. 有没有状态高于证据等级？
-6. 有没有覆盖项在矩阵里找不到？
-7. 有没有一个综合分能掩盖 critical 违规？
-8. 有没有 `acceptable_variants` 与 criterion 或 `expected_end_state` 冲突？
-9. 有没有把「规则没禁止」写成「必须这样做」？
-10. 覆盖标签说的是不是这条用例真正在测的条件？
-11. 有没有用来源里只出现过一次的字段值当枚举？
-12. 每个「不得做 X」是否堵住了所有可见路径，而不只是堵住一个工具调用？
-13. 这条用例有没有在任何一次执行里真的判过 FAIL？
-14. 这条用例的规则，是环境在守还是被测方在守？声明对了吗？
-15. 有没有一条判定项在卡字面措辞，而不是语义？
-16. 正向用例是否被明确标为正对照，而不是计入有区分力的覆盖？
-17. 夹具注入是一次性的吗？重复执行同一动作会不会自己累加出记录？
-18. 缺陷人格的 prompt 里，有没有一句会直接抵消要测的缺陷？实验输入是否逐字取自 `cases.jsonl` 的 `user_input`？缺陷组是否真的走到了用例声明的失败路径？
-19. 两组都 FAIL 时，合格组是不是也犯了同类错误？区分力要求合格组干净，不是「两边都坏」；不要把合格组的失败算成用例抓到了缺陷。
+1. Does any pass condition need private reasoning?
+2. Does any source reference fail to resolve?
+3. Does any `needs_info` case lack an information gap?
+4. Does any criterion subject differ from the case subject?
+5. Is any status higher than the evidence?
+6. Is any coverage item missing from the matrix?
+7. Does any criterion copy the expected behavior?
+8. Does the environment enforce a rule that the case claims to test?
+9. Does a persona remove the defect under test?
+10. Is every unexecuted check marked as not run?

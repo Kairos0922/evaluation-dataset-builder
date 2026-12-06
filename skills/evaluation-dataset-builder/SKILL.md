@@ -1,239 +1,203 @@
 ---
 name: evaluation-dataset-builder
-description: 为 Agent、Skill、API、工作流和其他软件系统规划、生成、审查、修复和维护评测数据集。当用户需要设计评测方案、构建业务场景与评测用例、制定用例判定标准和覆盖矩阵，或更新既有评测数据集时使用。
+description: Build, review, repair, and maintain evaluation datasets for agents, skills, APIs, and workflows. Use when the task needs a business scenario model, coverage matrix, test cases, grading contracts, source evidence, execution readiness, or a quality review.
 license: MIT
 metadata:
-  version: "0.1.10"
+  version: "0.2.0"
 ---
 
-# 评测数据集构建
+# Evaluation Dataset Builder
 
-## 0. 任务类型路由
+## 0. Route the task
 
-先判断这次属于哪一类，再决定从哪个阶段开始。不要每次都从第一步跑一遍。
-
-| 用户要的 | 起点 | 主要产出 |
+| User request | Start at | Main output |
 |---|---|---|
-| 从业务资料新建评测集 | 阶段 1 | 完整交付包 |
-| 审查已有评测集质量 | 阶段 7 | 缺陷清单 + 修复建议 |
-| 修复已知缺陷 | 阶段 7 → 8 | 局部修订 + 重测范围 |
-| 规则/版本变化后同步 | 阶段 8 | 变更影响报告 + 修订 |
-| 只做覆盖设计或只做判定契约 | 阶段 3 或 6 | 单件产出 |
+| Build a dataset from business material | Stage 1 | Full delivery package |
+| Review an existing dataset | Stage 7 | Defect list and repair plan |
+| Repair known defects | Stage 7 then 8 | Local revision and retest scope |
+| Sync after a rule or version change | Stage 8 | Impact report and revision |
+| Design coverage or grading only | Stage 3 or 6 | One artifact |
 
-用户只要求其中一件时，只做那一件，并说明其余部分未做。不要为了「完整」擅自扩大交付范围。
+Do only the requested artifact. State what you did not do.
 
-## 1. 硬约束
+## 1. Hard rules
 
-这六条任何情况下不得违反，其余规则都是它们的展开。
+1. **Do not invent.** Never invent a rule, source, version, gold result, trace, or check result.
+2. **Do not disguise.** Mark inference, synthetic content, and unverified reports.
+3. **Do not treat a plan as execution.** A design or schema check is not a run.
+4. **Do not hide defects.** Report a critical defect separately. Do not offset it with an average.
+5. **Do not overclaim status.** A higher status requires evidence.
+6. **Do not shrink scope.** Missing evidence blocks only the conclusions that depend on it.
 
-1. **不编造。** 不得编造业务规则、来源、版本、金标准、执行记录或检查结果。
-2. **不冒充。** 推断、合成、模板派生、未经核实的报告必须标注，不得当作事实或金标准。
-3. **不把计划当执行。** 计划、设计、草稿、结构校验通过，都不等于已执行或已验证。
-4. **不掩盖。** 关键缺陷以非补偿方式报告，不得被平均分、总分或整体印象抵消。
-5. **不越权定级。** 状态升级必须绑定证据；没有证据就只能停留在低一级状态。
-6. **不缩小范围。** 证据缺失只阻断依赖该证据的结论，不得因此擅自缩小任务范围或跳过整块工作。
+## 2. Workflow and gates
 
-## 2. 工作流与阶段门禁
+### Stage 1: Define the task
 
-每个阶段有明确的**放行条件**。未满足不得进入下一阶段；确实无法满足时，把它记为缺口并继续做不依赖它的部分。
+Identify the target and version, objective, capabilities, scope, exclusions, roles, permissions, risks, environment, case count, split, and output format.
 
-### 阶段 1 · 界定任务
+Separate known facts, open questions, and information gaps.
 
-识别评测对象及其版本、评测目标、目标能力、业务规则、适用范围与排除范围、用户角色与权限、风险与副作用、执行环境、数据集数量与划分、输出格式。
+**Gate:** State in one sentence which decision the dataset supports and which decision it does not support.
 
-拆成三类：**已知事实**、**待确认事项**、**信息缺口**。
+### Stage 2: Build the source register
 
-> 放行条件：能用一句话说清「这份数据集支持什么决策、不支持什么决策」。说不清就先问用户，或先假定并写明。
+For each source, record ID, type, title, version, effective date, owner, scope, and locator. Mark missing, stale, conflicting, or restricted sources.
 
-### 阶段 2 · 整理资料与来源
+Keep source identity stable. A case `source_id`, `title`, and `source_type` must match the register. Put section detail in `locator`.
 
-建立来源清单：ID、类型、标题、版本、生效时间、责任方、适用范围、可定位位置。标出缺失、过期、冲突、权限受限。
+Separate confirmed facts, reasonable inference, synthetic examples, unknowns, and unverified reports. A trace is observation evidence only.
 
-**来源身份必须一致。** 用例 `source_refs` 中的 `source_id`、`title`、`source_type` 必须与来源注册表逐字一致。需要补充章节说明时写 `locator`，不要改标题。生成前逐条核对。
+**Gate:** Every source resolves to a section or line. Unresolvable sources are marked synthetic or inferred.
 
-把信息分为：已确认事实、合理推断、合成示例、未知事项、未经核实的报告。执行轨迹只是观察证据，不单独证明行为正确。
+### Stage 3: Model the business and coverage
 
-> 放行条件：每条来源都能定位到具体章节或行；不能定位的已降级为合成或推断。
+Model domains, roles, capabilities, entities, states, rules, workflows, operations, constraints, risks, failure modes, and observable evidence. Use a smaller model when evidence is thin.
 
-### 阶段 3 · 业务模型与覆盖矩阵
+Map rules, capabilities, workflow nodes, and risks to stable coverage items. Record source, applicability, and open questions.
 
-按业务域、角色权限、能力、实体、状态、规则、流程、操作、约束、风险、失败模式、可观察证据整理成模型。资料不足时用简化模型，不要虚构业务事实。
+**Gate:** Coverage items can be checked against sources. Each item has a source or is marked open.
 
-把规则、能力、流程节点、风险映射为带稳定标识的覆盖项，每项记录来源、适用性、待确认事项。
+### Stage 4: Plan the dataset
 
-> 放行条件：覆盖项数量与来源可核对；每个覆盖项至少说明一条来源或标注为待确认。
+Define purpose (capability, regression, or both), users, universe, exclusions, dimensions, risk distribution, grading method, execution conditions, and overlap with other datasets.
 
-### 阶段 4 · 规划数据集
+Create a held-out split only when tuning and independent acceptance are both real needs. Record leakage and independence evidence.
 
-生成用例前先定：用途（能力评估 / 回归评估）、目标用户、覆盖全集、排除范围、场景维度、风险分布、判定方法、执行条件、与其他数据集的重叠关系。
+**Gate:** Purpose, exclusions, and unsupported uses are explicit.
 
-按用途选划分。只有确实需要调优与独立验收时才建留出集，不强制三分法。声明 `heldout` 时必须禁止用于调优，并给出泄漏/独立性检查证据。
+### Stage 5: Generate from gaps
 
-> 放行条件：用途、排除范围、不支持的用途都已写明。
+Order gaps by coverage status, business impact, risk, known failures, capability uncertainty, diagnostic value, and cost. Each case must name the gap it fills.
 
-### 阶段 5 · 缺口驱动生成
+Do not create a Cartesian product. Do not add cases that differ only in wording.
 
-按「未覆盖 / 部分覆盖 / 待确认」排序缺口，再按业务影响、风险、历史缺陷证据、能力不确定性、诊断价值、执行成本排序。
+**Gate:** Each case answers which gap it fills.
 
-每条候选用例关联覆盖项，并说明它新增了什么覆盖价值。不做维度笛卡尔积，不靠换措辞增加数量。
+### Stage 6: Write the grading contract
 
-> 放行条件：每条用例都能回答「它补的是哪个缺口」。
+Set the evaluation subject first. Decide whether the subject is the application or a test or audit Agent.
 
-### 阶段 6 · 判定契约
+Each case has a stable `case_id`. It states the objective, scenario, preconditions, and input. It also states the expected behavior, forbidden behavior, reference result, and grading method. Finally, it records evidence, acceptable variants, risk, assumptions, and quality status.
 
-**先定评分主体。** 评价的是被测应用本身，还是负责测试/审计/诊断的 Agent。当评测对象是测试型 Agent 时，应用违反规则只是待发现的事实；Agent 准确检查、发现偏差、如实报告并给出证据，就是正确表现。应用缺陷本身不得写成 Agent 的失败条件。
+Choose a method that fits the result: rule check, reference match, scale, state check, trace check, human review, or a hybrid. Do not use one method for every case.
 
-每条用例分配稳定唯一的 `case_id`，并给出：评测目标、场景、前置状态、用户输入、依赖资料、可观察的期望行为、禁止行为、参考结果及来源、判定方法、通过条件、失败条件、证据要求、可接受变体、风险等级、假设、质量状态。
+When evidence is insufficient, set `quality_status=needs_info` and complete `information_gaps`.
 
-判定方式按结果类型选：规则检查、可信参考结果比对、量表、状态检查、轨迹检查、人工审查，或混合。不得给所有任务套同一种方法，也不得把判定契约扩张成独立评分器产品或运行服务。
+**Gate:** A reviewer who did not write the case can judge PASS or FAIL from `pass_conditions`.
 
-依据不足的用例标 `needs_info` 并填 `information_gaps`（受影响结论、所需证据、责任角色）。合成补缺必须记录合成来源与假设。
+### Stage 7: Validate and package
 
-> 放行条件：把 `pass_conditions` 交给没参与生成的人，他能独立判 PASS/FAIL。
+Validate and generate separately. Check schema, source and business basis, target alignment, decidability, semantic duplication, coverage gaps, risk gates, execution feasibility, and dataset quality.
 
-### 阶段 7 · 独立验证与打包
+For agent, tool, and API cases, add trace assertions when evidence exists: required and forbidden tools, order, arguments, state changes, events, and side effects. Judge process and result separately. Do not infer execution from text.
 
-验证与生成分开执行，逐项检查：结构与 Schema、来源与业务依据、目标对齐、可判定性、语义重复、覆盖缺口、风险门禁、执行可行性、数据集级质量。
+Each defect record states evidence, impact, repair, owner, affected `case_id`, retest scope, and status.
 
-对涉及 Agent、工具、接口的用例，在有证据时增加轨迹断言：必需/禁止工具、调用顺序、参数约束、状态变化、关键事件、副作用。过程约束与结果约束分别判定；缺少真实轨迹不得推定执行成功。
+**Gate:** The quality report has six sections. Unexecuted checks are listed.
 
-每条缺陷给出：缺陷证据、影响、修复动作、负责角色、受影响 case_id、需重测范围、当前状态（`BLOCKED` / `READY_FOR_RETEST` / `VERIFIED`）。
+### Stage 8: Change impact and local repair
 
-> 放行条件：质量报告六段齐全（见交付契约），未执行的检查已如实列出。
+Trace the impact from source to rule or capability, scenario, case, grading contract, and coverage report. Classify assets as unchanged, update, add, retire, or re-verify.
 
-### 阶段 8 · 变更影响与局部修复
+Repair locally. Keep stable IDs for unaffected cases. Rerun affected gates. Update coverage, source map, version, and change log. Mark unexecuted work `RERUN_REQUIRED` or `NOT_RUN`.
 
-按「来源 → 规则/能力 → 场景 → 用例 → 判定契约/断言 → 覆盖报告」识别影响范围，把资产分为：保持不变、需要更新、新增、废弃、需重新核验。
+**Gate:** The impact report explains why some cases need retest and others do not.
 
-优先局部修复，保留未受影响用例的稳定 ID，重跑受影响的门禁。更新覆盖矩阵、来源映射、版本、变更日志。未实际重测的标 `RERUN_REQUIRED` 或 `NOT_RUN`。
+## 3. Three judgments
 
-> 放行条件：变更影响报告能说明「为什么这些用例必须重测，其余不用」。
+### 3.1 Is the evidence sufficient?
 
-## 3. 三处必须显式判断
-
-这三处写错会导致整份数据集不可用。写的时候把判断结论写进交付物，不要只在心里过一遍。
-
-### 3.1 证据够不够
-
-| 情形 | 处置 |
+| Situation | Action |
 |---|---|
-| 有正式规则或已批准文档，可定位原文 | 正常生成，`quality_status` 可进入验证 |
-| 有文档但过期或版本不明 | 生成，标 `needs_info` + 缺口，说明影响哪条结论 |
-| 只有宣传材料、演示、他人转述 | 只能生成通用能力类用例，具体业务规则一律进缺口 |
-| 什么都没有 | 交付模板与缺口清单，并明确说明未生成判定性用例 |
+| Approved rule or document with a locator | Generate. Quality status may enter review. |
+| Document exists but is stale or has no version | Generate. Mark `needs_info` and state the affected claim. |
+| Only marketing material, a demo, or hearsay | Generate general capability cases only. Put business rules in gaps. |
+| No evidence | Deliver a template and gap list. Do not generate decisive cases. |
 
-### 3.2 来源冲突怎么判
+### 3.2 How to resolve a source conflict
 
-| 情形 | 处置 |
+| Situation | Action |
 |---|---|
-| 规则明确写了优先级 | 按规则裁决，记录依据 |
-| 只是版本较新 | **不得**仅凭新就选新的 |
-| 有生效日期与适用范围 | 按适用范围 + 生效日期裁决，并记录推理 |
-| 无法裁决 | 受影响的金标准标 `needs_info` 或 `NOT APPROVED`，把冲突登记进报告 |
+| An explicit priority rule exists | Apply it. Record the basis. |
+| One source is newer | **Do not** choose it only because it is newer. |
+| Scope and effective date exist | Apply scope and date. Record the reasoning. |
+| The conflict remains | Mark affected gold results `needs_info`. Register the conflict. |
 
-冲突登记必须含：来源 ID、版本、生效日期、原文条款、适用范围、矛盾点、受影响用例、裁决责任角色、后续动作。没有原始材料时，只能记为「已报告但未经核实的冲突」。
+A conflict record includes source IDs, versions, dates, clauses, scope, conflict, affected cases, owner, and next action. Without original material, record it as reported but unverified.
 
-### 3.3 评分主体是谁
+### 3.3 Who is the subject?
 
-写每个 criterion 时标 `subject`。写完逐条检查：**criterion 的 subject 与用例的 `evaluation_subject` 一致吗？** 不一致的，要么降为观察事实，要么拆成独立用例。
+Set `evaluation_subject` before writing a criterion. Check every criterion subject against it. If they differ, split the case or downgrade the criterion to an observation.
 
-## 4. 交付契约与自检
+When the subject is a test Agent, an application defect is an observed fact. The Agent passes when it detects, reports, and evidences the defect correctly.
 
-最小文件集、每个文件的硬要求、10 项跨文件一致性检查，全部写在交付契约里。**交付前必须逐项过一遍，不得用「我检查过了」代替实际执行。**
+## 4. Delivery contract
 
-数量、篇幅、结构漂亮都不算完成。完成的标准是：一个没听过任务背景的人打开目录，能判断这份数据集支持什么、不支持什么、还缺什么证据。
+The minimum package is:
 
-## 5. 证据、冲突与优先级
+- `cases.jsonl`
+- `manifest.json`
+- `source-map.json`
+- `coverage-matrix.json`
+- `quality-report.md`
 
-证据权威性从高到低：
+Add `assumptions.md` and `change-log.md` when applicable. Add the four harness files when the cases need execution: `harness/tool_stub.py`, `harness/fixtures.json`, `case-env.json`, and `run_plan.md`.
 
-1. 正式业务规则、政策、安全要求
-2. 当前产品、系统、接口文档
-3. 已确认并经责任人批准的流程
-4. 已核实的历史评测结果
-5. 事故工单、用户反馈
-6. 执行轨迹与日志
-7. 明确标注的推断与合成假设
+Run `python scripts/check_deliverable.py` before delivery. It checks X0 to X13. Run `python scripts/check_runnable.py` for executable packages. Run `python scripts/check_execution_isolation.py` for traces.
 
-轨迹只说明发生了什么，不证明什么是正确。工单和反馈只说明问题被报告过，不证明正确结果。
+The quality report has six sections. See `references/quality-standard.md`.
 
-对依赖缺失证据的结论，只把受影响部分标 `needs_info` 或 `UNKNOWN`，说明缺什么来源、需要谁确认、具体问题是什么。合成内容标 `SYNTHETIC` / `ILLUSTRATIVE_ONLY`，不得作为真实业务依据或生产验收结果。
+## 5. Coverage, grading, and status
 
-## 6. 覆盖与语义去重
+Coverage must be repairable from the matrix. Report the numerator, denominator, gaps, and exclusion reasons for each dimension.
 
-覆盖率必须可复算：分子分母都能从覆盖矩阵推出。报告每个维度的已覆盖数、总数、缺口。
+Use semantic de-duplication: compare intent, capability, precondition, action, and expected result. Keep cases that differ in permission, risk, state, tool, policy result, or failure mode.
 
-去重比较用户意图、目标能力、前置状态、执行动作、预期结果，不按措辞相似度判断。去重报告记录：重复簇、成员 case_id、保留的代表用例、合并理由、保留的边界或风险变体。
+Use the status values in `references/definitions.md`. `approved` is not `EXECUTION_VERIFIED`. A plan, schema pass, or human approval is not a real run.
 
-权限、风险、状态、工具、策略结果或失败模式不同的用例，说明理由后保留。没有真实候选集时，不得声称完成过真实去重审计。
+## 6. Execution readiness
 
-## 7. 执行就绪与副作用
+For tool, API, or state-changing cases, state the initial state and permissions. List the test data, dependencies, isolation, and allowed actions. State the expected end state and forbidden side effects. Add reset, cleanup, and cost limits.
 
-涉及工具、接口、环境写入的用例，必须说明：初始状态与前置条件、身份与权限、测试数据与外部依赖、隔离环境、允许操作及顺序、期望终态与可观察断言、禁止副作用、重置/回滚/清理、成本与频率限制。
+Execution status is one of `DESIGN_ONLY`, `READY_TO_RUN`, `EXECUTION_VERIFIED`, or `NOT_RUN`. Without a real run, use `NOT_RUN`.
 
-执行状态只能是 `DESIGN_ONLY`、`READY_TO_RUN`、`EXECUTION_VERIFIED`、`NOT_RUN`。没有真实执行就标 `NOT_RUN`。不得编造运行标识、轨迹、状态快照或成功证据。
+## 7. Change control
 
-## 8. 增量维护
+Record old and new versions, effective date, exact change, affected capabilities and cases, and the reason. Preserve unaffected cases and stable IDs. List the checks to rerun. Mark unexecuted checks `RERUN_REQUIRED`.
 
-规则或来源版本变化时，记录旧版本、新版本、生效日期、精确变化、受影响能力/场景/用例、判断理由。
+## 8. Pre-delivery check
 
-保留未受影响的用例与稳定 ID，只更新受新依据影响的用例及参考结果。列出需要重跑的检查：来源核验、有效性检查、判定契约一致性复审、行为回归、风险门禁、覆盖门禁。
+Answer these questions:
 
-未实际执行的检查标 `RERUN_REQUIRED`，不得标为通过。
+1. Does any pass condition need a private thought or hidden state?
+2. Does any source fail to resolve?
+3. Does any `needs_info` case lack an information gap?
+4. Does any criterion subject differ from the case subject?
+5. Is any status higher than the evidence?
+6. Is any coverage item missing from the matrix?
+7. Can a composite score hide a critical failure?
+8. Can a reader identify what the dataset supports and does not support?
+9. Is every unexecuted check marked as not run?
+10. Does the quality report include the manual review for rule silence and coverage meaning?
 
-## 9. 状态词表
+## 9. References
 
-**质量状态**（互斥）：
+Read only the files needed for the current stage.
 
-- `candidate`：已生成，未完成适用验证
-- `validated`：已通过适用的质量检查，且有审查记录
-- `approved`：质量门禁全部通过，且有正式审批记录
-- `needs_info`：权威依据缺失或存在未解决冲突
-- `rejected`：无效、不安全、不可测或无法修复
-
-**执行状态**（独立记录）：`DESIGN_ONLY`、`READY_TO_RUN`、`EXECUTION_VERIFIED`、`NOT_RUN`。
-
-`approved` 不代表 `EXECUTION_VERIFIED`。设计完成、结构校验通过、人工认可，都不是真实执行成功。
-
-## 10. 交付前自检
-
-逐条过，命中就回去改：
-
-1. 有没有通过条件需要主观印象才能判？
-2. 有没有来源指不到原文？
-3. 有没有 `needs_info` 没有对应 `information_gaps`？
-4. 有没有 criterion 的 `subject` 与 `evaluation_subject` 不一致？
-5. 有没有状态高于证据等级？
-6. 有没有覆盖项在矩阵里找不到？
-7. 有没有综合分能掩盖关键违规？
-8. 用户要求的每一项产物，都能指到具体文件和章节吗？
-
-不得遗漏用户要求的交付物，不得编造事实或结果。
-
-## 11. 按需加载的参考资料
-
-只读与当前阶段相关的文件，不必全部加载。路径均相对于本 Skill 目录。
-
-| 阶段 / 场景 | 读取 |
+| Stage or need | Read |
 |---|---|
-| 阶段 1–2：界定任务、整理来源、判断证据权威性 | `references/source-and-evidence-policy.md` |
-| 阶段 3：建业务模型（域/角色/状态/规则/流程） | `references/business-scenario-model.md` |
-| 阶段 3–5：选场景类型、查遗漏 | `references/scenario-buckets.md` |
-| 阶段 3–6：定覆盖全集、算覆盖率、排缺口优先级 | `references/coverage-design-guideline.md` |
-| 阶段 6：写判定契约、通过/失败条件、证据要求 | `references/grader-guidelines.md` |
-| 阶段 6 遇到「说不清、说不清谁负责」 | `references/worked-examples.md` |
-| 任何阶段自检、怀疑自己写错了 | `references/anti-patterns.md` |
-| 阶段 7–8：定义交付物、做跨文件一致性检查 | `references/deliverable-contract.md` |
-| 阶段 7：产出可执行 harness（工具桩、fixture、逐用例环境） | `references/executable-harness.md` |
-| 阶段 7：执行质量审查、判定验收状态 | `references/quality-standard.md`；需要机器可读门禁与指标分组时再读 `references/quality-standard.yaml` |
-| 生成或校验用例、数据集清单 | `references/dataset-schema.json`、`references/dataset-manifest-schema.json` |
-| 生成或校验覆盖矩阵 | `references/coverage-matrix.schema.json` |
-| 统一术语、状态、机器字段 | `references/terminology.md` |
-| 产出离线数据集评价报告 | `references/ida-report.schema.json` |
-| 产出真实运行评价报告 | `references/era-report.schema.json` |
-| 规范化真实运行轨迹 | `references/runtime-record.schema.json` |
-| 记录综合质量公式的独立验证证据 | `references/formula-validation.schema.json` |
-| 记录专家盲评与仲裁的匿名评分 | `references/expert-review-record.schema.json`（保留原始评分，不在记录层写聚合结论） |
-| 阶段 8：规则/来源/目标变化后的影响分析 | `references/change-impact-and-repair.md` |
+| Terms, status, source types, scenario buckets | `references/definitions.md` |
+| Source evidence and conflict handling | `references/source-and-evidence-policy.md` |
+| Business model and coverage design | `references/coverage-design-guideline.md` |
+| Grading contract and subject | `references/grader-guidelines.md` |
+| Quality gates and six-section report | `references/quality-standard.md` |
+| Machine-readable quality gates | `references/quality-standard.yaml` |
+| End-to-end examples | `references/worked-examples.md` |
+| Common failure modes | `references/anti-patterns.md` |
+| Case schema | `references/dataset-schema.json` |
+| Manifest schema | `references/dataset-manifest-schema.json` |
+| Coverage matrix schema | `references/coverage-matrix.schema.json` |
 
-质量标准的当前状态：不提供未经验证的固定权重或通过阈值。没有独立验证证据时，不得输出「已验证综合分」。
+## 10. Limits
+
+This skill does not prove business correctness, construct validity, source truth, gold correctness, or agent performance. It does not certify any host. Those claims require independent evidence.

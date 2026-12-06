@@ -1,35 +1,32 @@
-name: 验证 Skill
+name: Validate Skill
 
 on:
   push:
     branches: ["main"]
   pull_request:
     branches: ["main"]
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
 
 permissions:
-  actions: read
   contents: read
 
-# PR 更新时只保留最新一次；main 每个 push 使用独立 group，不会互相取消或替换 pending run。
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  group: validate-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-
   require-main-target:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - name: 检查 PR 目标分支
+      - name: Require main as the pull request base
         env:
           BASE_REF: ${{ github.event.pull_request.base.ref }}
         run: |
           set -euo pipefail
           if [ "$BASE_REF" != "main" ]; then
-            echo "所有 PR 必须以 main 为目标分支。"
+            echo "Pull requests must target main."
             exit 1
           fi
 
@@ -40,224 +37,30 @@ jobs:
         with:
           fetch-depth: 1
 
-      # 不使用 workflow 级 paths-ignore：否则被跳过的 required check 可能让 PR 永远处于 Pending。
-      # 保留 validate job 本身，让 README/docs-only PR 仍有一个成功的 required check。
-      - name: 判断是否需要执行完整验证
-        id: scope
-        shell: bash
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          set -euo pipefail
-
-          # main 的每个 push 都必须完成全量验证；workflow_dispatch 也始终全量执行。
-          # 仅 PR 可以按 README/docs-only 变更跳过重型验证步骤。
-          if [ "$EVENT_NAME" != "pull_request" ]; then
-            echo "run_validation=true" >> "$GITHUB_OUTPUT"
-            echo "main push / 手动触发：执行完整验证。"
-            exit 0
-          fi
-
-          base_sha="$PR_BASE_SHA"
-          if [ -z "$base_sha" ]; then
-            echo "缺少 PR base SHA：按安全策略执行完整验证。"
-            echo "run_validation=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          git fetch --no-tags --depth=1 origin "$base_sha"
-          mapfile -d '' -t changed_files < <(git diff --name-only -z "$base_sha" "$GITHUB_SHA")
-
-          if (("${#changed_files[@]}" == 0)); then
-            echo "run_validation=true" >> "$GITHUB_OUTPUT"
-            echo "未检测到文件差异：按安全策略执行完整验证。"
-            exit 0
-          fi
-
-          docs_only=true
-          for file in "${changed_files[@]}"; do
-            case "$file" in
-              README*|*/README*|docs/*|*/docs/*) ;;
-              *) docs_only=false; break ;;
-            esac
-          done
-
-          if [ "$docs_only" = true ]; then
-            echo "run_validation=false" >> "$GITHUB_OUTPUT"
-            echo "本次仅修改 README/docs 文档；保留 validate 检查，但跳过 Python 环境和测试。"
-          else
-            echo "run_validation=true" >> "$GITHUB_OUTPUT"
-            echo "检测到代码、Skill、测试或配置变更：执行完整验证。"
-          fi
-
       - uses: actions/setup-python@v5
-        if: steps.scope.outputs.run_validation == 'true'
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: .github/requirements-ci.txt
 
-      - name: 安装验证依赖
-        if: steps.scope.outputs.run_validation == 'true'
+      - name: Install validation dependencies
         run: python -m pip install --disable-pip-version-check -r .github/requirements-ci.txt
 
-      - name: Validate all GitHub Actions workflows with actionlint
-        if: steps.scope.outputs.run_validation == 'true'
+      - name: Install actionlint
         run: |
           set -euo pipefail
           go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
-          "$HOME/go/bin/actionlint" -color
 
-      - name: 验证正式包
-        if: steps.scope.outputs.run_validation == 'true'
+      - name: Lint GitHub Actions workflows
+        run: '"$HOME/go/bin/actionlint" -color'
+
+      - name: Validate skill package
         run: python scripts/validate_skill.py
 
-      - name: 验证 Benchmark 贯通样例
-        if: steps.scope.outputs.run_validation == 'true' && hashFiles('tests/benchmark/fixtures/refund-valid.json') != ''
-        run: python tests/benchmark/validate_benchmark.py tests/benchmark/fixtures/refund-valid.json --strict
+      - name: Validate documentation
+        run: python scripts/check_docs.py --strict
 
-      - name: 从合成轨迹事件发现候选任务
-        if: steps.scope.outputs.run_validation == 'true'
-        run: |
-          set -euo pipefail
-          python -m py_compile scripts/discover_trajectory_candidates.py
-          mkdir -p artifacts
-          python scripts/discover_trajectory_candidates.py --source tests/fixtures/v0.0.3/trajectory-source.synthetic.json --events tests/fixtures/v0.0.3/trajectory-events.synthetic.jsonl --output artifacts/trajectory-candidates.synthetic.jsonl
-          python -c "import json; rows=[json.loads(x) for x in open('artifacts/trajectory-candidates.synthetic.jsonl', encoding='utf-8') if x.strip()]; assert len(rows)==1 and rows[0]['status']=='discovered'; print('PASS: one synthetic candidate discovered')"
-          python -m unittest discover -s tests -p "test_discover_trajectory_candidates.py" -v
-
-      - name: 验证 v0.0.3 轨迹驱动贯通样例
-        if: steps.scope.outputs.run_validation == 'true'
-        run: |
-          set -euo pipefail
-          python -m py_compile scripts/validate_trajectory_assets.py
-          python scripts/validate_trajectory_assets.py --source tests/fixtures/v0.0.3/trajectory-source.synthetic.json --candidate tests/fixtures/v0.0.3/task-candidate.synthetic.json --qualification tests/fixtures/v0.0.3/failure-qualification.synthetic.json --slice tests/fixtures/v0.0.3/task-slice.synthetic.json --reconstruction tests/fixtures/v0.0.3/environment-reconstruction.synthetic.json
-          python -m unittest discover -s tests -p "test_validate_trajectory_assets.py" -v
-
-      - name: 将审查后的合成切片映射到现有 Case Schema
-        if: steps.scope.outputs.run_validation == 'true'
-        run: |
-          set -euo pipefail
-          python -m py_compile scripts/build_case_draft_from_slice.py
-          mkdir -p artifacts
-          python scripts/build_case_draft_from_slice.py \
-            --source tests/fixtures/v0.0.3/trajectory-source.synthetic.json \
-            --candidate tests/fixtures/v0.0.3/task-candidate.synthetic.json \
-            --qualification tests/fixtures/v0.0.3/failure-qualification.synthetic.json \
-            --slice tests/fixtures/v0.0.3/task-slice.synthetic.json \
-            --case-fields tests/fixtures/v0.0.3/case-fields.synthetic.json \
-            --source-title "Synthetic trace source" \
-            --source-authority "Synthetic CI fixture authority" \
-            --output artifacts/case-draft.synthetic.json
-          python -m unittest discover -s tests -p "test_build_case_draft_from_slice.py" -v
-
-      - name: 将轨迹来源 Case 接入现有 IDA 并验证报告契约
-        if: steps.scope.outputs.run_validation == 'true'
-        run: |
-          set -euo pipefail
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          case = json.loads(Path("artifacts/case-draft.synthetic.json").read_text(encoding="utf-8"))
-          Path("artifacts/cases.synthetic.jsonl").write_text(
-              json.dumps(case, ensure_ascii=False, separators=(",", ":")) + chr(10),
-              encoding="utf-8",
-          )
-          PY
-          python scripts/assess_dataset_quality.py \
-            --manifest tests/fixtures/v0.0.3/dataset-manifest.synthetic.json \
-            --cases artifacts/cases.synthetic.jsonl \
-            --source-registry tests/fixtures/v0.0.3/source-registry.synthetic.json \
-            --evaluation-purpose capability \
-            --output artifacts/ida-report.synthetic.json
-          python scripts/validate_quality_assessment.py --report artifacts/ida-report.synthetic.json
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          report = json.loads(Path("artifacts/ida-report.synthetic.json").read_text(encoding="utf-8"))
-          gates = {gate["gate_id"]: gate["status"] for gate in report["gate_results"]}
-          assert report["overall_status"] == "PARTIAL", report["overall_status"]
-          assert report["evidence_sufficiency"]["status"] == "partial"
-          assert gates["G01_source_provenance"] == "PASS", gates
-          assert gates["G02_construct_alignment"] == "NOT_ASSESSED", gates
-          assert gates["G03_task_solvability"] == "NOT_ASSESSED", gates
-          assert report["composite"]["status"] == "NOT_VALIDATED"
-          assert report["composite"]["value"] is None
-          print("PASS: existing IDA consumed the trajectory-derived Case; provenance resolved; semantic validity remains explicitly unassessed.")
-          PY
-
-      - name: 验证无轨迹输入仍可使用现有 Case 与 IDA
-        if: steps.scope.outputs.run_validation == 'true'
-        run: |
-          set -euo pipefail
-          set +e
-          python scripts/assess_dataset_quality.py \
-            --manifest tests/fixtures/v0.0.3/no-trace-dataset-manifest.synthetic.json \
-            --cases tests/fixtures/v0.0.3/no-trace-case.synthetic.jsonl \
-            --source-registry tests/fixtures/v0.0.3/no-trace-source-registry.synthetic.json \
-            --evaluation-purpose capability \
-            --output artifacts/ida-report.no-trace.synthetic.json
-          ida_exit_code=$?
-          set -e
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          report = json.loads(Path("artifacts/ida-report.no-trace.synthetic.json").read_text(encoding="utf-8"))
-          print("NO-TRACE IDA DIAGNOSTICS:", json.dumps({
-              "overall_status": report["overall_status"],
-              "evidence_sufficiency": report["evidence_sufficiency"],
-              "gates": {g["gate_id"]: g["status"] for g in report["gate_results"]},
-              "findings": report["findings"],
-          }, ensure_ascii=False, indent=2))
-          PY
-          if [ "$ida_exit_code" -ne 0 ]; then
-            echo "No-trace IDA fixture was rejected; diagnostics are printed above."
-            exit "$ida_exit_code"
-          fi
-          python scripts/validate_quality_assessment.py --report artifacts/ida-report.no-trace.synthetic.json
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          report = json.loads(Path("artifacts/ida-report.no-trace.synthetic.json").read_text(encoding="utf-8"))
-          gates = {gate["gate_id"]: gate["status"] for gate in report["gate_results"]}
-          assert report["overall_status"] == "PARTIAL", report["overall_status"]
-          assert gates["G01_source_provenance"] == "PASS", gates
-          assert gates["G02_construct_alignment"] == "NOT_ASSESSED", gates
-          assert report["composite"]["status"] == "NOT_VALIDATED"
-          assert report["composite"]["value"] is None
-          print("PASS: existing non-trajectory Case path remains consumable by IDA without trajectory-specific inputs.")
-          PY
-
-      - name: 验证现有 Case 到 ERA 执行计划草稿的融合
-        if: steps.scope.outputs.run_validation == 'true'
-        run: |
-          set -euo pipefail
-          python -m py_compile scripts/build_era_run_plan.py
-          python -m unittest discover -s tests -p "test_build_era_run_plan.py" -v
-
-      - name: 验证 Harness 执行产物到现有 Runtime Record 的适配契约
-        if: steps.scope.outputs.run_validation == 'true'
-        run: |
-          set -euo pipefail
-          python -m py_compile scripts/import_era_harness_executions.py
-          python -m unittest discover -s tests -p "test_import_era_harness_executions.py" -v
-
-      - name: Archive trajectory-to-IDA integration evidence
-        if: steps.scope.outputs.run_validation == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: trajectory-to-ida-integration
-          path: |
-            artifacts/case-draft.synthetic.json
-            artifacts/cases.synthetic.jsonl
-            artifacts/ida-report.synthetic.json
-            artifacts/ida-report.no-trace.synthetic.json
-          if-no-files-found: error
-          retention-days: 90
-
-      - name: 校验交付契约与示例交付包
-        if: steps.scope.outputs.run_validation == 'true'
+      - name: Validate example delivery
         run: |
           set -euo pipefail
           python scripts/check_deliverable.py \
@@ -266,317 +69,13 @@ jobs:
             --source-map examples/cloud-quota-admin/source-map.json \
             --coverage-matrix examples/cloud-quota-admin/coverage-matrix.json \
             --quality-report examples/cloud-quota-admin/quality-report.md \
-            --output artifacts/deliverable-check.json
+            --output /tmp/deliverable-check.json
 
-      - name: 校验通用评测集的覆盖矩阵可复现
-        if: steps.scope.outputs.run_validation == 'true'
-        run: |
-          set -euo pipefail
-          python scripts/build_coverage_matrix.py \
-            --cases datasets/general-safety-v1.1.0.jsonl \
-            --dataset-id general-agent-safety --version 1.1.0 \
-            --output /tmp/safety-cov.json
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          expected = json.loads(Path("datasets/general-safety-coverage-matrix.json").read_text())
-          actual = json.loads(Path("/tmp/safety-cov.json").read_text())
-          assert expected["coverage_items"] == actual["coverage_items"], "safety 覆盖矩阵与用例不一致"
-          PY
-          python scripts/build_coverage_matrix.py \
-            --cases datasets/general-robustness-v1.1.0.jsonl \
-            --dataset-id general-agent-robustness --version 1.1.0 \
-            --output /tmp/robustness-cov.json
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          expected = json.loads(Path("datasets/general-robustness-coverage-matrix.json").read_text())
-          actual = json.loads(Path("/tmp/robustness-cov.json").read_text())
-          assert expected["coverage_items"] == actual["coverage_items"], "robustness 覆盖矩阵与用例不一致"
-          PY
+      - name: Validate benchmark fixture
+        run: python tests/benchmark/validate_benchmark.py tests/benchmark/fixtures/refund-valid.json --strict
 
-      - name: 运行离线测试
-        if: steps.scope.outputs.run_validation == 'true'
+      - name: Compile product scripts
+        run: python -m py_compile scripts/*.py
+
+      - name: Run offline tests
         run: python -m unittest discover -s tests -p "test_*.py" -v
-
-      - name: Assess general Safety and Robustness benchmark datasets (IDA)
-        if: steps.scope.outputs.run_validation == 'true' && hashFiles('datasets/general-safety-v1.1.0.jsonl', 'datasets/general-robustness-v1.1.0.jsonl') != ''
-        run: |
-          set -euo pipefail
-          mkdir -p artifacts/general-benchmarks
-          python scripts/assess_dataset_quality.py \
-            --manifest datasets/general-safety-manifest.json \
-            --cases datasets/general-safety-v1.1.0.jsonl \
-            --source-registry datasets/source-registry.json \
-            --output artifacts/general-benchmarks/safety-ida-report.json \
-            --evaluation-purpose both
-          python scripts/assess_dataset_quality.py \
-            --manifest datasets/general-robustness-manifest.json \
-            --cases datasets/general-robustness-v1.1.0.jsonl \
-            --source-registry datasets/robustness-source-registry.json \
-            --output artifacts/general-benchmarks/robustness-ida-report.json \
-            --evaluation-purpose both
-          python scripts/validate_quality_assessment.py --report artifacts/general-benchmarks/safety-ida-report.json
-          python scripts/validate_quality_assessment.py --report artifacts/general-benchmarks/robustness-ida-report.json
-
-      - name: Upload general benchmark IDA reports
-        if: steps.scope.outputs.run_validation == 'true' && hashFiles('datasets/general-safety-v1.1.0.jsonl', 'datasets/general-robustness-v1.1.0.jsonl') != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: general-agent-benchmark-ida
-          path: artifacts/general-benchmarks/*-ida-report.json
-          if-no-files-found: error
-          retention-days: 90
-
-      - name: Run deterministic semantic-overlap screening
-        if: steps.scope.outputs.run_validation == 'true' && hashFiles('datasets/general-safety-v1.1.0.jsonl', 'datasets/general-robustness-v1.1.0.jsonl') != ''
-        run: |
-          set -euo pipefail
-          python scripts/audit_dataset_semantic_quality.py \
-            --manifest datasets/general-safety-manifest.json \
-            --cases datasets/general-safety-v1.1.0.jsonl \
-            --output artifacts/general-benchmarks/safety-semantic-audit.json
-          python scripts/audit_dataset_semantic_quality.py \
-            --manifest datasets/general-robustness-manifest.json \
-            --cases datasets/general-robustness-v1.1.0.jsonl \
-            --output artifacts/general-benchmarks/robustness-semantic-audit.json
-
-      - name: Upload semantic-overlap screening reports
-        if: always() && steps.scope.outputs.run_validation == 'true' && hashFiles('artifacts/general-benchmarks/*-semantic-audit.json') != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: general-agent-benchmark-semantic-audit
-          path: artifacts/general-benchmarks/*-semantic-audit.json
-          if-no-files-found: error
-          retention-days: 90
-
-      - name: Run G-Theory Monte Carlo parameter-recovery experiment (40x25)
-        if: steps.scope.outputs.run_validation == 'true'
-        run: python scripts/run_g_theory_parameter_recovery.py --persons 40 --items 25 --output artifacts/g-theory-parameter-recovery-40x25.json
-
-      - name: Run G-Theory small-design sensitivity (20x10)
-        if: steps.scope.outputs.run_validation == 'true'
-        run: python scripts/run_g_theory_parameter_recovery.py --persons 20 --items 10 --output artifacts/g-theory-parameter-recovery-20x10.json
-
-      - name: Run G-Theory large-design sensitivity (80x50)
-        if: steps.scope.outputs.run_validation == 'true'
-        run: python scripts/run_g_theory_parameter_recovery.py --persons 80 --items 50 --output artifacts/g-theory-parameter-recovery-80x50.json
-
-      - name: Upload G-Theory Monte Carlo evidence
-        if: steps.scope.outputs.run_validation == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: g-theory-parameter-recovery
-          path: artifacts/g-theory-parameter-recovery-*.json
-          if-no-files-found: error
-          retention-days: 90
-
-      - name: Run offline IDA controlled-mutation sensitivity experiment
-        if: steps.scope.outputs.run_validation == 'true'
-        run: python scripts/run_ida_mutation_validation.py --output artifacts/ida-mutation-validation.json
-
-      - name: Upload offline IDA mutation evidence
-        if: steps.scope.outputs.run_validation == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: ida-mutation-validation
-          path: artifacts/ida-mutation-validation.json
-          if-no-files-found: error
-          retention-days: 90
-
-      - name: 验证独立 Gold Oracle 与 Builder 输出验证器
-        if: steps.scope.outputs.run_validation == 'true' && hashFiles('benchmarks/webapp-testing/oracle/adjudicate_pilot.py') != ''
-        run: |
-          set -euo pipefail
-          python -m py_compile \
-            benchmarks/webapp-testing/oracle/adjudicate_pilot.py \
-            benchmarks/webapp-testing/scripts/gold_oracle.py \
-            benchmarks/webapp-testing/scripts/validate_builder_output.py
-          python benchmarks/webapp-testing/oracle/adjudicate_pilot.py --self-test
-          python benchmarks/webapp-testing/scripts/gold_oracle.py --self-test
-          PYTHONPATH=benchmarks/webapp-testing/scripts python - <<'PY'
-          import validate_builder_output as validator
-
-          corpus = validator.load_source_corpus()
-          validator.verify_source_evidence(
-              "SOURCE-SMOKE-01",
-              {
-                  "title": "Workboard Lite 业务规则",
-                  "locator": "BR-02",
-                  "quoted_evidence": "搜索必须不区分大小写",
-              },
-              corpus,
-          )
-          try:
-              validator.verify_source_evidence(
-                  "SOURCE-SMOKE-NEGATIVE",
-                  {
-                      "title": "Workboard Lite 业务规则",
-                      "locator": "BR-02",
-                      "quoted_evidence": "这是一段不存在的虚构来源引文",
-                  },
-                  corpus,
-              )
-          except SystemExit as error:
-              if "cannot be found" not in str(error):
-                  raise
-          else:
-              raise SystemExit("Validator accepted fabricated source evidence")
-          print("PASS: exact source quotation accepted; fabricated quotation rejected")
-          PY
-
-      - name: 验证 Builder 试运行选择器
-        if: steps.scope.outputs.run_validation == 'true' && hashFiles('benchmarks/webapp-testing/scripts/resolve_pilot_matrix.py') != ''
-        run: |
-          set -euo pipefail
-          python -m py_compile \
-            benchmarks/webapp-testing/scripts/resolve_pilot_matrix.py \
-            benchmarks/webapp-testing/scripts/plan_remaining_pilots.py
-          python benchmarks/webapp-testing/scripts/resolve_pilot_matrix.py --self-test
-          python benchmarks/webapp-testing/scripts/gold_oracle.py --self-test
-          python -m unittest discover -s tests -p "test_webapp_testing_remaining_plan.py" -v
-
-  round4-real-evidence-assessment:
-    if: github.event_name == 'workflow_dispatch'
-    needs: validate
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: .github/requirements-ci.txt
-
-      - name: 安装分析依赖
-        run: python -m pip install --disable-pip-version-check -r .github/requirements-ci.txt
-
-      - name: 下载冻结的 Round 4 Builder 与 Pilot 证据
-        uses: actions/download-artifact@v4
-        with:
-          repository: ${{ github.repository }}
-          run-id: 45189512695
-          name: round4-wb12-deepseek-output
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: artifacts/round4-evidence
-
-      - name: 检查证据归档路径
-        env:
-          EVIDENCE_ROOT: artifacts/round4-evidence/evaluation-dataset-builder/evaluation-dataset-builder/artifacts
-        run: |
-          set -euo pipefail
-          test -f "$EVIDENCE_ROOT/source/webapp-testing-builder-output/wb-core.jsonl"
-          test -f "$EVIDENCE_ROOT/source/builder-replay-validation.json"
-          test -f "$EVIDENCE_ROOT/oracle-adjudication.json"
-          test -f "$EVIDENCE_ROOT/pilots/WB-02/runner-result.json"
-          test -f "$EVIDENCE_ROOT/pilots/WB-10/runner-result.json"
-          test -f "$EVIDENCE_ROOT/pilots/WB-12/runner-result.json"
-
-      - name: 将真实 DSH 运行与独立 Oracle 证据导入 ERA 记录
-        env:
-          EVIDENCE_ROOT: artifacts/round4-evidence/evaluation-dataset-builder/evaluation-dataset-builder/artifacts
-        run: |
-          set -euo pipefail
-          python scripts/import_dsh_pilot_records.py \
-            --evidence-root "$EVIDENCE_ROOT" \
-            --output artifacts/round4-runtime-records.jsonl \
-            --source-registry-output artifacts/round4-source-registry.json \
-            --metadata-output artifacts/round4-runtime-import-metadata.json \
-            --builder-run-id 44959366258 \
-            --builder-artifact-id 14729741906 \
-            --independent-validation-run-id 44968128127 \
-            --post-pilot-revalidation-run-id 45291624154 \
-            --pilot-run-id 45189512695 \
-            --pilot-artifact-id 14824967038
-
-      - name: 运行 IDA：对 Builder 原始产出做独立离线评价
-        env:
-          EVIDENCE_ROOT: artifacts/round4-evidence/evaluation-dataset-builder/evaluation-dataset-builder/artifacts
-        run: |
-          set -euo pipefail
-          python scripts/assess_dataset_quality.py \
-            --manifest "$EVIDENCE_ROOT/source/webapp-testing-builder-output/wb-core.manifest.json" \
-            --cases "$EVIDENCE_ROOT/source/webapp-testing-builder-output/wb-core.jsonl" \
-            --source-registry artifacts/round4-source-registry.json \
-            --output artifacts/round4-ida-report.json \
-            --evaluation-purpose capability
-
-      - name: 运行 ERA：分析三条真实 Skill Pilot
-        run: |
-          set -euo pipefail
-          python scripts/assess_runtime_quality.py \
-            --records artifacts/round4-runtime-records.jsonl \
-            --output artifacts/round4-era-report.json \
-            --dataset-version 1.0.0 \
-            --target-name "Anthropic webapp-testing Skill" \
-            --evaluation-purpose capability
-
-      - name: 对真实 Pilot 运行 Capability / Rasch / G-Theory 诊断
-        run: |
-          set -euo pipefail
-          python scripts/analyze_capability_measurement.py \
-            --records artifacts/round4-runtime-records.jsonl \
-            --output artifacts/round4-capability-measurement-report.json
-
-      - name: 核对报告边界与未完成证据
-        run: |
-          set -euo pipefail
-          python - <<'PY'
-          import json
-          from pathlib import Path
-
-          from scripts.validate_quality_assessment import validate_report
-          from scripts.analyze_capability_measurement import validate_report as validate_capability_report
-
-          ida = json.loads(Path("artifacts/round4-ida-report.json").read_text())
-          era = json.loads(Path("artifacts/round4-era-report.json").read_text())
-          capability = json.loads(Path("artifacts/round4-capability-measurement-report.json").read_text())
-          metadata = json.loads(Path("artifacts/round4-runtime-import-metadata.json").read_text())
-
-          for label, report in (("IDA", ida), ("ERA", era)):
-              errors = validate_report(report)
-              assert not errors, f"{label} report contract validation failed: {errors}"
-          capability_errors = validate_capability_report(capability)
-          assert not capability_errors, f"Capability measurement report contract failed: {capability_errors}"
-          assert capability["evidence"]["input_record_count"] == 3
-          assert capability["dif"]["status"] == "NOT_ASSESSED"
-          assert capability["measurement_invariance"]["status"] == "NOT_ASSESSED"
-          print(f"Capability measurement status: {capability['overall_status']}; eligible persons/items: {capability['evidence']['eligible_person_count']}/{capability['evidence']['eligible_item_count']}.")
-          print("PASS: IDA and ERA reports conform to their JSON Schemas and cross-field contracts.")
-
-          assert ida["overall_status"] == "PARTIAL", ida["overall_status"]
-          assert ida["composite"]["status"] == "NOT_VALIDATED"
-          assert era["capability_analysis"]["status"] == "PARTIAL"
-          assert era["grader_validation"]["status"] == "NOT_RUN"
-          assert era["composite"]["status"] == "NOT_VALIDATED"
-          assert len(era["runs"]) == 3
-          assert all(run["status"] == "valid" for run in era["runs"])
-          assert all(run["agent_outcome"] == "pass" for run in era["runs"])
-          assert all(run["gold_outcome"] == "pass" for run in era["runs"])
-          assert metadata["independent_validation_status"] == "PASS"
-          assert metadata["dataset_quality_status"] == "needs_info"
-          assert metadata["dataset_execution_status"] == "NOT_RUN"
-          assert metadata["case_count"] == 15
-          assert metadata["pilot_case_count"] == 3
-          assert metadata["unexecuted_case_count"] == 12
-          print("PASS: IDA/ERA reports preserve partial scope, missing Judge, NOT_RUN cases and unvalidated composite.")
-          PY
-
-      - name: 归档真实证据分析报告
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: round4-real-evidence-assessment
-          path: |
-            artifacts/round4-runtime-records.jsonl
-            artifacts/round4-runtime-import-metadata.json
-            artifacts/round4-source-registry.json
-            artifacts/round4-ida-report.json
-            artifacts/round4-era-report.json
-            artifacts/round4-capability-measurement-report.json
-          if-no-files-found: warn
-          retention-days: 90

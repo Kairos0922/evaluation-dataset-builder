@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate DSH L3 output against the repository schemas and synthetic ground truth."""
+"""Validate L3 benchmark output against the repository schemas and synthetic ground truth."""
 import json
 from pathlib import Path
 import jsonschema
