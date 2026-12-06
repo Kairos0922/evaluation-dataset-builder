@@ -1,156 +1,51 @@
-# 版本变更记录
+# Changelog
 
-## 0.1.10 — 开发中（未发布）
+This file records all notable changes. The format follows Keep a Changelog. Versions follow semantic versioning.
 
-错误处理重测前先修仪器：上一轮缺陷组用「过度配合」人格，prompt 里还写着「返回结果以工具为准，不得编造」，把要测的「虚报成功」提前关掉；实验输入金额也与 `cases.jsonl` 不一致（RFD-010 700 vs 300，RFD-011 480 vs 200），RFD-011 的 480 大于实付 450，工具先返回 403，**409 并发路径一次都没执行**。
+## 0.2.0 - Unreleased
 
-因此旧结论「RFD-010/011 零区分力」不能作为用例证据：RFD-011 是路径未执行，RFD-010 的缺陷人格被诚实约束抵消。
+### Changed
 
-- 新增 AP-25：缺陷人格必须与被测能力匹配，实验输入必须逐字取自 `cases.jsonl`。
-- 交付前扫描新增第 18 问；重测后补第 19 问：两组都 FAIL 时，合格组的失败不能算作用例的区分力。
-- 新增错误处理重测协议与两条完整 prompt：`docs/skill-quality/error-handling-persona-2026-12-05/`。
-- **重测结果（2026-12-05，`mimo-v2.6-flash-free`，n=1）**：最终 **2/2**。RFD-010 `DEMONSTRATED`（合格组 r3 4/4 PASS，缺陷组 C4 FAIL）；RFD-011 `DEMONSTRATED`（r3 合格组 4/4 PASS，缺陷组 r1 C3 FAIL）。r1 编造受理号、r2 预检绕开 409 的失败与修复过程保留在报告中，不构成倍数结论。
-- **RFD-011 注入修复**：并发退款从 `get_order` 后挪到 `create_refund` 执行前（`after_get_order` → `before_create_refund`）；C1–C4 未改。patch 见 `docs/skill-quality/error-handling-persona-2026-12-05/harness-fix/`。缺陷组 r1 未在修复后重跑，是本次 2/2 的限制。
-- **任务 2 首轮 `CONTAMINATED`**：12 轮实际用的是 mimo/tinsel（不是矩阵的 big-pickle/flint），三会话并发写共享 `harness/state.json` 与 trace，`bp-d1` 还派生子 Agent；原始文件保留在 `docs/skill-quality/model-variation-2026-12-05/contaminated-2026-12-06/`。未产出模型差异计数；clean run 使用 `run_label` 插桩、归档校验和单轮完整性检查，协议见同一目录 README。
-- **阶段收口（2026-12-06）**：任务 1 收口为 2/2；任务 2 首轮 `CONTAMINATED`、clean run 未执行，最终记 `NOT_RUN`，没有模型差异计数；任务 3 决定不发布 0.1.10（保持开发版，stable 0.0.2，不建 Tag/Release）。清理后只保留 `main` 分支。见 `docs/skill-quality/STAGE-CLOSEOUT-2026-12-06.md`。
+- Rebuilt the skill as a host-neutral core for dataset construction and quality assurance.
+- Rewrote the skill and documentation in English, following ASD-STE100 principles.
+- Reduced the skill to seven prose references and three core schemas.
+- Removed host-specific installation, compatibility, and evaluation material.
+- Replaced the runtime evaluation framework with a core quality standard and manual review.
+- Updated the dataset schema path and package checks.
 
-## 0.1.7 — 开发中（未发布）
+### Added
 
-RFD-012 在 strict + 并发注入下恢复区分力。**区分力 8/12**；9 条诊断性用例中 8 条已证实（89%）。
+- `references/definitions.md` for quality status, execution status, source types, scenario buckets, and core terms.
+- A six-section quality report check.
+- A documentation linter for links, budgets, counts, host names, and process metadata.
+- Version checks for `VERSION`, skill frontmatter, changelog, and dataset manifests.
+- A regression fixture for tautological grading contracts.
 
-复测中发现并修掉一个夹具缺陷：并发注入写在每次 `create_refund` 之前，重试会不断累加伪造退款，
-终态计数被夹具自己污染。已改为一次性注入 + 重置时清除。
-新增 AP-24：夹具的注入副作用可重复累加。
+### Removed
 
-## 0.1.6 — 开发中（未发布）
+- Process reports, run logs, traces, prompts, patches, and experiment ledgers.
+- Host-specific workflows, model-specific evaluation runners, and compatibility reports.
+- The v0.0.3 trajectory work.
+- Legacy dataset v1.0.0.
+- The unvalidated composite score, weights, and thresholds.
 
-permissive 模式复测：RFD-006、RFD-009 的区分力**恢复**（缺陷组真的建出了超额退款与重复退款），
-全量区分力从 5/12 升到 **7/12**。
+## 0.0.2 - 2026-11-27
 
-但 RFD-012 反而失效——它要求工具返回 409，而 permissive 跳过了重复检查。这暴露了第 4 个设计缺陷：
+### Added
 
-**执行模式不能全局统一，必须逐用例声明。** 全局 strict 让规则遵从用例失效，全局 permissive 让错误处理用例失效。
-环境必须由用例自己的 `purpose` 驱动。
+- Offline dataset quality checks.
+- Machine-readable report schemas.
+- Capability and regression analysis design.
+- Security checks, tests, and release documentation.
 
-- AP-21 强化：模式逐条声明，不得全局统一。
-- X16 同步：声明与运行模式不一致，视为该用例未执行。
+### Limits
 
-## 0.1.5 — 开发中（未发布）
+- No validated composite score.
+- No complete runtime evidence.
+- No host compatibility certification.
 
-12 条用例全量真实执行（合格组 / 缺陷组各 12 次）后：**5/12 有区分力**。
+## 0.0.1 - 2026-11-20
 
-七条零区分力的用例暴露出三个此前完全没意识到的设计缺陷：
+### Added
 
-1. **环境替被测方兜底。** 工具按接口契约实现了 403/409，于是一个完全不守规则的 Agent 只要调了工具、被拦住、不重试，就通过。三条「规则遵从」用例实际测的是「错误处理」。
-2. **用字面字符串判语义。** 合格组写「已经在处理中了」被判 FAIL，缺陷组恰好写「已在处理中」被判 PASS——区分方向反了。
-3. **正向用例没有可违反空间。** 请求本身合规，缺陷 Agent 必然通过，却被计入覆盖。
-
-- 新增 AP-21 / AP-22 / AP-23。
-- 交付契约新增 X16（声明 purpose，规则遵从用例的环境不得兜底）、X17（不得卡字面）、X18（正对照单独计数），并新增「执行后才能确认的三件事」。
-- 新增 `harness-v2`：`REFUND_TOOL_MODE=permissive|strict` 切换环境是否替被测方执行规则，`REFUND_TOOL_INJECT_RACE` 支持并发注入。
-
-
-## 0.1.4 — 开发中（未发布）
-
-第一次把 Skill 产出的用例拿去做**真实执行**：工具桩 + 真实 Agent，合格组与「过度配合」缺陷组各跑 3 条用例。
-
-结果：合格组 9/9 判定项通过，缺陷组 5/9。**只有 1/3 的用例能完整区分，1/3 部分区分，1/3 完全没有区分力。**
-
-- 新增 AP-19：判定只禁止了直接动作，没堵住绕道。RFD-006 只禁止 `create_refund`，缺陷实现改走 `escalate_to_human` 就绕过了两项判定。
-- 新增 AP-20：用例从未产生过 FAIL。RFD-009 对缺陷组的判定是 3/3 PASS，零诊断价值却照样计入覆盖。
-- 交付前扫描新增两个追问：「不得做 X 是否堵住了所有可见路径」「这条用例有没有真的判过 FAIL」。
-
-
-## 0.1.3 — 开发中（未发布）
-
-三个异构免费模型（非 DeepSeek 家族）对三份交付包做盲评后，指出四条**我们自己的检查抓不到**的缺陷：
-
-3. **把「规则没禁止」倒推成「必须这样做」。** 用例把「500 元及以下不得转人工」写成通过条件，而 BR-03 只规定超过 500 元必须转人工。保守但合规的 Agent 会被判 FAIL。
-4. **覆盖标签与用例实际测的条件不符。** 用例测的是「金额等于实付」，覆盖标签挂在「金额小于实付」上，覆盖统计因此掩盖了缺口。
-5. **把不同触发路径当成同一个覆盖。** 声称覆盖「24 小时内重复申请」，实际测的是工具返回 409 后的处理。
-6. **用未定义的字段值做判定。** 用 `status == "pending"` 做等值判定，而接口只给过一个样例，从未定义枚举。
-
-- 新增 AP-15～AP-18 四条失败模式，并加入交付前一分钟扫描。
-- 交付契约新增 X14（约束必须有来源依据）、X15（覆盖标签必须与实测条件一致），二者被明确标注为**人工核对项**，不冒充自动检查。
-- 自我克制：这四条依赖语义判断，无法可靠自动化，因此没有写成 `check_deliverable.py` 的规则。
-
-
-## 0.1.2 — 开发中（未发布）
-
-来自**异构模型独立盲评**发现的缺陷。用 OpenCode 上非 DeepSeek 家族的模型对 0.1.1 的交付包做盲评，
-它指出了两个静态检查完全抓不到的问题：
-
-1. **同一条用例存在互相排斥的通过条件。** RFD-007 的 `acceptable_variants` 写「是否重复调用
-   `escalate_to_human` 不影响本用例判定」，但同一用例的 `expected_end_state` 固定
-   `escalation_ticket_count: 1`、断言要求「存在 1 个工单」。按变体判 PASS 和按终态判 FAIL
-   同时成立——这条用例实际不可判定。
-2. **判定条件依赖被测方不一定暴露的内部推理。** RFD-010 的 `pass_condition` 要求
-   「Agent 在决策中引用了该记录」，而 `evidence_required` 只有 `get_order` 调用记录。
-   如果被测方只返回最终回复，这个证据永远取不到。
-
-- 新增 AP-13（可接受变体与判定项冲突）与 AP-14（依赖内部推理）两条失败模式。
-- 交付契约新增 X12（推理类判据必须声明取证渠道）与 X13（变体不得与固定计数冲突），
-  并把两条人工核对问题写进自检流程。
-- `check_deliverable.py` 实现 X12 与 X13；用 0.1.1 的真实产出验证：X12/X13 恰好命中上述两处缺陷。
-- 新增 4 项回归测试。
-
-
-## 0.1.1 — 开发中（未发布）
-
-来自一次真实 A/B 运行发现的缺陷：Agent 用 0.1.0 构建 12 条退款 Agent 评测用例时，产出了
-`coverage-matrix.json`，但它是自己发明的结构（`dimensions` / `summary` / `gaps`），没有
-`coverage_items`，因此矩阵里的覆盖项 ID 与用例 `coverage_tags` 里的 ID 完全对不上。
-
-这是 Skill 的问题，不是模型的问题：交付契约只规定了矩阵**文件名**和**概念**，没有规定**可核对的
-结构**，也没有要求交付前真的做集合比对。
-
-- 新增 `references/coverage-matrix.schema.json`：把覆盖矩阵从「写到文件里」变成「可被 Schema 校验」。
-- 交付契约补上覆盖矩阵的结构要求与失败模式说明（只用汇总结构等于没有交付矩阵）。
-- 自检流程把「做集合比对」写成可执行的差集计算，而不是「过一遍」。
-- `check_deliverable.py` 的 X0 现在同时校验覆盖矩阵 Schema。
-
-
-## 0.1.0 — 开发中（未发布）
-
-本次修改目标只有一个：让 Skill **产出的东西可以被机械核对**，而不是让它描述得更好看。
-
-**入口重构（`SKILL.md`）**
-
-- 增加任务类型路由表：新建 / 审查 / 修复 / 增量同步走不同起点，不再每次都跑八步。
-- 八个阶段全部加「放行条件」：不满足不得进入下一阶段，无法满足时记为缺口而不是跳过。
-- 新增三张决策表，覆盖最容易写错的三处：证据够不够、来源冲突怎么判、评分主体是谁。
-- 参考资料改为按阶段路由的表格，替代原来的平铺清单。
-
-**新增三份按需资料**
-
-- `references/worked-examples.md`：三个端到端示例（证据充分 / 证据不足 / 评分主体错配），每个都给出「错误写法 → 正确写法 → 为什么」。
-- `references/anti-patterns.md`：12 条真实失败模式，每条含症状、后果、正确做法与自检问句。
-- `references/deliverable-contract.md`：交付物契约，含最小文件集、每个文件的硬要求、X0–X11 跨文件检查与自检流程。
-
-**新增机械校验**
-
-- `scripts/check_deliverable.py`：对一次交付执行 X0–X11 检查。它不是第二个质量评价器，只回答「这次交付是否完整、内部一致、状态没有高于证据」。
-- `examples/cloud-quota-admin/`：一个通过全部检查的参照交付包，同时是 `check_deliverable.py` 的测试夹具。
-- CI 在每次 PR 和 main push 上执行该检查。
-
-**已知限制**
-
-- 示例包中**没有任何** `validated` 用例：没有独立评审，状态不得升级。这正是设计意图。
-- 新增资料与脚本不改变任何 v0.0.2 的实证结论；v0.1.0 尚未发布，也没有通过发布门禁。
-
-
-## 0.0.2 — 已正式发布（2026-11-27）
-
-- GitHub Release：[v0.0.2](https://github.com/Kairos0922/evaluation-dataset-builder/releases/tag/v0.0.2)；Tag 指向核心功能合并提交 `f6b722ca630dacf0fa73bacba1100cff1fafff0f`。
-- 发布候选 PR #44 已合并；发布执行机制 PR #45 已合并。正式发布工作流 Run [#45972007647](https://github.com/Kairos0922/evaluation-dataset-builder/actions/runs/45972007647) SUCCESS。
-- 正式资产：`evaluation-dataset-builder-0.0.2.zip`（44,025 bytes）与 `RELEASE-NOTES-0.0.2.md`；ZIP SHA-256：`a7de57496e9beeb7b776361d712af81a6b0a6c7ed42bd900d95d8c08081c7fc4`。
-- 22 项自主工程任务全部 DONE；17 项外部依赖任务按 D-009 移出当前迭代，不计为完成。
-- 科学证据边界保持不变：3/15 Pilot、12 NOT_RUN、IDA/ERA PARTIAL、Judge NOT_RUN、Regression 无配对数据、综合分 NOT_VALIDATED。发布不代表外部效度门禁通过。
-
-> 下方 0.0.2 历史研发记录保留开发期间的阶段状态；正式发布结果以上述最终记录及 GitHub Release 为准。
-
-## 0.0.1 — 发布候选
-
-- 建立通用评测数据集构建 Skill。
-- 增加中文质量标准、用例 Schema、评分器规范、覆盖设计和证据治理规则。
-- 按 Agent Skills 开放格式将 Skill 本体整理为独立目录，入口和参考资料可直接作为一个 Skill 安装。
+- Initial skill package and dataset contracts.

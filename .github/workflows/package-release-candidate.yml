@@ -41,11 +41,11 @@ jobs:
           import zipfile
           from pathlib import Path
           sys.path.insert(0, str(Path('scripts').resolve()))
-          from validate_skill import EXPECTED_SKILL_FILES
+          from validate_skill import EXPECTED_FILES
           archive = Path(os.environ['ARCHIVE'])
           with zipfile.ZipFile(archive) as zf:
               names = {name for name in zf.namelist() if not name.endswith('/')}
-          expected = {f'evaluation-dataset-builder/{name}' for name in EXPECTED_SKILL_FILES}
+          expected = {f'evaluation-dataset-builder/{name}' for name in EXPECTED_FILES}
           if names != expected:
               raise SystemExit(
                   f'Archive content mismatch; missing={sorted(expected - names)}, '

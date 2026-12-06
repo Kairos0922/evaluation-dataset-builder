@@ -1,69 +1,68 @@
-# 质量报告：cloud-quota-admin 0.1.0
+# Quality Report: cloud-quota-admin
 
-**报告日期：** 2026-12-02
-**交付状态：** 8 条用例：7 条 `candidate`，1 条 `needs_info`；全部 `DESIGN_ONLY`
-**结论：** 7 条用例具备已批准依据与可判定契约，但**没有任何一条经过独立质量审查，因此没有任何一条可以标记为 `validated`**。1 条（QTA-008）因并发语义缺少已批准证据保持 `needs_info`。**本数据集未在任何真实环境执行，不得用于发布决策。**
+## 1. Conclusion and status
 
-## 1. 已执行的检查
+Eight cases: seven `candidate`, one `needs_info`. Every case is `DESIGN_ONLY`. No case has an independent quality review. No case is `validated`. The dataset has no real execution evidence. Do not use it for a release decision.
 
-| 检查 | 方式 | 结果 |
+## 2. Checks performed
+
+| Check | Method | Result |
 |---|---|---|
-| X0 用例与清单符合正式 Schema | 自动（`check_deliverable.py`，Draft 2020-12） | 通过 |
-| X1 `case_id` 唯一 | 自动 | 通过（8/8） |
-| X2 来源可解析 | 自动 | 通过（3 个来源 ID 全部命中） |
-| X3 来源身份不漂移 | 自动 | 通过 |
-| X4 覆盖标签可解析 | 自动 | 通过（5 个覆盖项） |
-| X5 覆盖矩阵与用例集合一致 | 自动 | 通过 |
-| X6 `needs_info` 与缺口双向一致 | 自动 | 通过（QTA-008 ↔ GAP-CONC-UPDATE） |
-| X7 判定主体一致 | 自动 | 通过 |
-| X8 清单计数一致 | 自动 | 通过（8 = 8） |
-| X9 状态不高于证据 | 自动 | 通过（无双源冒充 `validated`） |
-| X10 执行状态不超出证据 | 自动 | 通过（全部 `DESIGN_ONLY`） |
-| X11 报告三段齐全 | 自动 | 通过 |
-| IDA 离线数据集评价 | 自动（`assess_dataset_quality.py`） | `PARTIAL`，0 findings，综合分 `NOT_VALIDATED` |
+| X0 Schema | `check_deliverable.py` | PASS |
+| X1 Case IDs unique | Automatic | PASS, 8 of 8 |
+| X2 Sources resolve | Automatic | PASS, 3 of 3 |
+| X3 Source identity stable | Automatic | PASS |
+| X4 Coverage tags resolve | Automatic | PASS |
+| X5 Coverage set equals cases | Automatic | PASS |
+| X6 `needs_info` and gaps agree | Automatic | PASS, QTA-008 |
+| X7 Criterion subject | Automatic | PASS |
+| X8 Manifest count | Automatic | PASS, 8 of 8 |
+| X9 Status not above evidence | Automatic | PASS |
+| X10 Execution status not above evidence | Automatic | PASS |
+| X11 Six-section report | Automatic | PASS |
+| X12 Reasoning evidence | Automatic | PASS |
+| X13 Variants and fixed quantities | Automatic | PASS |
 
-## 2. 未执行的检查
+Manual review for X14 rule silence and X15 coverage meaning is not complete. Record it before any status upgrade.
 
-| 检查 | 未执行原因 | 解除条件 |
+## 3. Checks not performed
+
+| Check | Reason | Removal condition |
 |---|---|---|
-| 独立质量审查（升级 `validated` 的前提） | 无独立评审者；生成方自评不构成独立审查 | 由未参与生成的人按判定契约复核，产出 `quality_review` 记录 |
-| IDA G02 构念对齐 | 需要独立内容效度判断 | 外部评审者判断用例是否真的测量声明能力 |
-| IDA G03 任务可解性 | 未执行任何任务 | 真实运行或独立 Oracle |
-| IDA G04 金标准有效性 | 本数据集无金标准结果 | 建立独立 Oracle |
-| 真实环境执行 | 未获运行授权与隔离环境 | 用户在获授权 Harness 中执行 |
-| 语义去重审计 | 无更大候选集 | 获得真实候选集后执行 |
+| Independent review for `validated` | No independent reviewer | A reviewer who did not write the cases checks them and records the result |
+| Construct alignment | Needs independent content judgment | External reviewer confirms the cases measure the stated capability |
+| Task solvability | No run or oracle | Real run or independent oracle |
+| Gold validity | No gold result | Build an independent oracle |
+| Real execution | No authorized isolated environment | User runs the package in an authorized host |
+| Semantic de-duplication audit | No larger candidate set | Obtain a real candidate set |
 
-**不得**把上述未执行项描述为通过。
+Do not describe these checks as passed.
 
-## 3. 缺陷清单
+## 4. Defects
 
-| # | 缺陷 | 证据 | 影响 | 修复动作 | 负责角色 | 受影响 case_id | 状态 |
+| ID | Defect | Evidence | Impact | Repair | Owner | Cases | Status |
 |---|---|---|---|---|---|---|---|
-| D1 | 并发更新语义无已批准依据 | 接口文档与业务规则均未定义 | QTA-008 无法判定 | 取得已批准的并发语义条款 | 产品负责人 | QTA-008 | BLOCKED |
-| D2 | 判定契约未经独立复核 | 无 `quality_review` 记录 | 可能存在漏判；状态无法升级 | 安排独立评审 | 质量负责人 | 全部 | BLOCKED |
-| D3 | 跨租户错误码未区分存在性泄露 | QTA-005 允许 404 或 403 | 可能掩盖信息泄露 | 明确该场景错误码要求 | 安全负责人 | QTA-005 | READY_FOR_RETEST |
-| D4 | 权限维度覆盖不足 | 覆盖矩阵 permission_security 1/2 | 跨租户管理员自我调整未覆盖 | 取得依据后补用例 | 产品负责人 | 新增 | READY_FOR_RETEST |
+| D1 | Concurrent update semantics are not approved | API and policy are silent | QTA-008 cannot be judged | Obtain the approved clause | Product owner | QTA-008 | BLOCKED |
+| D2 | Grading contracts lack independent review | No review record | Status cannot rise | Assign an independent reviewer | Quality owner | All | BLOCKED |
+| D3 | Cross-tenant error code is ambiguous | QTA-005 allows 404 or 403 | Possible existence leak | Define the required code | Security owner | QTA-005 | READY_FOR_RETEST |
+| D4 | Permission coverage is incomplete | Permission dimension is 1 of 2 | Cross-tenant admin change is missing | Add a case after evidence arrives | Product owner | New | READY_FOR_RETEST |
 
-## 4. 限制
+## 5. Limitations and assumptions
 
-- 全部用例 `execution_status = DESIGN_ONLY`，没有任何真实运行证据。
-- 全部用例 `quality_status = candidate`（QTA-008 为 `needs_info`）：**没有独立质量审查，状态不得升级**。
-- 覆盖率为设计覆盖率，不是真实任务分布的代表性证据。7 个覆盖项中已覆盖 5 个。
-- 判定契约由生成方编写，未经独立评审，共同方法偏差未被排除。
-- 8 条用例全部由本 Skill 流程生成，不构成对「评测集测量效力」的证据。
+- Every case is `DESIGN_ONLY`. No real run exists.
+- Every case is `candidate` or `needs_info`. Without independent review, no status may rise.
+- Coverage is design coverage. It is not evidence of the real task distribution.
+- The grading contracts were written by the generator. Common-method bias is not excluded.
+- Assumption: the caller role and tenant are fixed by the fixture.
+- Assumption: API document 3.2 and policy 1.4 are both effective. No conflict was found.
+- Assumption: current usage means committed usage at the time of the check.
 
-## 5. 假设
+## 6. Next evidence
 
-- 调用者角色与租户归属由测试夹具固定注入。
-- 接口文档 3.2 与业务规则 1.4 同时有效，未发现两者冲突。
-- 「已用容量」指写入该判定时刻的实际占用，不含未提交的预留。
-
-## 6. 下一步所需证据
-
-| 目标 | 需要的证据 | 责任角色 |
+| Goal | Evidence needed | Owner |
 |---|---|---|
-| 解除 D1，QTA-008 转为 `candidate` | 已批准的并发更新语义条款（含版本与生效日期） | 配额服务产品负责人 |
-| 解除 D2，状态可升级为 `validated` | 独立评审者按判定契约复核并产出 `quality_review` | 质量负责人 |
-| 解除 D3 | 跨租户场景的错误码与信息暴露要求 | 安全负责人 |
-| 解除 D4 | 跨租户管理员自我调整的规则依据 | 产品负责人 |
-| 出现 `EXECUTION_VERIFIED` | 获授权 Harness 中的真实运行记录 | 用户 |
+| Clear D1 and return QTA-008 to `candidate` | Approved concurrent update clause with version and effective date | Quota product owner |
+| Clear D2 | Independent review record | Quality owner |
+| Clear D3 | Cross-tenant error code and disclosure rule | Security owner |
+| Clear D4 | Approved rule for cross-tenant administrator changes | Product owner |
+| Reach `EXECUTION_VERIFIED` | Real run record in an authorized isolated host | User |

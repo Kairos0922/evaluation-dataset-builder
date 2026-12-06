@@ -1,36 +1,44 @@
-# 来源与证据治理规范
+# Source and Evidence Policy
 
-## 来源类别
+## Source record
 
-以下值是结构化数据中的固定枚举，必须保持原样：
+Each source has a unique `source_id` and a record with:
 
-| source_type | 中文来源类别 | 使用说明 |
-|---|---|---|
-| authoritative_policy | 权威政策或业务规则 | 正式批准并适用于目标场景的规则 |
-| system_documentation | 系统文档 | 当前产品、系统或接口的正式文档 |
-| confirmed_expert_process | 已确认的专家流程 | 已由责任专家确认的操作流程 |
-| verified_historical_eval | 已核实的历史评测 | 能够追溯到真实评测过程和结果的材料 |
-| incident_ticket | 事故或问题工单 | 证明问题曾被报告，不单独证明正确结果 |
-| user_feedback | 用户反馈 | 用户对行为或问题的描述，不单独证明金标准 |
-| trace_log | 执行轨迹或日志 | 记录观察到的行为，不单独证明行为正确 |
-| derived_scenario | 派生场景 | 基于已确认依据推导的场景 |
-| synthetic_scenario | 合成场景 | 为测试或说明构造的示例 |
-| inference_assumption | 推断或假设 | 需要明确披露且不得冒充事实的内容 |
+- type, from the `source_type` enum;
+- title;
+- version or `NOT PROVIDED`;
+- effective date or `NOT PROVIDED`;
+- owner or authority;
+- locator;
+- scope;
+- quoted or paraphrased evidence.
 
-## 来源记录
+Do not invent a version, clause, or date. Do not use one source ID for different documents.
 
-有来源 ID、版本或日期时必须记录。记录标题、来源责任方、适用范围、定位信息和相关原文。不得伪造来源引用。原始材料没有提供版本、条款或日期时，写明 NOT PROVIDED，不得自行补充。
+## Evidence and conclusion
 
-## 证据与结论
+Separate observation from correct behavior:
 
-区分观察到的行为和正确行为。执行轨迹说明发生了什么，不能单独证明应该发生什么。工单说明问题曾被报告，不能单独证明正确规则。用户反馈说明用户感知或报告的情况，不能单独作为权威金标准。派生场景必须指出其依据和推导关系。合成与推断内容必须明确标记。权威来源存在冲突时，保留冲突并将受影响用例标记为 needs_info。结构化用例必须在 `information_gaps` 中记录缺口 ID、受影响结论、所需证据、责任角色和当前状态；信息缺失时允许 `source_refs` 为空，但不得将用例标记为 validated 或 approved。
+- A trace shows what happened.
+- An incident shows what was reported.
+- User feedback shows what a user experienced.
+- None of them alone proves the correct rule.
 
-## 金标准要求
+Use authoritative policy, current documentation, or a confirmed expert process for a high-confidence gold result. Use `needs_info` when the evidence is missing or conflicting.
 
-只有权威规则、正式文档或经过人工核验的参考结果可以作为高可信金标准。证据不足时，不得生成确定性预期结果。应继续完成不受影响的用例，并记录需要补充的来源、责任角色和具体问题。
+## Source conflict
 
-## 真实案例与合成补缺
+When sources conflict:
 
-优先从业务规则/产品文档、已核实历史缺陷、用户反馈、事故记录和可审计执行轨迹中提取真实场景。不同来源的证据能力不同：反馈和工单证明问题曾被报告，不自动证明正确结果；轨迹证明发生过什么，不自动证明应当发生什么。
+1. Apply an explicit priority rule, if one exists.
+2. Apply scope and effective date. Do not choose a source only because it is newer.
+3. If the conflict remains, keep both sources. Mark affected cases `needs_info`.
+4. Record the source IDs, versions, clauses, scope, conflict, affected cases, owner, and next action.
 
-合成用例可用于补齐边界、组合、负向和对抗覆盖。结构化记录中，`case_origin` 使用 `synthetic_gap_fill` 标记合成补缺来源；对应的 `source_refs[].source_type` 使用本规范枚举中的 `synthetic_scenario`，并记录生成依据、假设、目标覆盖缺口及待核验事项。不得将 `synthetic_gap_fill` 填入 `source_type`，因为它不是该字段的合法枚举值。合成内容不得冒充真实用户案例、历史事故或权威金标准。混合来源用例应分别记录各来源对输入、场景和预期结果的支撑范围。
+## Synthetic and derived content
+
+A derived scenario must state its basis and derivation. A synthetic case must use `case_origin=synthetic_gap_fill` and `source_type=synthetic_scenario`. Record its assumption, target gap, and verification need. Synthetic content cannot become `validated` or `approved` without independent evidence.
+
+## Missing evidence
+
+When evidence is missing, continue the work that does not depend on it. Mark affected cases and conclusions. Do not shrink the whole task. Do not turn a gap into a fact.
