@@ -4,6 +4,7 @@
 
 **当前正式稳定版本：** 0.0.2（[GitHub Release v0.0.2](https://github.com/Kairos0922/evaluation-dataset-builder/releases/tag/v0.0.2)）  
 **仓库开发版本：** 0.1.10（未发布；可执行 harness、交付契约检查、实测区分力与错误处理复测协议见 `docs/skill-quality/`）  
+**阶段状态（2026-12-06）：** 本阶段已收口；0.1.10 不发布，任务 2 clean run 未执行。见 [STAGE-CLOSEOUT-2026-12-06.md](docs/skill-quality/STAGE-CLOSEOUT-2026-12-06.md)。  
 **类型：** Agent Skills 开放格式 Skill
 
 > **v0.0.2 发布说明：** 本版本于 2026-11-27 正式发布。正式安装包为 [evaluation-dataset-builder-0.0.2.zip](https://github.com/Kairos0922/evaluation-dataset-builder/releases/download/v0.0.2/evaluation-dataset-builder-0.0.2.zip)。版本变更与科学证据限制见 [RELEASE-NOTES-0.0.2.md](RELEASE-NOTES-0.0.2.md) 和 [Release 页面](https://github.com/Kairos0922/evaluation-dataset-builder/releases/tag/v0.0.2)。
