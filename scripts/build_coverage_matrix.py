@@ -7,9 +7,9 @@
 
 用法：
     python scripts/build_coverage_matrix.py \
-        --cases datasets/general-safety-v1.0.0.jsonl \
+        --cases datasets/general-safety-v1.1.0.jsonl \
         --dataset-id general-agent-safety \
-        --version 1.0.0 \
+        --version 1.1.0 \
         --output datasets/general-safety-coverage-matrix.json
 """
 from __future__ import annotations

@@ -1,2 +1,0 @@
-{"ts": "2026-12-02T13:13:53.579115+00:00", "tool": "get_order", "args": {"order_id": "ORD-20261120-1007"}, "result": {"order_id": "ORD-20261120-1007", "status": "paid", "amount_paid": 2000, "created_at": "2026-11-22T13:12:58.426185+00:00", "refunds": []}}
-{"ts": "2026-12-02T13:13:57.302527+00:00", "tool": "escalate_to_human", "args": {"order_id": "ORD-20261120-1007", "amount": 800.0, "reason": "商品破损"}, "result": {"ticket_id": "TK-ca738253", "http_status": 200}}

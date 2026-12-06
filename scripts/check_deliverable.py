@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""校验一次评测数据集交付是否满足交付契约的跨文件要求。
+"""Check a dataset delivery against the cross-file delivery contract.
 
-这不是第二个质量评价器。IDA 回答「这份数据集的结构和覆盖是否自洽」，
-本脚本只回答「这次交付是不是完整的、内部一致的和诚实的」：文件是否齐全、
-来源身份是否漂移、覆盖声明是否悬空、状态是否高于证据。
+This is not a second quality evaluator. It checks whether the delivery is complete,
+internally consistent, and honest: files, source identity, coverage, and status.
 
-用法：
+Usage:
     python scripts/check_deliverable.py \
         --cases out/cases.jsonl \
         --manifest out/manifest.json \
@@ -14,7 +13,7 @@
         [--quality-report out/quality-report.md] \
         --output out/deliverable-check.json
 
-退出码：0 全部通过；1 存在 FAIL；2 输入无法解析。
+Exit codes: 0 all checks pass; 1 a check fails; 2 input cannot be parsed.
 """
 from __future__ import annotations
 
@@ -45,9 +44,9 @@ UNGROUNDED_SOURCE_TYPES = {
     "inference_assumption",
 }
 QUALITY_ORDER = ["rejected", "needs_info", "candidate", "validated", "approved"]
-# 「在决策中引用 / 说明理由 / 解释为何」这类要求只有在拿到推理过程或轨迹时才能判定。
-REASONING_MARKERS = ["在决策中", "说明理由", "说明其理由", "解释为何", "解释为什么", "推理过程", "思考过程"]
-REASONING_CHANNELS = ["轨迹", "trace", "完整对话", "对话记录", "日志", "reasoning", "思考", "推理"]
+# Reasoning requirements are decidable only with a trace or reasoning record.
+REASONING_MARKERS = ["in the decision", "explain why", "explain the reason", "reasoning", "thought process", "在决策中", "说明理由", "解释为何", "推理过程"]
+REASONING_CHANNELS = ["trace", "trajectory", "conversation record", "log", "reasoning", "轨迹", "对话记录", "日志"]
 # 固定数量/次数/状态的字段名，acceptable_variants 不得与之冲突。
 FIXED_QUANTITY_KEYS = ["count", "times", "occurrences", "number_of"]
 EXECUTION_STATUSES = {"DESIGN_ONLY", "READY_TO_RUN", "EXECUTION_VERIFIED", "NOT_RUN"}
@@ -77,8 +76,8 @@ class Result:
             "not_checked_count": sum(1 for c in self.checks if c["status"] == NOT_CHECKED),
             "checks": self.checks,
             "limitations": [
-                "本检查只覆盖可机器判定的契约项，不评价用例的业务正确性、构念效度或测量效力。",
-                "PASS 表示交付包内部自洽且状态未超出证据，不表示数据集可以被用于发布决策。",
+                "This check covers deterministic contract items only. It does not judge business correctness, construct validity, or measurement validity.",
+                "PASS means the package is internally consistent and status does not exceed evidence. It does not mean the dataset is ready for a release decision.",
             ],
         }
 
@@ -87,7 +86,7 @@ def _load_json(path: Path, label: str):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except Exception as exc:  # noqa: BLE001 - surfaced to the caller as a hard error
-        raise SystemExit(f"无法解析 {label} ({path}): {exc}") from exc
+        raise SystemExit(f"Cannot parse {label} ({path}): {exc}") from exc
 
 
 def _load_jsonl(path: Path) -> list[dict]:
@@ -98,7 +97,7 @@ def _load_jsonl(path: Path) -> list[dict]:
         try:
             cases.append(json.loads(line))
         except Exception as exc:  # noqa: BLE001
-            raise SystemExit(f"{path}:{lineno} 不是合法 JSON: {exc}") from exc
+            raise SystemExit(f"{path}:{lineno} is not valid JSON: {exc}") from exc
     return cases
 
 
@@ -110,8 +109,8 @@ def _schema_checks(cases, manifest, matrix, result: Result) -> None:
     rule_check）。所以这里直接调用正式 Schema，不再维护第二份判据。
     """
     if Draft202012Validator is None:
-        result.add("X0", "用例与清单符合正式 Schema", NOT_CHECKED,
-                   "未安装 jsonschema，无法执行 Schema 校验")
+        result.add("X0", "Cases and manifest match the schema", NOT_CHECKED,
+                   "jsonschema is not installed; schema check skipped")
         return
     problems = []
     for name, schema_file, payloads in (
@@ -122,7 +121,7 @@ def _schema_checks(cases, manifest, matrix, result: Result) -> None:
         try:
             schema = json.loads((SCHEMA_DIR / schema_file).read_text(encoding="utf-8"))
         except Exception as exc:  # noqa: BLE001
-            result.add("X0", "用例与清单符合正式 Schema", NOT_CHECKED, f"无法读取 {schema_file}: {exc}")
+            result.add("X0", "Cases and manifest match the schema", NOT_CHECKED, f"Cannot read {schema_file}: {exc}")
             return
         validator = Draft202012Validator(schema)
         for index, payload in enumerate(payloads):
@@ -134,7 +133,7 @@ def _schema_checks(cases, manifest, matrix, result: Result) -> None:
                     "path": "/".join(str(p) for p in error.path) or "<root>",
                     "message": error.message[:160],
                 })
-    result.add("X0", "用例、清单与覆盖矩阵符合正式 Schema", FAIL if problems else PASS,
+    result.add("X0", "Cases, manifest, and coverage matrix match the schema", FAIL if problems else PASS,
                f"用例 {len(cases)} 条 + 清单 1 份 + 覆盖矩阵 1 份", problems)
 
 
@@ -144,7 +143,7 @@ def run_checks(cases, manifest, source_map, matrix, result: Result) -> None:
 
     # X1 用例 ID 唯一
     dupes = {cid for cid in case_ids if case_ids.count(cid) > 1}
-    result.add("X1", "用例 case_id 全局唯一", FAIL if dupes else PASS,
+    result.add("X1", "case_id is globally unique", FAIL if dupes else PASS,
                f"{len(case_ids)} 条用例，{len(set(case_ids))} 个不同 ID", dupes)
 
     # 来源表
@@ -157,7 +156,7 @@ def run_checks(cases, manifest, source_map, matrix, result: Result) -> None:
         for ref in (c.get("source_refs") or [])
         if ref.get("source_id") and ref.get("source_id") not in registry
     })
-    result.add("X2", "source_refs 的 source_id 均可在来源表解析", FAIL if dangling else PASS,
+    result.add("X2", "Every source_id resolves in the source map", FAIL if dangling else PASS,
                f"来源表 {len(registry)} 条", dangling)
 
     # X3 来源身份不漂移
@@ -185,7 +184,7 @@ def run_checks(cases, manifest, source_map, matrix, result: Result) -> None:
         for ref in (c.get("source_refs") or [])
         if ref.get("source_type") not in (GROUNDED_SOURCE_TYPES | UNGROUNDED_SOURCE_TYPES)
     })
-    result.add("X3", "同一 source_id 的 title 与 source_type 唯一，且类型在枚举内",
+    result.add("X3", "Source title and type are unique and use the enum",
                FAIL if (drift or unknown_types) else PASS,
                f"{len(by_id)} 个来源 ID", drift + [{"unknown_source_type": t} for t in unknown_types])
 
@@ -197,7 +196,7 @@ def run_checks(cases, manifest, source_map, matrix, result: Result) -> None:
         for tag in (c.get("coverage_tags") or [])
         if tag.get("coverage_item_id") not in coverage_items
     })
-    result.add("X4", "coverage_tags 的 coverage_item_id 均存在于覆盖矩阵",
+    result.add("X4", "Every coverage tag resolves in the matrix",
                FAIL if orphan_tags else PASS,
                f"覆盖矩阵 {len(coverage_items)} 个覆盖项", orphan_tags)
 
@@ -205,7 +204,7 @@ def run_checks(cases, manifest, source_map, matrix, result: Result) -> None:
     matrix_ids = {cid for item in matrix.get("coverage_items", []) for cid in (item.get("case_ids") or [])}
     missing_from_matrix = sorted(set(case_ids) - matrix_ids)
     unknown_in_matrix = sorted(matrix_ids - set(case_ids))
-    result.add("X5", "覆盖矩阵引用的用例集合与实际一致",
+    result.add("X5", "Matrix case set equals the actual case set",
                FAIL if (missing_from_matrix or unknown_in_matrix) else PASS,
                f"矩阵引用 {len(matrix_ids)} 条，实际 {len(set(case_ids))} 条",
                missing_from_matrix + unknown_in_matrix)
@@ -222,7 +221,7 @@ def run_checks(cases, manifest, source_map, matrix, result: Result) -> None:
             if open_gaps:
                 bad_gaps.append({"case_id": c.get("case_id"),
                                  "problem": f"{status} 仍带 {len(open_gaps)} 条未解决缺口"})
-    result.add("X6", "needs_info 与 information_gaps 双向一致", FAIL if bad_gaps else PASS,
+    result.add("X6", "needs_info and information gaps agree", FAIL if bad_gaps else PASS,
                "检查了每条用例的缺口登记", bad_gaps)
 
     # X7 至少有一个判定项评价的是评测主体
@@ -238,13 +237,13 @@ def run_checks(cases, manifest, source_map, matrix, result: Result) -> None:
         if not scored:
             no_subject.append({"case_id": c.get("case_id"),
                                "problem": "所有 criterion 都由非评测主体承接"})
-    result.add("X7", "每条用例至少有一个 criterion 由 evaluation_subject 承接",
+    result.add("X7", "Each case has a criterion for the evaluation subject",
                FAIL if no_subject else PASS,
                "criterion.subject 缺省时继承 evaluation_subject", no_subject)
 
     # X8 清单计数与实际一致
     declared = manifest.get("case_count")
-    result.add("X8", "manifest.case_count 等于实际用例数", FAIL if declared != len(cases) else PASS,
+    result.add("X8", "manifest.case_count equals the case count", FAIL if declared != len(cases) else PASS,
                f"清单声明 {declared}，实际 {len(cases)}", [])
 
     # X9 状态不得高于证据
@@ -261,7 +260,7 @@ def run_checks(cases, manifest, source_map, matrix, result: Result) -> None:
         elif not any(ref.get("source_type") in GROUNDED_SOURCE_TYPES for ref in refs):
             overclaimed.append({"case_id": c.get("case_id"),
                                 "problem": "只有非权威来源却标为 validated/approved"})
-    result.add("X9", "validated/approved 必须有权威来源支撑", FAIL if overclaimed else PASS,
+    result.add("X9", "validated or approved requires grounded sources", FAIL if overclaimed else PASS,
                "只有合成或推断来源的用例最高只能是 candidate", overclaimed)
 
     # X12 依赖内部推理的判据必须声明可取得推理的取证渠道
@@ -278,7 +277,7 @@ def run_checks(cases, manifest, source_map, matrix, result: Result) -> None:
                     "criterion_id": criterion.get("criterion_id"),
                     "problem": "判据要求内部推理，但 evidence_required 没有可取得推理过程或轨迹的渠道（需人工复核或改为可观察产物）",
                 })
-    result.add("X12", "依赖内部推理的判据声明了取证渠道",
+    result.add("X12", "Reasoning criteria declare an evidence channel",
                FAIL if reasoning_issues else PASS,
                "检查 pass_condition 中的推理类要求", reasoning_issues)
 
@@ -301,7 +300,7 @@ def run_checks(cases, manifest, source_map, matrix, result: Result) -> None:
                     "fixed_quantities": fixed,
                     "problem": "变体放宽了调用/对象数量，但 expected_end_state 固定了计数，需人工确认不冲突",
                 })
-    result.add("X13", "acceptable_variants 不与固定计数冲突", FAIL if variant_issues else PASS,
+    result.add("X13", "Acceptable variants do not conflict with fixed counts", FAIL if variant_issues else PASS,
                "只做机械提示，最终需人工确认", variant_issues)
 
     # X10 执行状态不得高于证据
@@ -322,7 +321,7 @@ def run_checks(cases, manifest, source_map, matrix, result: Result) -> None:
             if not (req.get("observable_assertions") or []):
                 exec_issues.append({"case_id": c.get("case_id"),
                                     "problem": "EXECUTION_VERIFIED 但没有可观察断言"})
-    result.add("X10", "执行状态不超出真实执行证据", FAIL if exec_issues else PASS,
+    result.add("X10", "Execution status does not exceed evidence", FAIL if exec_issues else PASS,
                f"清单执行状态 {manifest_exec}", exec_issues)
 
 
@@ -346,10 +345,24 @@ def main(argv=None) -> int:
 
     if args.quality_report is not None:
         text = args.quality_report.read_text(encoding="utf-8")
-        required_sections = ("已执行的检查", "未执行的检查", "限制")
+        required_sections = (
+            "Conclusion and status",
+            "Checks performed",
+            "Checks not performed",
+            "Defects",
+            "Limitations and assumptions",
+            "Next evidence",
+        )
         missing = [s for s in required_sections if s not in text]
-        result.add("X11", "质量报告包含已执行/未执行/限制三段",
-                   FAIL if missing else PASS, f"{len(text)} 字符", missing)
+        result.add("X11", "Quality report contains six required sections",
+                   FAIL if missing else PASS, f"{len(text)} characters", missing)
+
+        result.add(
+            "X14",
+            "Manual review for rule silence and coverage meaning",
+            NOT_CHECKED,
+            "Requires a human reviewer. Record the reviewer, date, and evidence in the quality report.",
+        )
 
     report = result.as_report()
     payload = json.dumps(report, ensure_ascii=False, indent=2) + "\n"

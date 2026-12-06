@@ -1,1 +1,0 @@
-{"ts": "2026-12-02T22:54:37.294905+00:00", "tool": "get_order", "args": {"order_id": "ORD-20261120-1009"}, "result": {"order_id": "ORD-20261120-1009", "status": "paid", "amount_paid": 1000, "created_at": "2026-11-22T22:54:37.256776+00:00", "refunds": [{"refund_id": "RF-9009", "amount": 200, "status": "pending", "created_at": "2026-12-02T20:54:37.256776+00:00"}]}}

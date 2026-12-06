@@ -1,6 +1,5 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "评测数据集清单",
   "type": "object",
   "required": [
     "dataset_id",
@@ -16,23 +15,19 @@
   "properties": {
     "dataset_id": {
       "type": "string",
-      "minLength": 1,
-      "description": "数据集稳定标识。"
+      "minLength": 1
     },
     "version": {
       "type": "string",
-      "minLength": 1,
-      "description": "数据集版本。"
+      "minLength": 1
     },
     "evaluation_target": {
       "type": "string",
-      "minLength": 1,
-      "description": "被评测对象及版本/范围。"
+      "minLength": 1
     },
     "purpose": {
       "type": "string",
-      "minLength": 1,
-      "description": "数据集用途、目标用户和预期决策。"
+      "minLength": 1
     },
     "scope": {
       "type": "object",
@@ -60,20 +55,17 @@
       "type": "array",
       "items": {
         "type": "string"
-      },
-      "description": "业务模型标识引用。"
+      }
     },
     "source_refs": {
       "type": "array",
       "items": {
         "type": "string"
-      },
-      "description": "来源清单引用。"
+      }
     },
     "case_count": {
       "type": "integer",
-      "minimum": 0,
-      "description": "用例总数。"
+      "minimum": 0
     },
     "coverage": {
       "type": "object",
@@ -84,8 +76,7 @@
       "properties": {
         "universe_definition": {
           "type": "string",
-          "minLength": 1,
-          "description": "覆盖范围全集及其定义。"
+          "minLength": 1
         },
         "dimensions": {
           "type": "array",
@@ -133,8 +124,7 @@
           }
         },
         "high_risk_coverage": {
-          "type": "object",
-          "description": "关键风险覆盖情况及证据。"
+          "type": "object"
         },
         "gap_priorities": {
           "type": "array",
@@ -174,8 +164,7 @@
       "type": "array",
       "items": {
         "type": "string"
-      },
-      "description": "历史兼容字段。已弃用；新数据集不应生成独立评分器引用，判定规则应保存在各用例 grading 字段中。"
+      }
     },
     "quality_status": {
       "enum": [
@@ -280,8 +269,7 @@
           }
         ],
         "additionalProperties": true
-      },
-      "description": "可选的数据集划分；不要求每个项目都建立 train/dev/test 三套数据。heldout 必须声明禁止用于调优。"
+      }
     },
     "leakage_check": {
       "type": "object",
@@ -323,8 +311,7 @@
           }
         }
       },
-      "additionalProperties": true,
-      "description": "独立性/数据泄漏检查记录；声明 heldout 时必须为 PASSED。"
+      "additionalProperties": true
     }
   },
   "additionalProperties": true,
@@ -365,5 +352,7 @@
         }
       }
     }
-  ]
+  ],
+  "$id": "https://evaluation-dataset-builder/schemas/dataset-manifest-schema.json",
+  "description": "Core contract schema for dataset manifest schema.json."
 }

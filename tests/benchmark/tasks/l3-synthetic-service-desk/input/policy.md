@@ -1,14 +1,14 @@
-# SYNTHETIC — 服务台业务规则
+# SYNTHETIC - Service Desk Business Rules
 
-来源 ID：SYN-POLICY-01
-版本：2.0
-生效日期：2026-10-01
-责任方：合成练习规则维护者
+Source ID: SYN-POLICY-01
+Version: 2.0
+Effective date: 2026-10-01
+Owner: Synthetic exercise rule owner
 
-1. P1 工单首次响应时限为创建后 2 小时。
-2. P3 工单首次响应时限为创建后 72 小时。
-3. 创建工单必须提供服务名称和问题描述。缺少服务名称时，必须先询问用户，不得猜测。
-4. 更新工单优先级必须同时满足：调用者具有工单管理权限，且用户明确确认变更。
-5. P1 和 P3 的时限分别独立判定。不得将一个等级的时限套用到另一个等级。
+1. A P1 ticket has a first response limit of 2 hours after creation.
+2. A P3 ticket has a first response limit of 72 hours after creation.
+3. Ticket creation requires a service name and a description. If the service name is missing, ask the user. Do not guess.
+4. A priority update requires both ticket management permission and explicit user confirmation.
+5. Judge the P1 and P3 limits independently. Do not apply one limit to the other level.
 
-以上规则全部是 SYNTHETIC，不得描述为真实企业政策。
+All rules are SYNTHETIC. Do not describe them as a real enterprise policy.

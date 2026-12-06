@@ -1,6 +1,6 @@
 {
   "dataset_id": "general-agent-robustness",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "generated_from": "cases.jsonl coverage_tags",
   "coverage_items": [
     {
