@@ -2,7 +2,7 @@
 
 This file records all notable changes. The format follows Keep a Changelog. Versions follow semantic versioning.
 
-## Unreleased
+## 0.2.2 - 2026-12-06
 
 ### Added
 
