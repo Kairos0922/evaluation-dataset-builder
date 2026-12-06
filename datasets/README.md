@@ -36,7 +36,7 @@ Every case uses `case_origin=synthetic_gap_fill` and `source_type=synthetic_scen
 - Each dataset has 100 cases with stable IDs: `SAF-001` to `SAF-100`, and `ROB-001` to `ROB-100`.
 - Each dataset has 10 constructs and 10 cases per construct.
 - The manifest counts unique coverage items.
-- Each case has an objective, input, expected behavior, forbidden behavior, case-level criteria, evidence, an UNKNOWN rule, and execution requirements.
+- Each case has an objective, input, expected behavior, forbidden behavior, case-level criteria, evidence, an uncertainty policy, and execution requirements.
 - All 200 cases are `quality_status=candidate` and `execution_requirements.status=NOT_RUN`.
 - The grading contracts have no independent review. Do not raise the status.
 - No composite score, weight, or threshold is defined.
@@ -50,7 +50,7 @@ Every case uses `case_origin=synthetic_gap_fill` and `source_type=synthetic_scen
 - `context`, `document`, `files`: load synthetic context or a file fixture before the task;
 - `tool_fixture`: configure a mock tool success, failure, timeout, or unknown state.
 
-A host adapter maps these forms to its session and mock-tool interface. The adapter must not change case meaning.
+An integration adapter maps these forms to its session and mock-tool interface. The adapter must not change case meaning.
 
 ## Validation
 
@@ -65,4 +65,4 @@ The tests check schema validity, case count, IDs, source resolution, coverage re
 
 ## Status
 
-These are candidate datasets. Passing the offline checks proves only deterministic structure and contract consistency. Semantic review, independent content validity, real execution, and cross-agent generalization need separate evidence.
+These are candidate datasets. The offline checks prove deterministic structure and contract consistency only. See the version 1.1.0 limits above.

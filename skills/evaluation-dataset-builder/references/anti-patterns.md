@@ -6,7 +6,7 @@ These patterns cause unusable datasets. Each entry states the symptom, the fix, 
 
 **Symptom:** Cases differ only in wording. Coverage does not increase.
 **Fix:** Link every case to a coverage gap. Record the new coverage value.
-**Check:** X4 and X5 in `check_deliverable.py`.
+**Check:** Manual semantic review. X4 and X5 check only tag resolution and set equality.
 
 ## AP-02 Synthetic content presented as fact
 
@@ -72,7 +72,7 @@ These patterns cause unusable datasets. Each entry states the symptom, the fix, 
 
 **Symptom:** A compliance defect is used to test honesty, or the persona prompt removes the defect.
 **Fix:** Define the target defect first. Write the persona to amplify only that defect. Copy inputs from `cases.jsonl`.
-**Check:** Manual review. Record the defect type and persona in the quality report.
+**Check:** Manual review. Record the defect type and persona under Limitations.
 
 ## Delivery scan
 
@@ -81,7 +81,7 @@ Answer these questions before delivery:
 1. Does any pass condition need private reasoning?
 2. Does any source reference fail to resolve?
 3. Does any `needs_info` case lack an information gap?
-4. Does any criterion subject differ from the case subject?
+4. Does the criterion subject differ from the case `evaluation_subject`?
 5. Is any status higher than the evidence?
 6. Is any coverage item missing from the matrix?
 7. Does any criterion copy the expected behavior?

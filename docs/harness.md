@@ -2,7 +2,7 @@
 
 ## When it is required
 
-A dataset needs an executable harness when its cases call tools, APIs, or state-changing operations. A prose fixture is not an executable environment.
+A dataset needs an executable harness when its cases call tools, APIs, or state-changing operations. A text-only fixture is not an executable environment.
 
 ## Required files
 
@@ -17,7 +17,6 @@ run_plan.md
 - `fixtures.json` maps `fixture_id` to an executable initial state.
 - `tool_stub.py` implements every allowed tool and records each call.
 - `case-env.json` declares purpose and mode for every case.
-- `run_plan.md` states repetitions, model or persona, result files, and pass criteria.
 
 ## Modes
 
@@ -38,6 +37,18 @@ Run each case in the mode declared in `case-env.json`. Do not use one global mod
 - Each trace file contains one case. The recorded case ID matches the file name.
 - The trace records tool, arguments, result, time, and case ID.
 
+## Run plan
+
+The run plan states:
+
+- cases and order;
+- repetitions;
+- model or defect persona;
+- result file naming;
+- evidence to judge: trace, final state, and reply;
+- what counts as a discriminating result;
+- who runs the evaluation and who reviews it.
+
 ## Readiness checks
 
 `check_runnable.py` checks:
@@ -52,24 +63,12 @@ Run each case in the mode declared in `case-env.json`. Do not use one global mod
 
 `check_execution_isolation.py` checks:
 
-- I1: resource IDs belong to the case fixture.
-- I2: the trace case ID matches the file name.
-- I3: the case ID exists.
-- I4: trace files exist.
-- I5: no cross-case resource access.
-
-## Run plan
-
-State:
-
-- cases and order;
-- repetitions;
-- model or persona;
-- result file naming;
-- evidence to judge: trace, final state, and reply;
-- what counts as a discriminating result;
-- who runs the evaluation and who reviews it.
+- I1: trace files exist and parse.
+- I2: every trace case ID belongs to the package.
+- I3: no cross-case resource access succeeds.
+- I4: the trace file case ID matches the file name.
+- I5: no cross-case attempt occurs, even if rejected.
 
 ## Status
 
-Without a real run, the status is `DESIGN_ONLY` or `READY_TO_RUN`. Only a real trace and result supports `EXECUTION_VERIFIED`.
+Without a real run, the status is `DESIGN_ONLY` or `READY_TO_RUN`. Only a real trace and result support `EXECUTION_VERIFIED`.

@@ -45,14 +45,14 @@ Each step records its evidence. A later step cannot turn a missing source into a
 ## Boundaries
 
 - The core product covers dataset construction and quality assurance.
-- Runtime quality measurement is not part of the default skill.
+- The skill does not measure runtime quality by default.
 - Host compatibility is not claimed.
 - A schema pass is not a semantic proof.
-- A design is not an execution.
+- A design is not a run.
 
 ## Failure handling
 
-A validator failure identifies the file and field. A missing dependency identifies the install command. A missing source or gold result produces `needs_info`, not a guessed value. An unexecuted check produces `NOT_RUN`, not `PASS`.
+A validator failure identifies the file and field. The validator names the missing dependency. A missing source or gold result produces `needs_info`, not a guessed value. An unexecuted check produces `NOT_CHECKED`; an unexecuted run produces `NOT_RUN`.
 
 ## Versioning
 
