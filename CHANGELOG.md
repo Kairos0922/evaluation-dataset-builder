@@ -2,7 +2,13 @@
 
 This file records all notable changes. The format follows Keep a Changelog. Versions follow semantic versioning.
 
-## 0.2.1 - Unreleased
+## Unreleased
+
+### Added
+
+- A future plan for the deferred valid text ablation.
+
+## 0.2.1 - 2026-12-06
 
 ### Fixed
 
