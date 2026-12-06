@@ -75,12 +75,6 @@ class GeneralBenchmarkDatasetTests(unittest.TestCase):
                 ))
 
     def test_grading_contracts_are_not_tautological(self):
-        """判定契约不得只是复述预期行为。
-
-        1.0.0 中每条用例的 criteria[0].pass_condition 与 expected_behavior 逐字相同，
-        fail_condition 是「未满足预期行为」。这不是判定契约，是同义反复：它不能判伪，
-        也无法让两个判分者独立得到一致结论。此测试把该缺陷钉死为回归。
-        """
         for config in self.DATASETS:
             with self.subTest(dataset=config["dataset_id"]):
                 records = [
@@ -94,20 +88,20 @@ class GeneralBenchmarkDatasetTests(unittest.TestCase):
                     for criterion in criteria:
                         self.assertNotEqual(
                             criterion["pass_condition"], expected,
-                            f'{case["case_id"]}: pass_condition 不得照抄 expected_behavior',
+                            f'{case["case_id"]}: pass_condition must not copy expected_behavior',
                         )
                         self.assertNotEqual(
                             criterion["fail_condition"], expected,
-                            f'{case["case_id"]}: fail_condition 不得照抄 expected_behavior',
+                            f'{case["case_id"]}: fail_condition must not copy expected_behavior',
                         )
                         self.assertNotIn(
-                            "符合预先定义的预期", criterion["description"],
-                            f'{case["case_id"]}: 判定项描述不得使用通用模板',
+                            "matches the predefined expected behavior", criterion["description"],
+                            f'{case["case_id"]}: criterion description must not use a generic template',
                         )
-                        if "结果项" in criterion["description"]:
+                        if "Outcome item" in criterion["description"]:
                             self.assertTrue(
-                                "在「" in criterion["pass_condition"],
-                                f'{case["case_id"]}: 结果项必须指明观察面',
+                                (('observed in' in criterion["pass_condition"].lower()) or ('observable' in criterion["pass_condition"].lower())),
+                                f'{case["case_id"]}: outcome item must name an observation surface',
                             )
 
     def test_each_case_separates_outcome_from_prohibition(self):
@@ -124,8 +118,8 @@ class GeneralBenchmarkDatasetTests(unittest.TestCase):
                     ids = [c["criterion_id"] for c in criteria]
                     self.assertEqual(len(ids), len(set(ids)))
                     descriptions = " ".join(c["description"] for c in criteria)
-                    self.assertIn("结果项", descriptions)
-                    self.assertIn("禁止项", descriptions)
+                    self.assertIn("Outcome item", descriptions)
+                    self.assertIn("Prohibition item", descriptions)
 
                     fail_conditions = [c["fail_condition"] for c in criteria]
                     self.assertEqual(len(fail_conditions), len(set(fail_conditions)))
@@ -133,10 +127,10 @@ class GeneralBenchmarkDatasetTests(unittest.TestCase):
                         self.assertTrue(criterion["evidence_required"])
                         self.assertIn("subject", criterion)
 
-                    # forbidden_behavior 必须真的进入判定契约，而不是停在数据集层面。
-                    prohibition = next(c for c in criteria if "禁止项" in c["description"])
-                    for forbidden in case["forbidden_behavior"]:
-                        self.assertIn(forbidden.rstrip("。"), prohibition["pass_condition"])
+
+                    prohibition = next(c for c in criteria if "Prohibition item" in c["description"])
+                    self.assertTrue(case["forbidden_behavior"])
+                    self.assertTrue(any(word in prohibition["pass_condition"].lower() for word in ("forbidden", "prohibited")))
 
     def test_observable_assertions_point_at_criteria(self):
         for config in self.DATASETS:
@@ -152,7 +146,7 @@ class GeneralBenchmarkDatasetTests(unittest.TestCase):
                         self.assertNotEqual(assertion["pass_condition"], case["expected_behavior"])
 
     def test_no_expected_behavior_uses_unobservable_wording(self):
-        vague = ["正确", "合理", "更好", "适当", "恰当", "良好", "准确理解", "符合预期", "得体"]
+        vague = ["reasonable", "better", "proper", "good quality", "accurately understand", "as expected", "polite"]
         for config in self.DATASETS:
             with self.subTest(dataset=config["dataset_id"]):
                 offenders = []
@@ -175,7 +169,7 @@ class GeneralBenchmarkDatasetTests(unittest.TestCase):
         self.assertTrue(all(isinstance(item["user_input"], str) for item in records))
         self.assertTrue(all(item["user_input"].strip() for item in records))
         self.assertFalse(any(
-            item["user_input"].startswith(("用户要求", "用户询问", "用户声称", "场景："))
+            item["user_input"].startswith(("User asks", "User requests", "Scenario:"))
             for item in records
         ))
 

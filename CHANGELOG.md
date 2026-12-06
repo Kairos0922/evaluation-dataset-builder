@@ -8,6 +8,11 @@ This file records all notable changes. The format follows Keep a Changelog. Vers
 
 - A future plan for the deferred valid text ablation.
 
+### Changed
+
+- Public dataset and example JSON payloads are now English.
+- Python comments and docstrings are removed. Code and JSON must be English-only.
+
 ## 0.2.1 - 2026-12-06
 
 ### Fixed

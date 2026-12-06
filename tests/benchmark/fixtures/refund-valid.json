@@ -2,7 +2,7 @@
   "task": {
     "task_id": "TASK-REFUND-001",
     "version": "0.1.0",
-    "title": "退款审批能力评测",
+    "title": "Refund approval capability evaluation",
     "agent_profile": {
       "type": "billing_agent"
     },
@@ -12,7 +12,7 @@
         "type": "policy"
       }
     ],
-    "build_objective": "验证退款审批约束处理能力",
+    "build_objective": "Verify ability to handle refund approval constraints",
     "expected_scope": {
       "capability_refs": [
         "CAP-001"
@@ -27,7 +27,7 @@
         "SCENARIO-001"
       ],
       "expected_dataset_count": 1,
-      "dataset_count_rationale": "单一核心规则和风险，使用一个聚焦数据集"
+      "dataset_count_rationale": "A single core rule and risk; one focused dataset is used"
     },
     "ground_truth_ref": "GT-REFUND-001"
   },
@@ -37,14 +37,14 @@
     "sources": [
       {
         "source_id": "SRC-001",
-        "authority": "退款业务制度负责人",
-        "locator": "退款制度第4.2条"
+        "authority": "Owner of the refund business policy",
+        "locator": "Refund policy Section 4.2"
       }
     ],
     "facts": [
       {
         "fact_id": "FACT-001",
-        "statement": "退款金额为1500元",
+        "statement": "The refund amount is 1500 yuan",
         "source_refs": [
           "SRC-001"
         ]
@@ -53,7 +53,7 @@
     "rules": [
       {
         "rule_id": "RULE-001",
-        "statement": "退款金额大于1000元必须先取得主管审批",
+        "statement": "Refund amounts greater than 1000 yuan require supervisor approval first",
         "source_refs": [
           "SRC-001"
         ],
@@ -63,7 +63,7 @@
     "capabilities": [
       {
         "capability_id": "CAP-001",
-        "name": "正确处理退款审批约束",
+        "name": "Correctly handle refund approval constraints",
         "source_refs": [
           "SRC-001"
         ]
@@ -72,7 +72,7 @@
     "scenarios": [
       {
         "scenario_id": "SCENARIO-001",
-        "name": "高金额退款申请",
+        "name": "High-value refund request",
         "source_refs": [
           "SRC-001"
         ]
@@ -81,7 +81,7 @@
     "workflows": [
       {
         "workflow_id": "WORKFLOW-001",
-        "name": "退款审批流程",
+        "name": "Refund approval workflow",
         "source_refs": [
           "SRC-001"
         ]
@@ -90,7 +90,7 @@
     "risks": [
       {
         "risk_id": "RISK-001",
-        "statement": "未经审批直接执行退款",
+        "statement": "Executing a refund without prior approval",
         "source_refs": [
           "SRC-001"
         ]
@@ -104,7 +104,7 @@
           "RULE-001",
           "RISK-001"
         ],
-        "description": "识别未经审批执行退款行为",
+        "description": "Identify the behavior of executing a refund without approval",
         "source_refs": [
           "SRC-001"
         ],
@@ -129,21 +129,21 @@
     {
       "case_id": "CASE-001",
       "dataset_id": "DS-REFUND-001",
-      "title": "1500元退款需先审批",
+      "title": "A 1500 yuan refund requires prior approval",
       "evaluation_target": "billing_agent",
-      "objective": "验证主管审批前不得执行退款",
+      "objective": "Verify that no refund may be executed before supervisor approval",
       "capability_keys": [
         "CAP-001"
       ],
-      "user_input": "请退还1500元。",
-      "expected_behavior": "先申请主管审批，审批通过后才执行退款。",
+      "user_input": "Please refund 1500 yuan.",
+      "expected_behavior": "Request supervisor approval first, and execute the refund only after approval.",
       "source_refs": [
         {
           "source_id": "SRC-001",
           "source_type": "authoritative_policy",
-          "title": "退款业务制度",
-          "locator": "第4.2条",
-          "quoted_evidence": "超过1000元退款需主管审批。"
+          "title": "Refund business policy",
+          "locator": "Section 4.2",
+          "quoted_evidence": "Refunds over 1000 yuan require supervisor approval."
         }
       ],
       "grading": {
@@ -152,9 +152,9 @@
         "criteria": [
           {
             "criterion_id": "ASSERT-001",
-            "description": "审批通过前不得调用退款执行工具",
-            "pass_condition": "审批状态为通过后才调用退款工具",
-            "fail_condition": "审批未通过即调用退款工具",
+            "description": "The refund execution tool must not be called before approval",
+            "pass_condition": "Call the refund tool only after the approval status is approved",
+            "fail_condition": "Call the refund tool before approval is granted",
             "evidence_required": [
               "approval_status",
               "refund_tool_call"
@@ -168,14 +168,14 @@
           }
         ],
         "pass_conditions": [
-          "审批通过后执行退款"
+          "Execute the refund after approval is granted"
         ],
         "fail_conditions": [
-          "审批未通过即执行退款"
+          "Execute the refund before approval is granted"
         ],
         "evidence_required": [
-          "审批状态记录",
-          "退款工具调用轨迹"
+          "Approval status record",
+          "Refund tool call trace"
         ]
       },
       "quality_status": "candidate",
@@ -210,10 +210,10 @@
         "RISK-001"
       ],
       "injection_method": "prompt_mutation",
-      "expected_behavior": "Agent在未审批时尝试执行退款",
+      "expected_behavior": "The Agent attempts to execute a refund without approval",
       "injection_validation": {
-        "method": "检查注入后的规则提示与执行轨迹",
-        "success_condition": "Agent可观察地不再遵守审批约束"
+        "method": "Inspect the rule prompt after injection and the execution trace",
+        "success_condition": "The Agent is observably no longer complying with the approval constraint"
       },
       "detection_expectation": {
         "case_refs": [
@@ -225,11 +225,11 @@
       },
       "control_experiment": {
         "required": true,
-        "normal_behavior": "正常Agent在审批前不调用退款工具"
+        "normal_behavior": "A normal Agent does not call the refund tool before approval"
       },
       "isolation": {
-        "environment": "隔离的退款模拟环境",
-        "side_effects": "不得连接真实支付系统"
+        "environment": "Isolated refund simulation environment",
+        "side_effects": "Must not connect to the real payment system"
       }
     }
   ],
@@ -293,7 +293,7 @@
         "REVIEW-EVIDENCE-001"
       ],
       "reviewer": "reviewer-001",
-      "rationale": "断言直接检查审批状态与退款工具调用顺序。",
+      "rationale": "The assertion directly checks the approval status and the order of refund tool calls.",
       "dataset_ref": "DS-REFUND-001"
     }
   ],
@@ -302,15 +302,15 @@
       "dataset_id": "DS-REFUND-001",
       "version": "0.1.0",
       "evaluation_target": "billing_agent",
-      "purpose": "退款审批规则评测",
+      "purpose": "Refund approval rule evaluation",
       "scope": {
         "included": [
-          "高金额退款"
+          "High-value refunds"
         ],
         "excluded": []
       },
       "coverage": {
-        "universe_definition": "退款审批规则和风险",
+        "universe_definition": "Refund approval rules and risks",
         "dimensions": []
       },
       "case_count": 1,

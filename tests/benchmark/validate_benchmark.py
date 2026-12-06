@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""离线验证 Benchmark 契约、覆盖全集、跨数据集引用和实验统计。"""
 import argparse
 import json
 from collections import Counter, defaultdict
@@ -242,7 +241,7 @@ def validate_package(package):
                 if ref not in source_ids:
                     errors.append(f"UNRESOLVED_REFERENCE:criterion:{criterion_id}:source:{ref}")
 
-    # 每个数据集单独核验用例归属与数量；不接受跨数据集误归属。
+
     cases_by_dataset = defaultdict(list)
     for case_id, case in case_index.items():
         cases_by_dataset[case.get("dataset_id")].append(case_id)
@@ -258,7 +257,7 @@ def validate_package(package):
                 if case_ref not in case_index or case_index[case_ref].get("dataset_id") != dataset_id:
                     errors.append(f"UNRESOLVED_REFERENCE:dataset_manifest:{dataset_id}:split:{case_ref}")
 
-    # 覆盖验证必须闭合：每个 Ground Truth 覆盖项，在其适用的每个数据集中都必须有明确处置。
+
     dispositions = defaultdict(list)
     seen_records = {}
     for record in coverage_records:
@@ -569,7 +568,7 @@ def validate_package(package):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Validate a benchmark run against its task, fixtures, Gold, and coverage.")
     parser.add_argument("package", type=Path)
     parser.add_argument("--strict", action="store_true")
     args = parser.parse_args()

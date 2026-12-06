@@ -1,4 +1,3 @@
-"""执行隔离检查器（scripts/check_execution_isolation.py）的契约测试。"""
 import json
 import sys
 import tempfile
@@ -8,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import check_execution_isolation as ci  # noqa: E402
+import check_execution_isolation as ci
 
 
 def build(root: Path, entries_per_file):
@@ -64,7 +63,6 @@ class IsolationTests(unittest.TestCase):
         self.assertEqual(statuses["I3"], "FAIL")
 
     def test_mixed_case_ids_in_one_file_is_flagged(self):
-        """这正是实测中发生的情况：RFD-003 的文件里混进了 RFD-007 的记录。"""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             traces = build(root, {

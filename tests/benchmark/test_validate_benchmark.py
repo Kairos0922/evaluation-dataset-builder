@@ -1,4 +1,3 @@
-"""Benchmark 契约、覆盖全集、多数据集归属和统计口径的离线回归测试。"""
 import copy
 import importlib.util
 import json
@@ -42,7 +41,7 @@ class BenchmarkValidationTests(unittest.TestCase):
     def test_every_ground_truth_coverage_requirement_needs_disposition(self):
         self.package["ground_truth"]["coverage_requirements"].append({
             "coverage_item_id": "COV-002", "target_refs": ["CAP-001"],
-            "description": "验证另一个能力点", "source_refs": ["SRC-001"],
+            "description": "Verify another capability", "source_refs": ["SRC-001"],
             "criticality": "high", "dataset_refs": ["DS-REFUND-001"]
         })
         result = VALIDATOR.validate_package(self.package)
@@ -53,7 +52,7 @@ class BenchmarkValidationTests(unittest.TestCase):
         self.package["ground_truth"]["coverage_requirements"][0]["dataset_refs"] = ["DS-REFUND-001"]
         self.package["ground_truth"]["coverage_requirements"].append({
             "coverage_item_id": "COV-002", "target_refs": ["CAP-001"],
-            "description": "验证保留的能力点", "source_refs": ["SRC-001"],
+            "description": "Verify a retained capability", "source_refs": ["SRC-001"],
             "criticality": "medium", "dataset_refs": ["DS-REFUND-001"]
         })
         self.package["cases"][0]["coverage_tags"] = [{
@@ -65,7 +64,7 @@ class BenchmarkValidationTests(unittest.TestCase):
         record.pop("case_ref")
         record.pop("assertion_refs")
         record.pop("evidence_refs")
-        record["rationale"] = "该数据集的范围不包含此项能力。"
+        record["rationale"] = "This capability is outside the dataset scope."
         self.package["coverage_validations"].append({
             "coverage_item_ref": "COV-002", "dataset_ref": "DS-REFUND-001",
             "case_ref": "CASE-001", "assertion_refs": ["ASSERT-001"],
@@ -78,7 +77,7 @@ class BenchmarkValidationTests(unittest.TestCase):
     def test_conflicting_coverage_dispositions_fail(self):
         record = copy.deepcopy(self.package["coverage_validations"][0])
         record["status"] = "INVALID"
-        record["rationale"] = "复核发现断言并未测量该能力。"
+        record["rationale"] = "Review found the assertion does not measure this capability."
         self.package["coverage_validations"].append(record)
         result = VALIDATOR.validate_package(self.package)
         self.assertTrue(any("CONFLICTING_COVERAGE_DISPOSITION" in e for e in result["errors"]))

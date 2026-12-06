@@ -1,15 +1,4 @@
 #!/usr/bin/env python3
-"""Validate the host-neutral Agent Skill package and its core contracts.
-
-The validator checks only deterministic properties:
-- exact package file set and frontmatter;
-- English-only runtime text;
-- no host/provider/process coupling;
-- JSON Schema validity and package-internal IDs;
-- quality-standard YAML shape.
-
-It does not evaluate business correctness.
-"""
 from __future__ import annotations
 
 import json
@@ -19,12 +8,12 @@ from pathlib import Path
 
 try:
     import yaml
-except ImportError:  # pragma: no cover - CI installs PyYAML
+except ImportError:
     yaml = None
 
 try:
     from jsonschema import Draft202012Validator
-except ImportError:  # pragma: no cover - CI installs jsonschema
+except ImportError:
     Draft202012Validator = None
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,7 +65,7 @@ def read(path: str) -> str:
 def parse_json(path: str):
     try:
         return json.loads(read(path))
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         ERRORS.append(f"{path} is not valid JSON: {exc}")
         return None
 
@@ -92,7 +81,7 @@ def validate_frontmatter(text: str, version: str) -> None:
         return
     try:
         meta = yaml.safe_load(raw)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         ERRORS.append(f"SKILL.md frontmatter is invalid YAML: {exc}")
         return
     check(isinstance(meta, dict), "frontmatter must be a mapping")
@@ -137,7 +126,7 @@ def validate_schemas() -> None:
             continue
         try:
             Draft202012Validator.check_schema(schema)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             ERRORS.append(f"{path} is not a valid JSON Schema: {exc}")
             continue
         check(schema.get("$schema") == "https://json-schema.org/draft/2020-12/schema",
@@ -164,7 +153,7 @@ def validate_quality_standard() -> None:
         return
     try:
         config = yaml.safe_load(read("references/quality-standard.yaml"))
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         ERRORS.append(f"quality-standard.yaml is invalid: {exc}")
         return
     standard = config.get("standard", {}) if isinstance(config, dict) else {}

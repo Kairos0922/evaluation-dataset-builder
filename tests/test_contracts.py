@@ -10,7 +10,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 import sys
 sys.path.insert(0, str(ROOT / "scripts"))
-import check_docs  # noqa: E402
+import check_docs
 SKILL = ROOT / "skills" / "evaluation-dataset-builder" / "SKILL.md"
 
 

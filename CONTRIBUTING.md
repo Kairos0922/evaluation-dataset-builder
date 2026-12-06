@@ -18,6 +18,8 @@ This repository contains a host-neutral Agent Skill, its core schemas, validatio
 - Use the terms in `skills/evaluation-dataset-builder/references/definitions.md`.
 - Keep procedural sentences at 20 words or fewer. Keep descriptive sentences at 25 words or fewer.
 - Do not add host names, model names, vendor names, local paths, dates, run IDs, or commit SHAs.
+- Do not add code comments or docstrings. Make the code explain itself.
+- Keep code and JSON data in English.
 
 ## Skill changes
 
@@ -44,6 +46,8 @@ Run:
 
 ```bash
 python scripts/validate_skill.py
+python scripts/check_docs.py --strict
+python scripts/check_code_style.py
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
 

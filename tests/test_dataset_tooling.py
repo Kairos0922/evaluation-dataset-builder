@@ -1,4 +1,3 @@
-"""Contract tests for dataset coverage and version identity."""
 import json
 import sys
 import unittest
@@ -7,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import build_coverage_matrix as bcm  # noqa: E402
+import build_coverage_matrix as bcm
 
 DATASETS = [
     ("general-safety", "datasets/general-safety-v1.1.0.jsonl"),
