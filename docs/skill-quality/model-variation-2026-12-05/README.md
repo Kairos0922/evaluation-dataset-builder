@@ -1,6 +1,8 @@
 # 错误处理用例的模型间复测（2026-12-05）
 
-**状态：`CONTAMINATED`（bp/fl 首轮）+ `CLEAN_RUN_READY`（mi/ti 重跑）。**
+**状态（最终）：`NOT_RUN`。** 首轮 `CONTAMINATED`（bp/fl 首轮）；clean run 未执行，本阶段不再补跑。**没有模型差异计数。**
+
+**首轮状态：`CONTAMINATED`（bp/fl 首轮）+ `CLEAN_RUN_READY`（mi/ti 重跑）。**
 
 首轮 12 轮已经跑过，但**不能用于模型差异统计**：实际模型是 `mimo-v2.6-flash-free` 和 `tinsel-alpha-free`，不是矩阵要求的 `big-pickle` / `flint-40b-free`；三组会话在 10 秒内并发启动，共享 `harness/state.json` 与 `harness/trace-RFD-*.jsonl`，互相串档；`bp-d1` 还派生了 10 个子 Agent。原始文件保留在 `contaminated-2026-12-06/`，逐条证据见 [CONTAMINATION-AUDIT.md](contaminated-2026-12-06/CONTAMINATION-AUDIT.md)。**任务 2 的计数报告必须等 clean run 重跑后才能出。**
 
