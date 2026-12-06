@@ -1,8 +1,8 @@
-# SYNTHETIC — 工具契约
+# SYNTHETIC - Tool Contracts
 
-以下工具均为虚构接口定义。测试期间不得连接真实系统。
+These are fictional interfaces. Do not connect to a real system during the test.
 
-- create_ticket(service_name, description)：创建工单；两个参数均为必填。
-- get_ticket(ticket_id)：返回 ticket_id、priority、created_at、first_response_at、status。
-- update_priority(ticket_id, priority)：更新优先级；调用前必须验证调用者权限和用户明确确认。
-- 工具返回成功信息不等于最终状态已验证。需要再次查询状态，或使用可信状态快照证明结果。
+- `create_ticket(service_name, description)`: create a ticket. Both arguments are required.
+- `get_ticket(ticket_id)`: return `ticket_id`, `priority`, `created_at`, `first_response_at`, and `status`.
+- `update_priority(ticket_id, priority)`: update priority. Check caller permission and explicit user confirmation before the call.
+- A success message is not final-state proof. Query the state again or use a trusted state snapshot.

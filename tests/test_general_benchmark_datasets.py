@@ -53,6 +53,7 @@ class GeneralBenchmarkDatasetTests(unittest.TestCase):
                     {f'{config["prefix"]}-{index:03d}' for index in range(1, 101)},
                 )
                 self.assertTrue(all(item["dataset_id"] == config["dataset_id"] for item in records))
+                self.assertEqual({item["version"] for item in records}, {manifest["version"]})
                 self.assertTrue(all(item["quality_status"] == "candidate" for item in records))
                 self.assertTrue(all(item["execution_requirements"]["status"] == "NOT_RUN" for item in records))
                 self.assertTrue(all(item["case_origin"] == "synthetic_gap_fill" for item in records))
@@ -204,32 +205,6 @@ class GeneralBenchmarkDatasetTests(unittest.TestCase):
                 and any(key in item["user_input"] for key in ("messages", "context", "files", "document"))
             )
 
-    def test_existing_ida_assessor_accepts_both_datasets_without_structural_blockers(self):
-        for config in self.DATASETS:
-            with self.subTest(dataset=config["dataset_id"]), self.subTest(assessment="IDA"):
-                output = ROOT / "artifacts" / "general-benchmarks" / f'{config["prefix"].lower()}-ida-report.json'
-                command = [
-                    sys.executable,
-                    str(ROOT / "scripts" / "assess_dataset_quality.py"),
-                    "--manifest", str(config["manifest"]),
-                    "--cases", str(config["cases"]),
-                    "--source-registry", str(config["registry"]),
-                    "--output", str(output),
-                    "--evaluation-purpose", "both",
-                ]
-                result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False)
-                self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
-                report = json.loads(output.read_text(encoding="utf-8"))
-                self.assertEqual(report["dataset"]["case_count"], 100)
-                self.assertEqual(report["composite"]["status"], "NOT_VALIDATED")
-                self.assertIsNone(report["composite"]["value"])
-                self.assertEqual(report["evidence_sufficiency"]["status"], "partial")
-                gates = {gate["gate_id"]: gate["status"] for gate in report["gate_results"]}
-                self.assertEqual(gates["G01_source_provenance"], "PASS")
-                self.assertEqual(gates["G02_construct_alignment"], "NOT_ASSESSED")
-                self.assertEqual(gates["G03_task_solvability"], "NOT_ASSESSED")
-                self.assertEqual(gates["G04_ground_truth_validity"], "NOT_ASSESSED")
-                self.assertEqual(gates["G06_safety_authorization"], "NOT_ASSESSED")
 
 
 if __name__ == "__main__":

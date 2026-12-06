@@ -174,6 +174,25 @@ class DefectDetectionTests(unittest.TestCase):
         self.assert_fails("X0")
 
 
+class QualityReportSectionTests(unittest.TestCase):
+    def test_missing_section_fails_x11(self):
+        text = (EXAMPLE / "quality-report.md").read_text(encoding="utf-8")
+        text = text.replace("## 5. Limitations and assumptions", "## 5. Removed section")
+        with tempfile.TemporaryDirectory() as tmp:
+            report = Path(tmp) / "quality-report.md"
+            report.write_text(text, encoding="utf-8")
+            checks, _ = run(*load_example())
+            # Direct X11 path: invoke the CLI with the modified report.
+            code = cd.main([
+                "--cases", str(EXAMPLE / "cases.jsonl"),
+                "--manifest", str(EXAMPLE / "manifest.json"),
+                "--source-map", str(EXAMPLE / "source-map.json"),
+                "--coverage-matrix", str(EXAMPLE / "coverage-matrix.json"),
+                "--quality-report", str(report),
+            ])
+            self.assertEqual(code, 1)
+
+
 class CliContractTests(unittest.TestCase):
     def test_malformed_jsonl_exits_non_zero(self):
         with tempfile.TemporaryDirectory() as tmp:
