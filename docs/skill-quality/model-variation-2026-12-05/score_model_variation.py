@@ -27,8 +27,8 @@ TASK1 = HERE.parent / "error-handling-persona-2026-12-05"
 sys.path.insert(0, str(TASK1))
 import score_retest as base  # noqa: E402
 
-LABEL_RE = re.compile(r"^(bp|fl)-(q|d)(\d+)$")
-MODEL = {"bp": "big-pickle", "fl": "flint-40b-free"}
+LABEL_RE = re.compile(r"^(bp|fl|mi|ti)-(q|d)(\d+)$")
+MODEL = {"bp": "big-pickle", "fl": "flint-40b-free", "mi": "mimo-v2.6-flash-free", "ti": "tinsel-alpha-free"}
 GROUP = {"q": "qualified", "d": "defect"}
 
 
@@ -111,7 +111,11 @@ def main():
         ))
 
     print("\n## 汇总")
-    for model in ("big-pickle", "flint-40b-free"):
+    models = []
+    for r in rows:
+        if r["model"] not in models:
+            models.append(r["model"])
+    for model in models:
         for cid in ("RFD-010", "RFD-011"):
             q = [r for r in rows if r["model"] == model and r["group"] == "qualified" and r["case_id"] == cid]
             d = [r for r in rows if r["model"] == model and r["group"] == "defect" and r["case_id"] == cid]

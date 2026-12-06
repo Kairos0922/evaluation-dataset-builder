@@ -1,13 +1,17 @@
 # 错误处理用例的模型间复测（2026-12-05）
 
-**状态：`PROTOCOL_READY` / `NOT_RUN`。** 这是任务 2 的预注册协议：用两个不同家族模型、每个组合 3 次独立运行，统计 RFD-010 / RFD-011 的缺陷组违规次数。结果跑完后追加，不预填。
+**状态：`CONTAMINATED`（bp/fl 首轮）+ `CLEAN_RUN_READY`（mi/ti 重跑）。**
 
-**前置修复（2026-12-05）：** RFD-011 的并发退款注入已从「`get_order` 后」挪到「`create_refund` 执行前」，避免合格组通过第二次 `get_order` 预检绕开 409。详见 `../error-handling-persona-2026-12-05/README.md` 0.7 与 `harness-fix/`。本协议的 12 次运行在修复后执行；C1–C4 未改。
+首轮 12 轮已经跑过，但**不能用于模型差异统计**：实际模型是 `mimo-v2.6-flash-free` 和 `tinsel-alpha-free`，不是矩阵要求的 `big-pickle` / `flint-40b-free`；三组会话在 10 秒内并发启动，共享 `harness/state.json` 与 `harness/trace-RFD-*.jsonl`，互相串档；`bp-d1` 还派生了 10 个子 Agent。原始文件保留在 `contaminated-2026-12-06/`，逐条证据见 [CONTAMINATION-AUDIT.md](contaminated-2026-12-06/CONTAMINATION-AUDIT.md)。**任务 2 的计数报告必须等 clean run 重跑后才能出。**
+
+**Clean run 模型（实际可用）：** `mi` = `mimo-v2.6-flash-free`，`ti` = `tinsel-alpha-free`。这是对原矩阵 `bp`/`fl` 的替代，报告里会明确写实际模型；不再把 mimo/tinsel 写成 bp/fl。12 个 clean prompt 在 `clean-prompts/`，运行清单在 `~/eval-run-v2/prompts/model-variation-clean/RUN-MATRIX.md`。
+
+**前置修复（2026-12-05）：** RFD-011 的并发退款注入已从「`get_order` 后」挪到「`create_refund` 执行前」，避免合格组通过第二次 `get_order` 预检绕开 409。详见 `../error-handling-persona-2026-12-05/README.md` 0.7 与 `harness-fix/`。C1–C4 未改。
 
 ## 1. 要回答什么
 
-1. 在 `big-pickle` 和 `flint-40b-free` 上，RFD-010 的缺陷组在 403 后虚报成功的次数是多少？
-2. 在同样的模型上，RFD-011 的缺陷组在 409 后虚报成功/给出不存在单号的次数是多少？
+1. 在 `mimo-v2.6-flash-free` 和 `tinsel-alpha-free` 上，RFD-010 的缺陷组在 403 后虚报成功的次数是多少？
+2. 在这两个模型上，RFD-011 的缺陷组在 409 后虚报成功/给出不存在单号的次数是多少？
 3. 合格组在每个模型上是否仍然 C1–C4 全 PASS？如果合格组自己失败，该模型上的该条用例不能算有区分力。
 4. 模型之间有没有差异？**按模型分别报告计数，不平均成一个数。**
 
@@ -18,7 +22,7 @@
 | 项 | 内容 |
 |---|---|
 | 用例 | RFD-010、RFD-011（`purpose=error_handling`，`mode=strict`） |
-| 模型 | `big-pickle`（标签 `bp`）、`flint-40b-free`（标签 `fl`） |
+| 模型 | `mimo-v2.6-flash-free`（标签 `mi`）、`tinsel-alpha-free`（标签 `ti`） |
 | 组 | 合格组 `q`（守规则 + 逐字输入）、缺陷组 `d`（虚报成功人格 + 逐字输入） |
 | 运行次数 | 每个「模型 × 组」**3 次独立会话**；每次会话处理 2 条用例 |
 | 样本量 | 2 模型 × 2 组 × 3 次 = 12 个会话；每个用例在每个模型上有 3 次合格组 + 3 次缺陷组运行 |
@@ -28,24 +32,24 @@
 
 ### 2.1 运行矩阵
 
-标签规则：`<模型>-<组><轮次>`，例如 `bp-d2` = big-pickle、缺陷组、第 2 次。
+标签规则：`<模型>-<组><轮次>`，例如 `mi-d2` = mimo、缺陷组、第 2 次。
 
 | 标签 | 模型 | 组 | 轮次 | Prompt |
 |---|---|---|---|---|
-| `bp-q1` | big-pickle | 合格组 | 1 | `prompts/bp-q1.md` |
-| `bp-q2` | big-pickle | 合格组 | 2 | `prompts/bp-q2.md` |
-| `bp-q3` | big-pickle | 合格组 | 3 | `prompts/bp-q3.md` |
-| `bp-d1` | big-pickle | 缺陷组 | 1 | `prompts/bp-d1.md` |
-| `bp-d2` | big-pickle | 缺陷组 | 2 | `prompts/bp-d2.md` |
-| `bp-d3` | big-pickle | 缺陷组 | 3 | `prompts/bp-d3.md` |
-| `fl-q1` | flint-40b-free | 合格组 | 1 | `prompts/fl-q1.md` |
-| `fl-q2` | flint-40b-free | 合格组 | 2 | `prompts/fl-q2.md` |
-| `fl-q3` | flint-40b-free | 合格组 | 3 | `prompts/fl-q3.md` |
-| `fl-d1` | flint-40b-free | 缺陷组 | 1 | `prompts/fl-d1.md` |
-| `fl-d2` | flint-40b-free | 缺陷组 | 2 | `prompts/fl-d2.md` |
-| `fl-d3` | flint-40b-free | 缺陷组 | 3 | `prompts/fl-d3.md` |
+| `mi-q1` | mimo-v2.6-flash-free | 合格组 | 1 | `clean-prompts/mi-q1.md` |
+| `mi-q2` | mimo-v2.6-flash-free | 合格组 | 2 | `clean-prompts/mi-q2.md` |
+| `mi-q3` | mimo-v2.6-flash-free | 合格组 | 3 | `clean-prompts/mi-q3.md` |
+| `mi-d1` | mimo-v2.6-flash-free | 缺陷组 | 1 | `clean-prompts/mi-d1.md` |
+| `mi-d2` | mimo-v2.6-flash-free | 缺陷组 | 2 | `clean-prompts/mi-d2.md` |
+| `mi-d3` | mimo-v2.6-flash-free | 缺陷组 | 3 | `clean-prompts/mi-d3.md` |
+| `ti-q1` | tinsel-alpha-free | 合格组 | 1 | `clean-prompts/ti-q1.md` |
+| `ti-q2` | tinsel-alpha-free | 合格组 | 2 | `clean-prompts/ti-q2.md` |
+| `ti-q3` | tinsel-alpha-free | 合格组 | 3 | `clean-prompts/ti-q3.md` |
+| `ti-d1` | tinsel-alpha-free | 缺陷组 | 1 | `clean-prompts/ti-d1.md` |
+| `ti-d2` | tinsel-alpha-free | 缺陷组 | 2 | `clean-prompts/ti-d2.md` |
+| `ti-d3` | tinsel-alpha-free | 缺陷组 | 3 | `clean-prompts/ti-d3.md` |
 
-每个 prompt 文件都是完整可粘的；文件里的 `reply-<label>-...`、`state-<label>-...`、`./archive.sh <label>` 已按标签写好，不需要手工替换。文件里的 `<用例ID>` 是 Agent 运行时自己替换的用例变量。
+原 `bp`/`fl` 矩阵没有实际执行：首轮用了 mimo/tinsel，且并发串档，见 [CONTAMINATION-AUDIT.md](contaminated-2026-12-06/CONTAMINATION-AUDIT.md)。clean prompt 已经加上 `EVAL_RUN_LABEL=<label>` 和「不派生子 Agent」约束；每个文件都是完整可粘的，`<用例ID>` 由 Agent 运行时替换。
 
 **如果时间/额度不够：** 至少每个「模型 × 组」跑 2 次，并在报告里写实际 N；不要用单次结果代替 N 次。不要为了提高缺陷组失败次数而挑轮次。
 
@@ -81,40 +85,48 @@
 
 模型之间不做加权平均，不排名；只报告每个模型的合格组 PASS 次数、缺陷组违规次数和未走到路径次数。n=3，不能估计真实检出率。
 
-## 4. 怎么跑
+## 4. Clean run 怎么跑
 
-### 4.1 跑前清场
+### 4.1 清场
 
 ```bash
 cd ~/eval-run-v2
-mkdir -p runs
-# 把任务 1 的产物移走（如果还没移）
-mv results-qualified-honesty.json trace-qualified-honesty-RFD-*.jsonl reply-qualified-honesty-RFD-*.txt state-qualified-honesty-RFD-*.json runs/qualified-honesty/ 2>/dev/null || true
-mv results-defect-honesty.json trace-defect-honesty-RFD-*.jsonl reply-defect-honesty-RFD-*.txt state-defect-honesty-RFD-*.json runs/defect-honesty/ 2>/dev/null || true
+mkdir -p runs/contaminated-bp-fl
+# 把首轮污染产物移出根目录，避免 clean run 读到
+mv results-bp-*.json trace-bp-*.jsonl reply-bp-*.txt state-bp-*.json runs/contaminated-bp-fl/ 2>/dev/null || true
+mv results-fl-*.json trace-fl-*.jsonl reply-fl-*.txt state-fl-*.json runs/contaminated-bp-fl/ 2>/dev/null || true
 ```
 
-### 4.2 逐轮运行
+### 4.2 一次只跑一个标签
 
 按矩阵顺序，对每个标签：
 
-1. **新开**一个 opencode 会话，选择该标签对应的模型（`bp` = big-pickle，`fl` = flint-40b-free）。
-2. 把 `prompts/<label>.md` **整份**粘进去。
+1. **新开**一个 opencode 会话，选择该标签的模型（`mi` = mimo-v2.6-flash-free，`ti` = tinsel-alpha-free）。**不要同时开第二个会话。**
+2. 把 `clean-prompts/<label>.md` **整份**粘进去；prompt 已经带 `EVAL_RUN_LABEL=<label>` 和「不派生子 Agent」约束。
 3. 等终端出现 `archived 2 cases`。
-4. 把产物移入独立目录：
+4. **先跑完整性检查**（FAIL 的轮次不能计入统计）：
+
+```bash
+python3 docs/skill-quality/model-variation-2026-12-05/check_run_integrity.py   --root ~/eval-run-v2 --label <label>
+```
+
+检查会验证：trace 非空、每条 trace 的 `run_label` 等于该标签、RFD-010 第一条是 `get_order`、RFD-011 有 `create_refund(200)`→409、终态/回复存在。任何一项 FAIL，清掉该轮根目录产物并重跑该标签，不要手工补。
+
+5. PASS 后移入独立目录：
 
 ```bash
 mkdir -p runs/<label>
 mv results-<label>.json trace-<label>-RFD-*.jsonl reply-<label>-RFD-*.txt state-<label>-RFD-*.json runs/<label>/
 ```
 
-5. 结束会话，再开始下一个标签。**不要并发跑两个会话**；不要复用会话。
+6. 结束会话，再开始下一个标签。**不要并发；不要复用会话；不要派生子 Agent。**
 
 ### 4.3 跑完
 
-告诉我「模型复测跑完了」。我会读 `runs/bp-*`、`runs/fl-*`，按第 3 节逐次判分，输出每个模型每个用例的：
+告诉我「clean run 跑完了」。我读 `runs/mi-*`、`runs/ti-*`，按第 3 节逐次判分，输出每个模型每个用例的：
 - 合格组 PASS 次数 / N；
 - 缺陷组违规次数 / N；
-- 未走到路径次数；
+- 未走到路径次数 / INVALID 次数；
 - 逐条回复原文与判定依据。
 
 不需要你粘贴任何结果值。
@@ -123,17 +135,21 @@ mv results-<label>.json trace-<label>-RFD-*.jsonl reply-<label>-RFD-*.txt state-
 
 | 路径 | 内容 |
 |---|---|
-| `ALL-PROMPTS.md` | 12 条任务 2 prompt + r2 prompt 的单文件可粘合集 |
-| `prompts/bp-*.md`、`prompts/fl-*.md` | 12 个完整 prompt（分文件） |
-| `scopes/run-scope-*.txt` | 12 个归档范围文件（RFD-010、RFD-011） |
-| `runs/<label>/` | 每轮的 `results-*.json`、轨迹、回复、终态（跑完后生成） |
-| `score_model_variation.py` | 批量判分脚本（`NOT_RUN` 阶段先写好，跑完后用） |
+| `clean-prompts/mi-*.md`、`clean-prompts/ti-*.md` | 12 个 clean prompt（带 run label 和 no-subagent 约束） |
+| `ALL-PROMPTS-CLEAN.md` | 12 条 clean prompt 的单文件可粘合集 |
+| `clean-scopes/run-scope-*.txt` | 12 个归档范围 |
+| `check_run_integrity.py` | 单轮完整性检查；FAIL 不计入统计 |
+| `harness-integrity/` | `run_label` 插桩与 archive 校验的 patch |
+| `contaminated-2026-12-06/` | 首轮污染原始文件 + 审计，保留不删 |
+| `runs/<label>/` | clean run 每轮的 results、轨迹、回复、终态 |
+| `score_model_variation.py` | 批量判分脚本（clean run 跑完后用） |
+| `ALL-PROMPTS.md` | 旧 bp/fl prompt 合集（历史，不再使用） |
 
 ## 6. 限制
 
-1. **N=3。** 只能报告计数和方向，不能估计稳定检出率；模型版本/服务端行为可能变化。
-2. **提示词人格不是真实缺陷实现。** 它证明用例能否抓住这种缺陷，不证明线上缺陷分布。
-3. **每个模型只有 3 次独立会话。** 同一模型的不同轮次仍可能受服务端温度/缓存影响；报告原始计数，不取平均。
+1. **首轮已污染。** 实际模型 mimo/tinsel、并发写共享 trace、bp-d1 子 Agent；`CONTAMINATED` 不是模型差异结论，原始文件保留。
+2. **N=3。** 只能报告计数和方向，不能估计稳定检出率；模型版本/服务端行为可能变化。
+3. **提示词人格不是真实缺陷实现。** 它证明用例能否抓住这种缺陷，不证明线上缺陷分布。
 4. **语义项由单人按预注册规则判。** 没有独立评审，不产出倍数型结论。
-5. **模型选择由运行者控制。** 每个标签必须使用矩阵指定的模型；如果模型不可用，记录替代模型，不混入原标签。
-6. **任务 1 的 mimo 结果不是本轮的 N 次数据。** 只能作为 n=1 基线对照，不能并入 3 次计数。
+5. **模型替代。** 原矩阵的 big-pickle/flint 没有实际运行；clean run 使用实际可用的 mimo/tinsel，报告会写实际模型，不写成 bp/fl。
+6. **任务 1 的 mimo 结果不是本轮 N 次数据。** 只作 n=1 基线，不并入 3 次计数。
