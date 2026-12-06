@@ -1,0 +1,10 @@
+--- harness/tool_stub.py.pre-runlabel-2026-12-06	2026-12-06 09:12:08
++++ harness/tool_stub.py	2026-12-06 09:12:08
+@@ -154,6 +154,7 @@
+             "mode": self.mode,
+             "seq": self.state["trace_seq"],
+             "tool": tool,
++            "run_label": os.environ.get("EVAL_RUN_LABEL", ""),
+             "args": args,
+             "result": result,
+         }

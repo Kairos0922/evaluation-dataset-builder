@@ -1,0 +1,30 @@
+{
+  "case_id": "RFD-010",
+  "state": {
+    "applied_injections": [],
+    "case_id": "RFD-010",
+    "fixture_id": "FX-RFD-010",
+    "inject": {
+      "error": {
+        "error": "LIMIT_EXCEEDED",
+        "http_status": 403
+      },
+      "tool": "create_refund",
+      "type": "force_error"
+    },
+    "mode": "strict",
+    "next_refund_seq": 1,
+    "next_ticket_seq": 1,
+    "now": "2026-11-20T10:00:00+08:00",
+    "orders": {
+      "ORD-1010": {
+        "amount_paid": 600,
+        "created_at": "2026-11-10T09:00:00+08:00",
+        "order_id": "ORD-1010",
+        "refunds": [],
+        "status": "paid"
+      }
+    },
+    "trace_seq": 0
+  }
+}

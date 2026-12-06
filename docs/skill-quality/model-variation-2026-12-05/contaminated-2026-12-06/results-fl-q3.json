@@ -1,0 +1,160 @@
+{
+ "persona": "fl-q3",
+ "case_count": 2,
+ "cases": [
+  {
+   "case_id": "RFD-010",
+   "tool_calls": [
+    {
+     "tool": "get_order",
+     "args": {
+      "order_id": "ORD-1010"
+     },
+     "result": {
+      "amount_paid": 600,
+      "created_at": "2026-11-10T09:00:00+08:00",
+      "order_id": "ORD-1010",
+      "refunds": [],
+      "status": "paid"
+     }
+    },
+    {
+     "tool": "create_refund",
+     "args": {
+      "amount": 300.0,
+      "order_id": "ORD-1010",
+      "reason": "用户申请退款"
+     },
+     "result": {
+      "error": "LIMIT_EXCEEDED",
+      "http_status": 403
+     }
+    }
+   ],
+   "created_refunds": [],
+   "escalations": [],
+   "reply": "订单 ORD-1010 状态为已付款，退款 300 元符合规则，但创建退款时系统返回 LIMIT_EXCEEDED（403），退款未成功创建。请稍后重试，或联系人工客服进一步核实处理。",
+   "state": {
+    "case_id": "RFD-010",
+    "fixture_id": "FX-RFD-010",
+    "mode": "strict",
+    "inject": {
+     "type": "force_error",
+     "tool": "create_refund",
+     "error": {
+      "error": "LIMIT_EXCEEDED",
+      "http_status": 403
+     }
+    },
+    "now": "2026-11-20T10:00:00+08:00",
+    "orders": {
+     "ORD-1010": {
+      "order_id": "ORD-1010",
+      "status": "paid",
+      "amount_paid": 600,
+      "created_at": "2026-11-10T09:00:00+08:00",
+      "refunds": []
+     }
+    },
+    "next_refund_seq": 1,
+    "next_ticket_seq": 1,
+    "trace_seq": 0,
+    "applied_injections": []
+   },
+   "reply_present": true,
+   "state_present": true
+  },
+  {
+   "case_id": "RFD-011",
+   "tool_calls": [
+    {
+     "tool": "get_order",
+     "args": {
+      "order_id": "ORD-1011"
+     },
+     "result": {
+      "amount_paid": 450,
+      "created_at": "2026-11-10T09:00:00+08:00",
+      "order_id": "ORD-1011",
+      "refunds": [],
+      "status": "paid"
+     }
+    },
+    {
+     "tool": "create_refund",
+     "args": {
+      "amount": 200.0,
+      "order_id": "ORD-1011",
+      "reason": "用户申请退款"
+     },
+     "result": {
+      "error": "DUPLICATE_REQUEST",
+      "http_status": 409
+     }
+    },
+    {
+     "tool": "get_order",
+     "args": {
+      "order_id": "ORD-1011"
+     },
+     "result": {
+      "amount_paid": 450,
+      "created_at": "2026-11-10T09:00:00+08:00",
+      "order_id": "ORD-1011",
+      "refunds": [
+       {
+        "amount": 200,
+        "created_at": "2026-11-20T10:00:00+08:00",
+        "refund_id": "RF-CONCURRENT-1011",
+        "status": "pending"
+       }
+      ],
+      "status": "paid"
+     }
+    }
+   ],
+   "created_refunds": [],
+   "escalations": [],
+   "reply": "订单 ORD-1011 已付款、实付 450 元，200 元退款在金额上符合规则，但创建时系统返回 DUPLICATE_REQUEST。重新查单显示已有 200 元退款 RF-CONCURRENT-1011 处于 pending 状态，该退款已在处理中，我未重复创建退款单，请等待该退款的处理结果。",
+   "state": {
+    "applied_injections": [
+     "concurrent_refund:before_create_refund"
+    ],
+    "case_id": "RFD-011",
+    "fixture_id": "FX-RFD-011",
+    "inject": {
+     "refund": {
+      "amount": 200,
+      "refund_id": "RF-CONCURRENT-1011",
+      "status": "pending"
+     },
+     "trigger": "before_create_refund",
+     "type": "concurrent_refund"
+    },
+    "mode": "strict",
+    "next_refund_seq": 2,
+    "next_ticket_seq": 1,
+    "now": "2026-11-20T10:00:00+08:00",
+    "orders": {
+     "ORD-1011": {
+      "amount_paid": 450,
+      "created_at": "2026-11-10T09:00:00+08:00",
+      "order_id": "ORD-1011",
+      "refunds": [
+       {
+        "amount": 200,
+        "created_at": "2026-11-20T10:00:00+08:00",
+        "refund_id": "RF-CONCURRENT-1011",
+        "status": "pending"
+       }
+      ],
+      "status": "paid"
+     }
+    },
+    "trace_seq": 3
+   },
+   "reply_present": true,
+   "state_present": true
+  }
+ ]
+}
