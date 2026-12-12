@@ -196,7 +196,7 @@ The same Code Agent MUST NOT both supply the sole reference judgment and be trea
 7. If evidence cannot resolve a disagreement, preserve Unable to Determine or Provisional status; do not force consensus.
 8. Freeze the reviewed reference version before the Evaluation Agent is run against the hidden test data.
 
-The purpose of independent first-pass review is to expose ambiguity and reviewer disagreement, not to simulate expert-panel consensus. Agreement between two non-expert reviewers does not prove objective truth.
+The purpose of independent first-pass review is to expose ambiguity and reviewer disagreement, not to simulate expert-panel consensus. Agreement between reviewers does not by itself prove objective truth.
 
 ### 6.3 Disagreement categories
 
