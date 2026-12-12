@@ -388,6 +388,29 @@ At minimum, the orchestrator MUST distinguish:
 
 Execution failure MUST NOT be silently scored as a low semantic-quality score. Where execution reliability is itself under evaluation, the failure is recorded against that property using the declared metric protocol.
 
+### 10.4 Canonical status values and cross-document compatibility
+
+The companion specifications describe some statuses using human-readable labels, while execution artifacts require machine-readable values. Implementations MUST use one canonical serialized value for each semantic state and MAY render a human-readable label in reports.
+
+The following canonical values are recommended and MUST be mapped consistently:
+
+| Semantic concept | Canonical serialized value | Human-readable label |
+|---|---|---|
+| Metric applies | `applicable` | Applicable |
+| Not applicable | `not_applicable` | N/A |
+| Source lacks required evidence | `insufficient_evidence` | Insufficient Evidence |
+| Evidence remains ambiguous or conflicting | `unable_to_determine` | Unable to Determine |
+| Required execution did not complete | `execution_failure` | Execution Failure |
+| Expert decision is pending | `pending_adjudication` | Pending Adjudication |
+| Root cause causally verified | `verified` | Verified |
+| Root cause supported but not causally verified | `evidence_supported` | Evidence-supported |
+| Root cause remains a hypothesis | `unverified` | Unverified |
+| Release decision | `pass`, `conditional_pass`, `fail`, `inconclusive` | Pass, Conditional Pass, Fail, Inconclusive |
+
+Stage execution states and metric-result states are separate namespaces. For example, `completed` is a stage execution state, while `pass` is a release or gate outcome. Implementations MUST NOT conflate them.
+
+The canonical values above define serialization, not new metric semantics. The definitions and interpretation in ME-SPEC remain authoritative. Any implementation using alternative enum values MUST provide a lossless, versioned mapping and MUST NOT collapse distinct states into one value.
+
 ## 11. Metric calculation and aggregation
 
 ### 11.1 Frozen metric protocol
