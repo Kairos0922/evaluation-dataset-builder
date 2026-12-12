@@ -1,26 +1,46 @@
 # Evaluation Agent Meta-Evaluation Specifications
 
-This directory contains the normative specifications for evaluating the quality of the Evaluation Agent itself.
+This directory defines how to evaluate the quality of the **Evaluation Agent itself**. It is separate from the Evaluation Dataset Builder Skill implementation.
 
-These documents are maintained separately from the dataset-builder Skill implementation. The Skill remains responsible for building and validating evaluation datasets; this specification set defines how the Evaluation Agent's evaluation quality is measured.
+The Evaluation Agent evaluates business Agents using user-provided business dimensions and Rubrics. Meta-Evaluation tests whether those evaluations and subsequent diagnoses are accurate, evidence-grounded, and useful.
 
-## Documents
+## Normative documents
 
-- `meta-evaluation-specification.md` — quality dimensions, metric definitions, measurement protocols, scoring rubrics, and release gates.
-- `meta-evaluation-dataset-specification.md` — dataset composition, sampling, ground-truth annotation, splits, and leakage controls.
-- `meta-evaluation-execution-specification.md` — run configuration, evaluation workflow, ground-truth isolation, independent validation, and reporting.
+- \`meta-evaluation-specification.md\` — quality model, core metrics, measurement rules, validity checks, and release principles.
+- \`meta-evaluation-dataset-specification.md\` — test data, reference-answer construction, annotation, confidence states, splits, and leakage controls.
+- \`meta-evaluation-execution-specification.md\` — run workflow, role boundaries, hidden-reference isolation, independent validation, and reporting.
 
-## Scope
+The three documents are complementary: **what and how well to measure; what evidence to measure against; how to run and verify the measurement.** No fourth normative specification is required at this stage.
 
-The Evaluation Agent is assessed across:
+## Scope and evaluation sequence
 
-1. Individual Evaluation Quality
-2. Batch Diagnosis Quality
-3. Root Cause Analysis Quality
-4. Solution Quality
+The long-term quality model covers:
 
-The specifications cover both Trace-level and Session-level evaluation, followed by batch-level diagnosis and solution validation.
+1. Individual Trace / Session evaluation.
+2. Batch issue-pattern discovery and membership/separation.
+3. Root-cause identification and evidence support.
+4. Solution assessment, which is deferred until suitable implementation experiments exist.
+
+The required workflow is individual-first: evaluate each selected Trace or complete Session independently, then analyze the resulting batch, then assess root causes. Batch impressions must not replace item-level evaluation. The user supplies business evaluation dimensions and Rubrics; the Evaluation Agent discovers issue patterns and candidate root causes rather than requiring the user to predefine them.
+
+## Core metrics and staged validation
+
+The current proposed core model contains seven metrics:
+
+- A1 Scoring Accuracy
+- A2 Issue Detection Quality
+- A3 Evidence Quality
+- B1 Issue Pattern Discovery Quality
+- B2 Pattern Membership & Separation Quality
+- C1 Root Cause Identification Quality
+- C2 Root Cause Evidence Support
+
+The first executable Pilot is limited to A1–A3. B1–B2 and C1–C2 follow in later phases. Solution metrics D1–D3 are deferred; D3 requires an actual repair experiment.
+
+## Current operating constraints
+
+The current team consists of the user, a tester, and an existing Code Agent. The Code Agent may assist with evidence extraction, candidate discovery, and consistency checks, but is not an independent expert and cannot approve its own suggestions as reference truth. Human-reviewed references must disclose who reviewed them and what evidence supports them. Unresolved cases remain uncertain rather than being forced into definitive labels.
 
 ## Status
 
-This directory is the dedicated home for the specification set. Documents are added and versioned independently; a listed document is not considered approved until its contents are present and reviewed.
+These documents are **Draft v0.2 for review**, reflecting the current design decisions and available resources. They do not claim that a Pilot has been executed, that the metrics have been empirically validated, or that the Evaluation Agent has passed any quality gate.
