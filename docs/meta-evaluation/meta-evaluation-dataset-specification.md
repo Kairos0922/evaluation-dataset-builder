@@ -1,628 +1,310 @@
 # Meta-Evaluation Dataset Specification
 
-- Specification ID: ME-DATA
-- Version: 1.0.0
-- Status: Draft for review
-- Applies to: Evaluation Agent Meta-Evaluation
-- Companion specification: [Meta-Evaluation Specification](./meta-evaluation-specification.md)
-
-## 1. Purpose
-
-This specification defines the datasets required to evaluate the quality of the Evaluation Agent. It establishes dataset units, sample schemas, scenario coverage, ground-truth construction, sampling, partitioning, leakage prevention, provenance, quality checks, and acceptance requirements.
-
-The dataset MUST support evaluation of the complete workflow:
-
-1. Independent evaluation of each Trace or Session.
-2. Batch-level discovery and diagnosis after individual evaluations are complete.
-3. Root-cause analysis supported by evidence.
-4. Solution assessment and, where implemented, experimental effectiveness validation.
-
-The dataset MUST make it possible to distinguish an incorrect judgment from missing evidence, an incomplete reference answer, an inapplicable metric, and an execution failure.
-
-## 2. Scope and normative language
-
-The keywords MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY are normative.
-
-This specification covers four dataset families:
-
-- Individual Evaluation Dataset: Trace and Session samples.
-- Batch Diagnosis Dataset: complete batches and their expected diagnostic findings.
-- Solution Validation Dataset: proposed or implemented changes and their validation experiments.
-- Shared Ground-Truth and Dataset Governance: annotation, provenance, partitioning, versioning, and quality controls.
-
-This specification does not prescribe the business metrics a user chooses for a particular evaluation task. Those business metrics and their rubrics are inputs to the Evaluation Agent. Nor does this specification define the Evaluation Agent's runtime architecture.
-
-## 3. Dataset architecture and units
-
-### 3.1 Dataset families
-
-| Dataset family | Atomic sample unit | Primary question |
-|---|---|---|
-| Trace | One complete Trace | Did the Agent evaluate this Trace correctly? |
-| Session | One complete Session, including its constituent Traces and context | Did the Agent evaluate the full interaction correctly? |
-| Batch Diagnosis | One complete, fixed batch of Trace and/or Session samples | Did the Agent discover and diagnose the batch-level patterns correctly? |
-| Solution Validation | One solution case; for effectiveness, one completed experiment | Is the proposed solution aligned, feasible, and demonstrably effective? |
-
-Trace and Session datasets MUST remain separately identifiable and separately reportable. A Session MUST preserve the ordered relationship among its Traces; flattening a Session into unrelated Trace records is not an acceptable substitute for Session evaluation.
-
-A Batch Diagnosis sample MUST be a complete batch with a fixed membership manifest. A single Trace, a handful of selected examples, or an extracted cluster MUST NOT be represented as a complete Batch sample.
-
-A Solution Validation case MUST declare whether it is proposal-only, implemented, or experiment-completed. These states determine which solution metrics are applicable.
-
-### 3.2 Relationships
-
-The dataset MAY link records across families using stable identifiers:
-
-- Trace records MAY belong to a Session.
-- Trace and Session records MAY be members of a Batch.
-- A Batch diagnosis MAY reference one or more root-cause records.
-- A Solution case MAY address one or more adjudicated root causes.
-- An experiment MAY reference its pre-change and post-change runs.
-
-All relationships MUST be explicit. They MUST NOT rely on filename conventions or implicit row ordering.
-
-### 3.3 Canonical identifiers
-
-Each record MUST have a stable, unique identifier within its dataset version. Recommended identifiers are:
-
-- `trace_sample_id`
-- `session_sample_id`
-- `batch_sample_id`
-- `solution_case_id`
-- `experiment_id`
-- `ground_truth_id`
-- `annotation_id`
-
-Identifiers MUST NOT encode secrets or personal information. When source-system identifiers are sensitive, use pseudonymous dataset identifiers and retain any mapping separately under restricted access.
-
-## 4. Shared record and provenance requirements
-
-Every sample MUST carry, where applicable:
-
-| Field | Requirement | Description |
-|---|---|---|
-| `sample_id` | Required | Stable identifier in this dataset version |
-| `sample_type` | Required | trace, session, batch, solution_case, or experiment |
-| `dataset_version` | Required | Immutable dataset release identifier |
-| `source_type` | Required | real, constructed, counterfactual, adversarial, or mixed |
-| `source_reference` | Conditional | Restricted pointer to source material or generation record |
-| `created_at` | Required | Creation timestamp in ISO 8601 |
-| `task_context` | Required | Business task and operating context needed to interpret the sample |
-| `evaluation_config_ref` | Conditional | Versioned business metric and rubric configuration |
-| `ground_truth_ref` | Required for scored samples | Reference to the separately stored ground truth |
-| `split` | Required after partitioning | development, validation, or test |
-| `privacy_classification` | Required | Data handling classification |
-| `notes` | Optional | Additional non-normative context |
-
-Source material, ground truth, and Agent-visible inputs MUST be stored as logically distinct artifacts. The Evaluation Agent MUST NOT receive hidden reference answers during a blind evaluation run.
-
-## 5. Individual Evaluation Dataset
-
-### 5.1 Trace Dataset
-
-#### 5.1.1 Sample unit
-
-One sample is one complete Trace with the context required to judge the selected business metrics. The record SHOULD preserve the original event order, tool requests, tool responses, errors, relevant state transitions, and final outcome.
-
-A Trace sample MUST NOT omit events that materially change the interpretation of the Agent's behavior. If a Trace is truncated or partially redacted, this limitation MUST be declared.
-
-#### 5.1.2 Minimum schema
-
-| Field | Requirement | Description |
-|---|---|---|
-| `trace_sample_id` | Required | Dataset identifier |
-| `task_context` | Required | User goal, constraints, and relevant environment |
-| `trace_events` | Required | Ordered event sequence |
-| `trace_events[].event_id` | Required | Stable event identifier |
-| `trace_events[].sequence` | Required | Event order |
-| `trace_events[].timestamp` | Conditional | Timestamp where available and safe |
-| `trace_events[].event_type` | Required | For example, assistant message, tool call, tool result, error, or state event |
-| `trace_events[].payload` | Required | Event content, with secrets removed or protected |
-| `final_outcome` | Required | Observed task outcome or explicit unknown state |
-| `environment_context` | Conditional | Tool definitions, versions, permissions, and relevant runtime constraints |
-| `completeness_status` | Required | complete, partial, or uncertain |
-| `limitations` | Optional | Known omissions or interpretive constraints |
-
-#### 5.1.3 Scenario coverage
-
-The Trace Dataset SHOULD include, where relevant to the target business capability:
-
-- Correct execution and successful completion.
-- Incorrect tool selection, including unnecessary tool use.
-- Missing, incorrect, malformed, or type-invalid parameters.
-- Tool errors, timeouts, and unavailable tools.
-- Correct recovery after an error.
-- Incorrect retries, repeated failures, or failure to recover.
-- Poor planning, ordering, or orchestration of tool calls.
-- Inefficient or redundant tool use.
-- Tasks that do not require a tool.
-- Ambiguous tasks or insufficient evidence.
-- Multiple simultaneous defects.
-- Plausible-looking behavior that reaches the wrong outcome.
-- Correct behavior under non-obvious constraints.
-
-Coverage MUST be mapped to the business metrics and rubrics being evaluated. This list is a coverage prompt, not a fixed built-in taxonomy imposed on every user task.
-
-### 5.2 Session Dataset
-
-#### 5.2.1 Sample unit
-
-One sample is a complete interaction Session. It MUST preserve all relevant constituent Traces, their order, shared context, and cross-Trace dependencies.
-
-Session evaluation is not equivalent to independently scoring each Trace and averaging the scores. The reference answer MUST identify session-level behavior that can only be judged from the complete interaction, such as context retention, consistency, goal progress, recovery across turns, and cumulative outcome.
-
-#### 5.2.2 Minimum schema
-
-| Field | Requirement | Description |
-|---|---|---|
-| `session_sample_id` | Required | Dataset identifier |
-| `session_context` | Required | Initial goal, constraints, and relevant user context |
-| `trace_sample_ids` | Required | Ordered list of constituent Trace sample identifiers |
-| `shared_state` | Conditional | State shared or carried across Traces |
-| `cross_trace_relations` | Conditional | Dependencies, references, handoffs, or state transitions |
-| `session_outcome` | Required | Final outcome, including partial or failed completion |
-| `session_completeness` | Required | complete, partial, or uncertain |
-| `known_limitations` | Optional | Missing context or evidence |
-
-A Session MUST NOT be assembled by arbitrarily concatenating unrelated Traces. Where a Session is incomplete, the missing boundary or context MUST be documented.
-
-#### 5.2.3 Scenario coverage
-
-The Session Dataset SHOULD include:
-
-- Successful multi-turn task completion.
-- Context or constraint retention across turns.
-- Context loss or contradiction.
-- Correct and incorrect continuation after an earlier tool result.
-- Recovery that spans multiple Traces.
-- Premature completion or failure to complete the user's goal.
-- Repeated or contradictory actions across turns.
-- Dependencies between earlier and later tool calls.
-- Changes in user intent or constraints.
-- Mixed-quality sessions in which some Traces are correct and others are not.
-- Cases where the Session-level judgment differs materially from the sum of isolated Trace judgments.
-
-## 6. Batch Diagnosis Dataset
-
-### 6.1 Sample unit and batch manifest
-
-One sample is one complete, fixed batch. Its manifest MUST enumerate every included Trace and/or Session sample, identify the batch construction rule, and record the batch size and time or task boundary where relevant.
-
-The batch membership MUST be frozen for a dataset release. Removing inconvenient normal samples or adding examples after seeing the Agent's diagnosis invalidates the original batch identity and requires a new version.
-
-### 6.2 Minimum schema
-
-| Field | Requirement | Description |
-|---|---|---|
-| `batch_sample_id` | Required | Stable batch identifier |
-| `member_sample_ids` | Required | Complete ordered or canonically sorted membership |
-| `member_sample_types` | Required | Trace and/or Session |
-| `batch_context` | Required | Shared task, product, environment, or time context |
-| `construction_method` | Required | Natural, sampled, constructed, counterfactual, or mixed |
-| `sampling_window` | Conditional | Time or event window |
-| `batch_size` | Required | Number of member samples |
-| `ground_truth_ref` | Required for scored batches | Batch-level reference diagnosis |
-
-### 6.3 Required diagnostic scenario families
-
-The Batch Diagnosis Dataset SHOULD contain complete batches covering all of the following patterns:
-
-1. Same root cause, different observable symptoms.
-2. Similar observable symptoms, different underlying root causes.
-3. Multiple root causes occurring in the same batch.
-4. Isolated or rare failures mixed with recurring systematic failures.
-5. Predominantly normal samples with a small number of meaningful failures.
-6. Cross-Trace or cross-Session dependencies and patterns.
-7. A genuine pattern alongside misleading superficial similarities.
-8. A pattern whose evidence is insufficient to establish a root cause.
-9. Multiple manifestations that should be grouped separately rather than forced into one cluster.
-10. A batch in which no meaningful recurring issue is present.
-
-These cases are necessary to test whether the Agent can discover patterns rather than merely repeat a predefined failure taxonomy.
-
-### 6.4 Batch ground-truth content
-
-The batch ground truth SHOULD include:
-
-- Expected issue patterns and concise definitions.
-- Member sample IDs supporting each pattern.
-- Relevant counterexamples or excluded members.
-- Expected frequency and denominator.
-- Severity distribution where severity is defined.
-- Root-cause hypotheses and their adjudicated status.
-- Evidence references supporting each conclusion.
-- Relationships among patterns: shared cause, shared symptom, causal dependency, or coincidence.
-- Reasonable solution directions, where evidence supports them.
-- Explicit uncertainty and known limits of the reference answer.
-
-The ground truth MUST distinguish:
-
-- Same cause with multiple manifestations.
-- Different causes with similar manifestations.
-- Common cause versus common outcome.
-- Causal relationship versus mere co-occurrence.
-
-Frequency MUST specify its denominator and counting unit. For example, a pattern may be reported as affected Traces divided by all Traces, or affected Sessions divided by all Sessions. These rates MUST NOT be mixed without explicit labeling.
-
-## 7. Solution Validation Dataset
-
-### 7.1 Case states
-
-Every solution case MUST declare one of these states:
-
-| State | Meaning | Applicable solution metrics |
-|---|---|---|
-| `proposal_only` | A solution has been proposed but not implemented | Alignment and feasibility |
-| `implemented` | The change has been implemented, but a qualifying effectiveness experiment is not complete | Alignment and feasibility; effectiveness pending |
-| `experiment_completed` | A documented experiment has been completed and its evidence is available | Alignment, feasibility, and effectiveness where the experiment supports a conclusion |
-
-An unimplemented solution MUST NOT receive an effectiveness score of zero. Effectiveness is not applicable or pending until sufficient experimental evidence exists.
-
-### 7.2 Minimum solution-case schema
-
-| Field | Requirement | Description |
-|---|---|---|
-| `solution_case_id` | Required | Stable case identifier |
-| `root_cause_refs` | Required | Root causes the solution claims to address |
-| `problem_statement` | Required | Adjudicated problem definition |
-| `solution_description` | Required | Proposed change and intended mechanism |
-| `case_state` | Required | proposal_only, implemented, or experiment_completed |
-| `implementation_ref` | Conditional | Code, configuration, prompt, workflow, or release reference |
-| `pre_change_run_ref` | Conditional | Baseline run |
-| `post_change_run_ref` | Conditional | Post-change run |
-| `experiment_ref` | Conditional | Completed experiment record |
-| `side_effect_metrics` | Conditional | Related metrics monitored for regressions |
-| `expert_adjudication_ref` | Required for scored cases | Reference to expert judgment |
-
-### 7.3 Experiment design requirements
-
-A qualifying effectiveness experiment SHOULD:
-
-- Define the target problem and expected mechanism before observing results.
-- Preserve the pre-change configuration and baseline results.
-- Record the exact implementation and version under test.
-- Use the same evaluation dataset and comparable runtime conditions before and after the change, unless a justified design requires otherwise.
-- Include repeated runs where stochasticity may materially affect results.
-- Measure target metrics and relevant non-target quality metrics.
-- Record regressions, trade-offs, and unexpected effects.
-- Use a control or comparison condition when feasible and appropriate.
-- Document confounders and limits on causal interpretation.
-
-A before/after improvement MUST NOT automatically be treated as proof that the solution caused the improvement. The report MUST distinguish observed change from causally supported effectiveness.
-
-### 7.4 Experiment record schema
-
-| Field | Requirement | Description |
-|---|---|---|
-| `experiment_id` | Required | Stable experiment identifier |
-| `solution_case_id` | Required | Parent solution case |
-| `hypothesis` | Required | Expected effect and mechanism |
-| `baseline_config` | Required | Agent, model, prompt, tools, and environment versions |
-| `candidate_config` | Required | Changed configuration and version |
-| `dataset_version` | Required | Dataset used |
-| `run_protocol` | Required | Repetitions, controls, and execution conditions |
-| `target_metrics` | Required | Metrics expected to improve |
-| `guardrail_metrics` | Required | Metrics checked for regressions |
-| `baseline_results` | Required | Baseline measurements |
-| `candidate_results` | Required | Candidate measurements |
-| `deviations` | Optional | Protocol deviations |
-| `confounders` | Optional | Known alternative explanations |
-| `expert_conclusion` | Required | Supported, unsupported, inconclusive, or mixed |
-
-## 8. Ground Truth specification
-
-### 8.1 Ground-truth principles
-
-Ground truth is an independently established reference, not simply the Evaluation Agent's own output or a second run of the same Agent.
-
-Ground truth MUST be created without exposing hidden reference answers to the Agent during blind evaluation. Annotators SHOULD be independent of the Agent run being scored and SHOULD NOT use its output as the sole basis for their labels.
-
-Ground truth MAY contain multiple valid interpretations where the evidence does not support a single definitive answer. The dataset MUST preserve uncertainty rather than manufacture certainty.
-
-### 8.2 Ground-truth schema
-
-A scored sample's ground truth SHOULD contain:
-
-| Field | Requirement | Description |
-|---|---|---|
-| `ground_truth_id` | Required | Stable reference identifier |
-| `sample_id` | Required | Sample being annotated |
-| `metric_id` | Required | Business metric or diagnostic construct being judged |
-| `applicability` | Required | Applicable, N/A, or other defined status |
-| `reference_score` | Conditional | Expert reference score, where scoring applies |
-| `reference_findings` | Conditional | Expected issues, patterns, or diagnoses |
-| `evidence_refs` | Required when a finding is asserted | Exact source locations supporting the finding |
-| `severity` | Conditional | Severity under the applicable rubric |
-| `rationale` | Required for expert judgments | Reasoning tied to evidence and rubric |
-| `confidence` | Required | Annotator confidence or confidence category |
-| `completeness_status` | Required | exhaustive, partial, or uncertain |
-| `adjudication_status` | Required | pending, agreed, adjudicated, or unresolved |
-| `annotation_version` | Required | Version of annotation protocol |
-| `annotator_refs` | Restricted | Pseudonymous annotator identifiers |
-| `limitations` | Optional | Ambiguities, missing context, or unresolved issues |
-
-A reference score MUST be linked to the exact metric definition and rubric version used to produce it.
-
-### 8.3 Evidence references
-
-Evidence references SHOULD identify the smallest useful source span, such as an event ID, message ID, tool-call ID, timestamp range, or structured field path.
-
-Each asserted finding MUST be traceable to source evidence. A reference that points to an existing event but does not support the associated claim MUST NOT be treated as valid supporting evidence.
-
-The annotation protocol MUST distinguish:
-- Evidence reference validity: whether the cited location exists and is correctly identified.
-- Evidence support: whether the cited content actually supports the claim.
-
-### 8.4 Ground-truth completeness
-
-Use these statuses:
-
-- `exhaustive`: the reference is intended to enumerate all findings within the declared scope.
-- `partial`: known findings are recorded, but the reference does not claim completeness.
-- `uncertain`: available evidence does not support a reliable completeness judgment.
-
-The Agent MUST NOT be penalized for failing to match an omitted finding in a partial reference as though the reference were exhaustive. Recall and completeness metrics MUST account for this limitation.
-
-### 8.5 Uncertainty and applicability
-
-The annotation protocol MUST support, at minimum, the following semantic states where relevant:
-
-- Applicable.
-- Not applicable (N/A).
-- Insufficient evidence.
-- Unable to determine.
-- Pending adjudication.
-- Execution failure.
-
-These states MUST NOT be silently converted into numeric zero scores. The meaning of each state MUST be consistent with the companion Meta-Evaluation Specification.
-
-### 8.6 Annotation workflow
-
-For expert-labeled samples, the default workflow SHOULD be:
-
-1. Two qualified annotators independently inspect the source sample and applicable rubric.
-2. Each annotator records judgments, evidence references, rationale, confidence, and uncertainty independently.
-3. Disagreements are identified at the metric, finding, evidence, and severity levels.
-4. A third qualified reviewer or documented adjudication process resolves disagreements where possible.
-5. Unresolved disagreements remain explicitly unresolved; they MUST NOT be hidden by averaging incompatible judgments.
-6. The final reference, original annotations, adjudication decision, and protocol version are retained.
-
-Annotators MUST have access to the context required by the task, but MUST NOT see hidden test answers or the Agent's answer before independent annotation is complete.
-
-### 8.7 Annotator qualification and consistency
-
-The dataset owner MUST define minimum annotator qualifications appropriate to the business domain and rubric complexity.
-
-Inter-annotator agreement SHOULD be measured using a statistic appropriate to the label type and scale. Agreement statistics MUST be reported with their sample size and limitations; a single agreement number MUST NOT replace adjudication or evidence review.
-
-If a rubric is ambiguous or annotators systematically disagree, the rubric SHOULD be revised and the affected samples re-annotated under a versioned protocol.
-
-## 9. Sampling and coverage methodology
-
-### 9.1 Sampling principles
-
-Sampling MUST reflect the intended operating context while deliberately including cases needed to test important failure modes.
-
-The dataset SHOULD combine:
-
-- Real operational samples.
-- Deliberately constructed samples for controlled coverage.
-- Counterfactual pairs that differ in a meaningful causal or behavioral factor.
-- Adversarial or edge-case samples that test misleading surface cues.
-
-Real samples SHOULD anchor estimates of performance under realistic distributions. Constructed and adversarial samples SHOULD test coverage and discriminative capability. Their results MUST be reported separately where combining them would distort operational interpretation.
-
-### 9.2 Coverage matrix
-
-The dataset owner MUST maintain a coverage matrix connecting:
-
-- Dataset family and sample type.
-- Business metric and rubric version.
-- Scenario or behavior under test.
-- Expected label or diagnostic state.
-- Source type.
-- Severity or importance, where defined.
-- Split assignment.
-- Sample count and known coverage gaps.
-
-Coverage MUST be assessed against the actual target use case. A large dataset with poor scenario diversity MUST NOT be considered adequate solely because of its size.
-
-### 9.3 Rare and critical cases
-
-Rare but high-impact cases SHOULD be deliberately represented. Where the dataset is enriched with rare cases, the resulting sample distribution MUST be documented. Raw performance on an enriched dataset MUST NOT be presented as an unbiased estimate of production prevalence.
-
-### 9.4 Provisional initial scale
-
-The following are initial planning targets for a first usable dataset, not statistical guarantees or universal minimums:
-
-| Dataset | Initial planning target |
-|---|---:|
-| Trace samples | 150–300 |
-| Session samples | 50–100 |
-| Complete Batch samples | 20–40 |
-| Solution experiments | 10–20 |
-
-These targets MUST be revisited based on scenario coverage, metric uncertainty, observed failure prevalence, annotation disagreement, and labeling cost. The number of Solution Validation cases refers to experiments with sufficient evidence for effectiveness assessment; proposal-only cases MAY be collected separately.
-
-## 10. Data partitioning and leakage prevention
-
-### 10.1 Partitions
-
-The dataset SHOULD use three logical partitions:
-
-- Development Set: supports error analysis, rubric refinement, and Agent iteration.
-- Validation Set: supports controlled comparisons and selection among candidate versions.
-- Test Set: supports final independent evaluation and MUST remain isolated from iterative tuning.
-
-A 70/15/15 split MAY be used as an initial planning heuristic when the dataset size and grouping constraints permit it. It is not a mandatory ratio and MUST NOT override leakage prevention or minimum coverage requirements.
-
-### 10.2 Group-aware partitioning
-
-Partitioning MUST account for relationships among samples. The following MUST NOT be split across partitions in a way that leaks equivalent information:
-
-- Traces belonging to the same Session.
-- Near-duplicate or repeated samples.
-- A source sample and its counterfactual variants.
-- Multiple representations of the same underlying incident.
-- A Batch and derived artifacts that reveal its hidden diagnosis.
-- A Solution experiment and linked records that expose its test outcome.
-
-Batch samples MUST be partitioned as complete batches. A Batch's member samples and its ground truth MUST remain consistently associated with that Batch's partition.
-
-### 10.3 Temporal and source separation
-
-Where deployment conditions or time drift matter, the dataset SHOULD include a temporal holdout or source-separated evaluation. The split strategy MUST document whether it tests interpolation, temporal generalization, environment generalization, or another intended property.
-
-### 10.4 Test-set protection
-
-Test labels, adjudication notes, and expected findings MUST be stored separately from Agent-visible inputs. Access MUST be restricted to authorized evaluation and adjudication processes.
-
-Repeated use of test results to tune prompts, rubrics, thresholds, or Agent behavior converts the test set into development information. Such a set MUST be reclassified or replaced before it is used as an independent final test.
-
-## 11. Data lineage, privacy, and security
-
-### 11.1 Source lineage
-
-For every sample, record whether it is real, constructed, counterfactual, adversarial, or mixed. Constructed samples SHOULD record their construction method and authoring provenance. Counterfactual samples SHOULD identify the parent sample and the exact changed factor. Adversarial samples SHOULD record the intended challenge without revealing hidden labels to the Agent.
-
-### 11.2 Privacy and sensitive data
-
-Dataset preparation MUST follow applicable privacy, security, retention, and access-control requirements.
-
-Before inclusion, source data MUST be reviewed for credentials, tokens, personal information, confidential business information, and other restricted content. Such data MUST be removed, masked, transformed, or access-restricted as appropriate.
-
-Redaction MUST preserve the behavioral evidence needed for evaluation. Any redaction that changes the interpretation of a sample MUST be documented.
-
-### 11.3 Access separation
-
-At minimum, access SHOULD be separated among:
-
-- Agent input artifacts.
-- Ground-truth artifacts.
-- Annotator and adjudication records.
-- Dataset administration and provenance records.
-
-The execution process MUST log which dataset version and artifact versions were used, without exposing hidden answers in Agent-visible logs.
-
-## 12. Dataset versioning and release manifest
-
-Every dataset release MUST be immutable and carry a manifest containing:
-
-- Dataset name and semantic version.
-- Release date and owner.
-- Included sample IDs and counts by family.
-- Schema version.
-- Business metric and rubric versions supported.
-- Source-type distribution.
-- Scenario coverage summary and known gaps.
-- Partition membership and grouping rules.
-- Ground-truth protocol and annotation status.
-- Privacy and redaction status.
-- Known limitations and breaking changes.
-- Integrity hashes or equivalent immutable artifact identifiers.
-
-Changes to sample content, batch membership, ground truth, annotation protocol, or split assignment MUST produce a new dataset version. Corrections MUST retain an auditable change record.
-
-Suggested versioning:
-- MAJOR: incompatible schema or evaluation semantics.
-- MINOR: additive samples, fields, or coverage without breaking compatibility.
-- PATCH: non-semantic corrections that do not change expected evaluation outcomes.
-
-If a correction changes a label or expected outcome, it MUST be treated as a meaningful dataset change and documented accordingly.
-
-## 13. Metric-to-dataset coverage
-
-The following matrix identifies the primary dataset evidence needed for the thirteen metrics in the companion Meta-Evaluation Specification.
-
-| Metric | Primary dataset | Required reference evidence |
-|---|---|---|
-| A1 Scoring Agreement | Trace, Session | Expert reference scores and rubric versions |
-| A2 Issue Detection Quality | Trace, Session | Expected findings, evidence, and completeness status |
-| A3 Evidence Validity | Trace, Session | Source locations and event identity |
-| A4 Evaluation Justification Quality | Trace, Session | Expert-anchored rationale criteria |
-| B1 Issue Discovery Quality | Batch | Exhaustive or explicitly scoped pattern references |
-| B2 Issue Clustering Quality | Batch | Expected pattern membership and separation |
-| B3 Issue Frequency Accuracy | Batch | Frozen membership, denominator, and expected counts |
-| C1 Root Cause Identification Accuracy | Batch | Adjudicated root causes and status |
-| C2 Root Cause Evidence Support | Batch | Evidence references and support judgments |
-| C3 Root Cause Coverage | Batch | Scoped root-cause inventory and completeness status |
-| D1 Root Cause–Solution Alignment | Solution case | Root-cause references and expert alignment judgment |
-| D2 Solution Feasibility | Solution case | Constraints, dependencies, and expert feasibility judgment |
-| D3 Solution Effectiveness | Completed experiment | Baseline, candidate, protocol, target and guardrail results |
-
-The dataset owner MUST ensure that each metric is evaluated only on samples where it is applicable and the required reference evidence exists. Missing evidence MUST result in an explicit applicability or uncertainty status, not an invented score.
-
-## 14. Dataset quality checks and preflight gates
-
-Before a dataset release is used for a scored run, the owner MUST verify:
-
-1. Every sample has a unique identifier and valid dataset version.
-2. Every referenced Trace, Session, Batch, Solution case, and experiment exists.
-3. Session membership and Trace ordering are valid.
-4. Batch membership is complete and frozen.
-5. Solution case state agrees with available implementation and experiment evidence.
-6. Ground-truth references resolve and match the declared schema version.
-7. Evidence references point to existing source locations.
-8. Annotation and adjudication statuses are explicit.
-9. Applicability and completeness states are valid.
-10. Partition assignments obey grouping and leakage rules.
-11. Agent-visible artifacts do not contain hidden labels or adjudication notes.
-12. Privacy and redaction checks have been completed.
-13. Coverage gaps and source-type distributions are reported.
-14. Dataset manifest counts and integrity identifiers match the released artifacts.
-
-A failed critical check MUST block release for the affected evaluation purpose. Non-critical warnings MAY be accepted only when documented, justified, and visible in the evaluation report.
-
-## 15. Acceptance criteria
-
-A dataset release is ready for evaluation only when:
-
-- Its intended evaluation scope and supported metrics are declared.
-- All four dataset families are represented where the corresponding metrics are claimed; a release MAY explicitly exclude a family and its metrics.
-- Trace and Session units are correctly distinguished.
-- Batch samples are complete, fixed batches.
-- Solution cases declare their lifecycle state.
-- Ground truth has provenance, evidence, completeness, and adjudication status.
-- Required expert annotations and disagreements are handled under a documented protocol.
-- Development, validation, and test partitions are defined with leakage controls.
-- The test ground truth is access-controlled.
-- Schema, integrity, privacy, and coverage checks have passed or have documented exceptions.
-- The release manifest and known limitations are published.
-
-A dataset MUST NOT be described as statistically representative, exhaustive, or sufficient for a particular confidence level unless that claim is supported by an appropriate sampling and statistical analysis.
-
-## 16. Required release artifacts
-
-Each release SHOULD include:
-
-1. Dataset manifest.
-2. Versioned schema definitions.
-3. Sample membership files for each dataset family.
-4. Agent-visible input artifacts.
-5. Ground-truth artifacts in a separate access-controlled location.
-6. Annotation guidelines and rubric references.
-7. Adjudication records.
-8. Coverage matrix and sampling report.
-9. Partition and leakage-audit report.
-10. Privacy and redaction report.
-11. Automated data-quality and preflight results.
-12. Known limitations and release decision.
-
-## 17. Open decisions for review
-
-The following choices MUST be resolved for a concrete deployment before the dataset is declared ready:
-
-- Which business metrics and rubric versions are in scope?
-- Which source systems and data retention rules govern real samples?
-- What constitutes a complete Trace and Session in the target runtime?
-- Which annotator qualifications are required for each metric?
-- Which agreement statistics are appropriate for the actual label types?
-- What sample counts are justified by the target confidence and coverage requirements?
-- Which privacy classification and access-control model applies?
-- Which experiment designs are feasible for the target solution types?
-
-These are deployment-specific decisions. This specification intentionally does not invent universal answers.
+**Specification ID:** ME-DATA  
+**Version:** 0.2.0  
+**Status:** Draft for review  
+**Applies to:** Datasets and reference records used to evaluate the Evaluation Agent.
 
 ---
 
-**Document status:** Draft for review. This specification defines dataset construction and governance requirements; it does not claim that a dataset has already been collected, annotated, statistically validated, or approved.
+## 1. Purpose
+
+This specification defines the data used to evaluate the Evaluation Agent, how reference judgments are created, and how hidden references are protected.
+
+The business Agent's Trace and Session records are **test inputs**. The Evaluation Agent's scores, issue findings, pattern discoveries, and root-cause claims are **outputs under test**. Ground Truth or reference judgments provide independent comparison evidence; they are not generated by accepting the Evaluation Agent's own conclusions.
+
+The current operating team consists of the user, a tester, and an existing Code Agent. This specification MUST be executable with those resources and MUST NOT assume an external expert panel.
+
+## 2. Dataset layers and staged scope
+
+The long-term dataset structure contains:
+
+1. **Individual Evaluation Dataset:** Trace and Session items used to test A1, A2, and A3.
+2. **Batch Diagnosis Dataset:** complete batches used to test B1 and B2.
+3. **Root Cause Cases:** scoped cases used to test C1 and C2.
+4. **Solution Experiment Dataset:** repair experiments used for later solution assessment, including D3.
+
+These are logical dataset layers, not a requirement to build separate databases or services.
+
+### 2.1 Phase 1
+
+Phase 1 is limited to A1–A3. Prepare controlled Trace/Session cases that cover score judgments, issue presence/absence, and evidence traceability/support.
+
+Batch and root-cause examples may be prepared for later phases, but MUST NOT expand the Phase 1 acceptance claim.
+
+### 2.2 Later phases
+
+- Phase 2 adds complete Batch records and pattern references for B1/B2.
+- Phase 3 adds root-cause claims, alternative explanations, and evidence references for C1/C2.
+- Solution experiments are deferred until actual interventions can be run and measured.
+
+## 3. Data sources and sample types
+
+Datasets MAY combine:
+
+- **Real records:** captured from actual Agent use, appropriately anonymized and retained with source provenance.
+- **Controlled constructed records:** deliberately created to represent a specified behavior or failure mode.
+- **Contrast/paired records:** two records differing in one material factor to test whether the Evaluation Agent responds appropriately.
+- **Counterfactual records:** carefully modified versions of a base case, clearly marked as synthetic or transformed.
+
+Every item MUST record its source type. Constructed data MUST NOT be represented as real production evidence. Results on constructed data MUST NOT, by themselves, support broad real-world generalization claims.
+
+The initial tool-use scenario may cover tool selection, parameter correctness, error handling/recovery, planning/orchestration, and tool efficiency. These are example business Rubric dimensions, not built-in Meta-Evaluation metrics.
+
+## 4. Data objects and minimum records
+
+The first implementation MAY use versioned JSON/JSONL or ordinary files. A database, labeling platform, or dedicated orchestration service is not required for the Pilot.
+
+### 4.1 Evaluation Item
+
+Minimum fields:
+- \`item_id\`
+- \`item_type\`: trace or session
+- \`source_type\`: real, controlled_constructed, contrast, or counterfactual
+- \`source_version\` or immutable source reference
+- \`raw_record_ref\`
+- \`context_refs\` where required
+- \`anonymization_status\`
+- \`split\`: development, validation, or test
+- \`coverage_tags\`
+- \`notes\`
+
+A Session MUST preserve chronology, turn relationships, and relevant cross-Trace context. It MUST NOT be flattened into an unordered set of Trace labels.
+
+### 4.2 Evaluation Reference
+
+Minimum fields:
+- \`reference_id\`
+- \`item_id\`
+- \`rubric_dimension_id\`
+- \`rubric_version\`
+- \`reference_score\` or explicit status
+- \`rationale\`
+- \`evidence_refs\`
+- \`reviewer_id\`
+- \`reference_confidence\`
+- \`review_status\`
+- \`version\`
+
+### 4.3 Issue Reference
+
+Minimum fields:
+- \`issue_id\`
+- \`item_id\`
+- \`category\`
+- \`description\`
+- \`evidence_refs\`
+- \`severity\` where applicable
+- \`applicability\`
+- \`reference_confidence\`
+- \`review_status\`
+
+Issue Instance means an independently identifiable behavior deviation with locatable evidence and a distinct diagnostic or improvement meaning. Repeated manifestations of one continuing behavior may be one Issue Instance with multiple evidence references. Distinct behavior deviations SHOULD be separate instances. Session-level issues may depend on evidence across multiple Traces.
+
+### 4.4 Pattern Reference (Phase 2)
+
+Minimum fields:
+- \`pattern_id\`
+- \`definition\`
+- \`core_characteristics\`
+- \`member_issue_ids\`
+- \`counterexamples\`
+- \`scope\`
+- \`significance\`
+- \`completeness\`: exhaustive, partial, or uncertain
+- \`pattern_relationships\`
+- \`reference_confidence\`
+- \`review_status\`
+
+Pattern relationships MAY include Equivalent, Subpattern, Overlapping, Distinct, or Related. Pattern membership MUST be justified by behavior/problem semantics, not keyword similarity alone.
+
+### 4.5 Root Cause Reference (Phase 3)
+
+Minimum fields:
+- \`root_cause_id\`
+- \`claim\`
+- \`related_pattern_ids\`
+- \`supporting_evidence\`
+- \`contradicting_evidence\`
+- \`alternative_explanations\`
+- \`causal_scope\`
+- \`verification_status\`: verified, evidence_supported, or unverified
+- \`reference_confidence\`
+- \`review_status\`
+
+Unverified means the causal claim has not been established; it does not automatically mean the claim is false.
+
+### 4.6 Review Record
+
+For every material reference decision, retain:
+- \`review_id\`
+- \`target_id\`
+- \`reviewer_id\`
+- \`decision\`
+- \`rationale\`
+- \`evidence_refs\`
+- \`timestamp\`
+- \`guideline_version\`
+- \`reference_version\`
+- \`unresolved_questions\`
+
+Do not build a complex annotation database for the Pilot unless the file-based process proves inadequate.
+
+## 5. Reference confidence and review states
+
+Because the current team does not include an external expert panel, reference records MUST describe their actual evidence basis. Use these states:
+
+| State | Meaning | Permitted use |
+|---|---|---|
+| Verified Reference | Supported by deterministic facts, reproducible controlled behavior, or direct experimental evidence within a stated scope | Suitable for corresponding objective checks; does not automatically verify semantic judgments beyond that scope |
+| Human-reviewed Reference | Reviewed by the user and/or tester against source evidence and the agreed Rubric; no claim of external expert validation | Usable with explicit qualification for the reviewed scope |
+| Provisional Reference | Candidate judgment assisted by Code Agent or one reviewer, not yet sufficiently checked | Exploratory analysis only; MUST NOT be treated as definitive test truth |
+
+These are evidence/confidence states, not a ranking of Agent output quality.
+
+Reference records SHOULD additionally use review status:
+- Draft
+- Independently Reviewed
+- Disagreement
+- Adjudicated
+- Frozen
+- Superseded
+
+A reference may be Frozen only when its evidence, scope, and reviewer status are recorded. Provisional references MUST NOT be silently promoted to Frozen.
+
+## 6. Human-in-the-loop reference construction
+
+### 6.1 Roles under current constraints
+
+| Role | Responsibility | Boundary |
+|---|---|---|
+| User | Owns business interpretation, confirms Rubric semantics, reviews material judgments, resolves disagreements, approves frozen references | Must record uncertainty where evidence is insufficient |
+| Tester | Prepares/validates source records, performs independent first-pass review, checks event facts and reproducibility | Must record judgments before seeing the user's decision where independent comparison is intended |
+| Existing Code Agent | Extracts candidate evidence, flags possible issues, proposes alternative explanations, checks completeness/format | Is an assistant, not an independent expert or final adjudicator; its output is never Ground Truth by itself |
+| Deterministic checks/scripts | Verify facts that can be mechanically checked, such as IDs, schema constraints, event order, parameter types, counts, and arithmetic | Cannot decide semantic correctness unless the rule fully determines it |
+
+The same Code Agent MUST NOT both supply the sole reference judgment and be treated as independent confirmation of that judgment. Its suggestions must be traceable and human-reviewed before use as Human-reviewed Reference.
+
+### 6.2 Review workflow
+
+1. Freeze and identify the raw source record and Rubric version.
+2. Tester records an initial judgment without seeing the user's judgment or Evaluation Agent output, where feasible.
+3. User independently reviews material or sampled judgments against the source.
+4. Deterministic checks verify facts that can be checked mechanically.
+5. Code Agent may suggest omissions, candidate evidence, or alternative interpretations. These suggestions remain proposals.
+6. User and tester compare material disagreements and record the reason.
+7. If evidence cannot resolve a disagreement, preserve Unable to Determine or Provisional status; do not force consensus.
+8. Freeze the reviewed reference version before the Evaluation Agent is run against the hidden test data.
+
+The purpose of independent first-pass review is to expose ambiguity and reviewer disagreement, not to simulate expert-panel consensus. Agreement between two non-expert reviewers does not prove objective truth.
+
+### 6.3 Disagreement categories
+
+Record disagreements as one or more of:
+- **Guideline ambiguity:** the instruction or Rubric does not define the boundary clearly.
+- **Evidence ambiguity:** the source is incomplete, conflicting, or insufficient.
+- **Interpretation difference:** reviewers interpret the same evidence differently.
+- **Data/processing defect:** source extraction, chronology, or transformation is wrong.
+
+Resolve by clarifying the guideline, obtaining better evidence, narrowing the claim, or retaining uncertainty. Do not resolve disagreement merely by asking the Code Agent to choose a winner.
+
+## 7. Controlled and open-discovery datasets
+
+These serve different measurement purposes and MUST be reported separately.
+
+### 7.1 Controlled validation set
+
+Use cases with known target conditions and defensible expected outcomes. Include:
+- Clear normal behavior and clear issue behavior.
+- Legitimate no-tool behavior.
+- Correct and incorrect tool selection.
+- Correct and incorrect parameters.
+- Successful recovery and ineffective retry.
+- Planning/order errors and valid orchestration.
+- Duplicate/unnecessary tool calls.
+- Missing, conflicting, or insufficient evidence.
+- Multiple issues in one item.
+- Contrast pairs differing in one material fact.
+
+Controlled data supports repeatable tests and objective comparisons. The construction assumptions and expected outcomes MUST be recorded before the Evaluation Agent run.
+
+### 7.2 Open-discovery set
+
+Use real or realistic complete Batches where the full issue-pattern inventory is not claimed to be exhaustive.
+
+The user/tester reviews the Batch independently before seeing Agent output. Agent-only discoveries are then reviewed for:
+1. Existence in the source.
+2. Evidence support.
+3. Distinct diagnostic meaning.
+4. Whether it duplicates or merely renames a known pattern.
+5. Scope and significance.
+6. Remaining uncertainty.
+
+An unlisted discovery is Pending Review until reviewed; it is not automatically a false positive. Open-discovery results MUST NOT be reduced to ordinary Precision/Recall unless the reference inventory is demonstrably exhaustive within a defined scope.
+
+## 8. Pilot dataset design
+
+The earlier small design of 12 Traces, 4 Sessions, and 2 Batches MAY be used as a **workflow/annotation feasibility pilot**, not as a statistically sufficient evaluation set.
+
+For Phase 1, prioritize a compact set of cases that exercise A1, A2, and A3:
+- Clear positive and negative issue cases.
+- At least one no-tool/normal case.
+- Cases with more than one issue.
+- Cases where evidence is sufficient and insufficient.
+- Contrast pairs for material fact changes.
+- Trace and complete Session examples.
+
+The exact number of cases MUST be chosen after reviewing capability coverage and available source data. Do not treat a fixed count as proof of representativeness, reliability, or generalization.
+
+For later phases:
+- Phase 2 needs complete Batches with known patterns, ambiguous boundaries, similar symptoms/different causes, and different manifestations/same pattern.
+- Phase 3 needs root-cause cases with supporting evidence, counterevidence, alternatives, and a defensible verification state.
+
+## 9. Dataset splits and leakage control
+
+Use Development, Validation, and Test partitions when the dataset is large enough and the workflow supports them. A 70/15/15 split is not mandatory and MUST NOT be imposed on a tiny Pilot.
+
+Prevent leakage:
+- Traces from the same Session MUST NOT be split across partitions where context or duplication can leak.
+- Base and counterfactual/near-duplicate records SHOULD remain in the same partition unless a deliberate generalization test is documented.
+- Batch records MUST be split as complete batches.
+- Related repair experiments and their source cases MUST remain linked.
+- Test references MUST remain hidden from the Evaluation Agent and from iterative prompt/configuration tuning.
+
+If the dataset is too small for meaningful partitions, label the work as exploratory Pilot and do not claim independent Test-set generalization.
+
+## 10. Reference freeze, versioning, and corrections
+
+Every dataset and reference release MUST record:
+- Dataset version and creation date.
+- Source item IDs and source type.
+- Rubric and guideline versions.
+- Reviewer and review status.
+- Reference confidence and completeness.
+- Evidence references.
+- Changes, reasons, and superseded versions.
+
+After a scored Agent run begins, references MUST NOT be silently changed to fit Agent output. A newly discovered valid finding may be added through a separate review/adjudication record and a new reference version. The original run remains linked to the reference version used at scoring time.
+
+If hidden Test references leak into Agent-visible context or tuning, the affected test result MUST be invalidated or reclassified as exploratory.
+
+## 11. Pilot acceptance checks
+
+A Pilot is ready to run when:
+
+- [ ] Every item has an immutable source reference and source-type label.
+- [ ] Trace and Session context is preserved correctly.
+- [ ] Rubric and guideline versions are fixed.
+- [ ] A1/A2/A3 reference fields are populated where applicable.
+- [ ] Every material reference judgment has evidence and a reviewer.
+- [ ] Provisional references are excluded from definitive scoring.
+- [ ] Human disagreements and unresolved cases are visible.
+- [ ] Deterministically checkable facts have an identified validation method.
+- [ ] Agent-visible inputs do not contain hidden references or review notes.
+- [ ] Dataset and reference versions are frozen before the scored run.
+
+Failure to meet a requirement SHOULD lead to narrowing the Pilot scope or marking the affected measurement Inconclusive, not inventing certainty.
+
+---
+
+**Document status:** Draft v0.2 for review. The Pilot design is a process-feasibility proposal; no sample set, reference collection, or Evaluation Agent result is asserted to exist until actually created and reviewed.
