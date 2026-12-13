@@ -1,7 +1,7 @@
 # Meta-Evaluation Specification
 
 **Specification ID:** ME-SPEC  
-**Version:** 0.3.0  
+**Version:** 0.4.0  
 **Status:** Draft for review  
 **Applies to:** Evaluation Agent  
 **Normative language:** MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY express requirement strength.
@@ -161,9 +161,10 @@ A3 MUST report two separate sub-measures:
 1. **Evidence Reference Validity:** whether the cited source, item, event, location, and quotation/reference are real and correctly identified. This is suitable for deterministic checks where source structure permits.
 2. **Evidence Support Quality:** whether the cited evidence is relevant, contextually aligned, and sufficient to support the associated claim. This requires human semantic review where it cannot be decided mechanically.
 
-- **Unit:** Evidence Claim Pair.
+- **Unit:** Material Claim × Evidence Assessment. A Material Claim is an individual-evaluation claim that could materially affect a score, issue finding, or user decision and therefore requires evidential support under the output contract.
 - **Reference:** immutable source record and claim-to-evidence judgment.
-- **Rules:** a valid pointer does not prove semantic support. Check chronology, context, source identity, and contradictory evidence. Do not penalize the same evidence defect twice as separate A3 sub-measures in an aggregate.
+- **Denominators:** Evidence Reference Validity is assessed over all evidence references actually supplied. Evidence Support Quality is assessed over all Material Claims that require support, including claims for which the Agent supplied no evidence. A missing required reference MUST NOT disappear from the denominator.
+- **Rules:** a valid pointer does not prove semantic support. Check chronology, context, source identity, relevant surrounding events, and material contradictory evidence. Do not penalize the same evidence defect twice as separate A3 sub-measures in an aggregate. Do not create separate claim records for every incidental sentence; scope the assessment to Material Claims.
 - **Critical errors:** fabricated evidence, materially altered quotations, wrong-item attribution, or evidence that materially contradicts the claim.
 
 A3 concerns evidence for an individual business evaluation. C2 concerns evidence for a causal root-cause claim; the two MUST remain distinct.
@@ -278,4 +279,4 @@ The first Pilot MUST focus on A1–A3. It SHOULD use a small controlled dataset 
 
 ---
 
-**Document status:** Draft v0.3 for review. No Agent has been evaluated or passed by virtue of this specification. Thresholds and measurement validity remain subject to empirical testing.
+**Document status:** Draft v0.4 for review. No Agent has been evaluated or passed by virtue of this specification. Thresholds and measurement validity remain subject to empirical testing.
