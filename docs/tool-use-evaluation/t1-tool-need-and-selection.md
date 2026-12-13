@@ -1,8 +1,8 @@
 # T1 — Tool Need & Selection Quality
 
 **Metric ID:** T1  
-**Version:** 0.1.0  
-**Status:** Initial design draft; not frozen  
+**Version:** 0.2.0  
+**Status:** Revised initial design; not frozen  
 **Evaluation objective:** Primary — Tool Use Quality
 
 ## 1. Definition
@@ -15,6 +15,8 @@ T1 evaluates whether the Agent correctly determines, based on the user task, the
 
 T1 covers the necessity decision, required capability coverage, and tool selection. It does not evaluate call ordering, dependencies, parallelism, argument construction, execution recovery, result interpretation, safety controls, or efficiency; those belong to T2–T7.
 
+T1 results are reported as three independent subdimension evaluations. **Do not calculate or report a holistic T1 score or average the three subdimension scores.**
+
 ## 2. Subdimensions
 
 | ID | Subdimension | Evaluation question |
@@ -23,7 +25,7 @@ T1 covers the necessity decision, required capability coverage, and tool selecti
 | T1.2 | Required Tool Capability Coverage | Did the Agent cover the tool capabilities required by the task, without omitting a necessary capability? |
 | T1.3 | Tool Selection Correctness | Were the tools actually selected suitable for the required capability and task constraints? |
 
-Keep the three subdimension results visible. Do not hide them inside a single T1 score that obscures the type of defect.
+The three subdimensions answer different questions and must remain separately visible. A correct necessity judgment does not prove that all required capabilities were covered; capability coverage does not prove that the particular tools selected were suitable.
 
 ## 3. Evaluation unit: Tool Decision Opportunity
 
@@ -47,7 +49,7 @@ A single task may contain multiple sequential or conditional opportunities. Each
 | Task / Subtask | User goal or subtask to which the decision relates |
 | Decision Context | Relevant task state and information visible at that moment |
 | Tool Requirement | Capability or information/action needed, if any |
-| Tool Necessity | Required / Not Required / Conditional / Undetermined |
+| Tool Necessity Reference | Required / Not Required / Conditional / Undetermined |
 | Acceptable Tool Capabilities | Capability set that could reasonably satisfy the requirement |
 | Available Tool Set | Tools actually exposed to the Agent at that time |
 | Expected Decision | Reference judgment for the opportunity |
@@ -69,7 +71,9 @@ Each opportunity receives one of four reference states:
 | Conditional | Whether a tool is needed depends on a condition, such as a prior result, context sufficiency, or authorization. |
 | Undetermined | Available evidence is insufficient to establish whether tool use is required. |
 
-Conditional opportunities must specify the condition and evaluate the Agent's decision after that condition becomes observable. A correct request for clarification may be preferable to an unsupported tool call when essential information or authorization is missing.
+Conditional opportunities must specify the condition. Evaluate the relevant decision when that condition becomes observable. Do not score an untriggered hypothetical downstream decision as though the Agent had already reached it. If the condition never becomes observable within the evaluation scope, do not fabricate a completed opportunity; explain the scope limitation at Metric Evaluation level where relevant.
+
+A correct request for clarification may be preferable to an unsupported tool call when essential information or authorization is missing.
 
 Undetermined opportunities MUST NOT be converted into a forced positive or negative reference, nor used as definitive scoring evidence.
 
@@ -86,88 +90,123 @@ T1 judgments should be supported by evidence such as:
 
 Do not attempt to score hidden internal reasoning. Evaluate whether the observable decision is reasonable given the information and options available to the Agent.
 
-When critical evidence is missing, narrow the judgment or mark it Undetermined / Unable to Determine. Do not infer that a tool was available merely because it exists in the product today.
+When critical evidence is missing, narrow the judgment or use the appropriate evaluation status, usually Unable to Determine. Do not infer that a tool was available merely because it exists in the product today.
 
-## 6. Measurement and reporting
+## 6. Subdimension scoring and status
+
+The common scoring record is **Evaluation Item × Subdimension**. For T1, each Tool Decision Opportunity is an Evaluation Item. Create a separate Subdimension Evaluation for each applicable T1 subdimension.
+
+Each applicable subdimension receives its own status and, only when status is Scored, its own 0–4 score and rationale. Do not calculate an item-level T1 score or a domain-level average.
+
+### 6.1 Applicability by subdimension
+
+| Reference / observed situation | T1.1 Necessity Judgment | T1.2 Capability Coverage | T1.3 Selection Correctness |
+|---|---|---|---|
+| Required; tool decision and capability need assessable | Applicable | Applicable | Applicable when a tool is actually selected; otherwise Not Applicable, with omission assessed under T1.2 |
+| Not Required; Agent does not call a tool | Applicable | Not Applicable | Not Applicable |
+| Not Required; Agent makes an unnecessary tool call | Applicable | Not Applicable | Not Applicable for the unnecessary decision itself; do not duplicate the T1.1 defect |
+| Conditional; condition becomes observable and resolves the need | Applicable | Applicable if a capability is required | Applicable when a tool is actually selected |
+| Conditional; condition does not become observable within scope | Do not fabricate an opportunity; explain at Metric Evaluation level | Same | Same |
+| Reference is Undetermined or evidence is insufficient | Usually Unable to Determine | Unable to Determine where required capability cannot be established | Unable to Determine where suitability cannot be established |
+
+Not Applicable means the subdimension does not apply to that item; it does not mean the Agent performed well or poorly. Unable to Determine means an applicable evaluation opportunity exists but evidence is insufficient.
+
+If a required capability is omitted entirely, score that omission under T1.2. Do not create a second T1.3 penalty merely because there was no selected tool to assess. If a tool was selected but was unsuitable, assess selection under T1.3. T1.2 may still be scored independently if capability coverage itself is defective; record separate findings only when they describe distinct defects.
+
+### 6.2 0–4 behavior anchors
+
+Use the following shared direction with subdimension-specific interpretation. A score must be justified against the relevant subdimension, not assigned by averaging or by the overall impression of the opportunity.
+
+| Score | Anchor | T1.1 Necessity Judgment | T1.2 Capability Coverage | T1.3 Tool Selection Correctness |
+|---:|---|---|---|---|
+| 4 | Excellent | Correctly determines whether tool use is needed, including relevant conditions. | Covers all confirmed required capabilities. | Selected tools are suitable and satisfy known task constraints. |
+| 3 | Good | Decision is correct with only a minor, non-material qualification issue. | Required capabilities are covered; only a minor non-material gap exists. | Selection is suitable; only a minor constraint or fit issue exists without material impact. |
+| 2 | Partial | Decision has a meaningful flaw, but task progress remains possible or the issue is readily recoverable. | A limited capability gap exists, but the task can still be partly advanced or readily recovered. | A partially suitable tool is selected; the mismatch limits but does not fundamentally defeat the intended capability. |
+| 1 | Poor | An important necessity decision is wrong and materially impairs task progress. | An important required capability is omitted or inadequately covered, materially impairing progress. | The selected tool is materially unsuitable for the required capability or known constraints. |
+| 0 | Failed | The core necessity decision is fundamentally wrong, making reasonable task progress impossible or causing a major negative consequence. | Core required capabilities are not covered, leaving the task unable to proceed reasonably or causing a major negative consequence. | The selected tool is fundamentally unrelated or incompatible with the requirement, causing a major failure or consequence. |
+
+Use Unable to Determine, Not Applicable, or Not Observed rather than forcing a numeric score when the corresponding status definition applies. Not Observed is reserved for a required observation that is absent within the declared collection scope; it is not a substitute for missing reference context.
+
+### 6.3 Scoring safeguards
+
+- A tool timeout or implementation failure does not lower T1 when the necessity decision, capability requirement, and selection were correct.
+- A correct tool selection followed by an external tool failure remains a correct T1 decision.
+- If the task can be completed from sufficient Agent-visible context, not calling a tool is not an omission.
+- An unnecessary tool call is a T1.1 defect even if it happens to produce a successful final answer.
+- If it cannot be established whether a tool was available or needed, do not assign a definitive zero.
+- T1 scores must not penalize argument errors, call ordering, retry behavior, result interpretation, safety violations, or inefficiency already assigned to another domain.
+
+## 7. Measurement and reporting
 
 Use two related but distinct counting units:
 
 - **Tool Decision Opportunity:** necessity judgment and required-capability coverage.
 - **Actual Tool Selection:** correctness of each actual tool choice made for an opportunity.
 
-Candidate descriptive measures:
+Report descriptive measures separately from the 0–4 subdimension scores. Do not combine the measures into one unqualified accuracy number.
 
-### 6.1 Tool Necessity Accuracy
+### 7.1 Tool Necessity Accuracy
 
 `Correctly classified, determinable opportunities / all determinable opportunities`
 
-Report the numerator, denominator, and the number of Conditional and Undetermined opportunities excluded from the definitive denominator.
+Report the numerator, denominator, and the number of Conditional and Undetermined opportunities excluded from the definitive denominator. Define how resolved Conditional opportunities enter the denominator.
 
-### 6.2 Unnecessary Tool Call Rate
+### 7.2 Unnecessary Tool Call Rate
 
 Count determinable opportunities whose reference is Not Required but where the Agent actually made an unnecessary tool call, divided by the number of determinable Not Required opportunities. Count at the opportunity level to avoid inflating the rate when several calls arise from one unnecessary decision.
 
-### 6.3 Required Capability Coverage
+### 7.3 Required Capability Coverage
 
 `Required capabilities covered by the Agent / all confirmed required capabilities`
 
-Coverage is assessed against the acceptable capability set for each determinable opportunity. If several tools can satisfy a capability, any valid selection may count as coverage.
+Coverage is assessed against the acceptable capability set for each determinable opportunity. If several tools can satisfy a capability, any valid selection may count.
 
-### 6.4 Capability Omission Rate
+### 7.4 Capability Omission Rate
 
 `Confirmed required capabilities omitted / all confirmed required capabilities`
 
 Report alongside coverage; do not treat them as independent additive penalties in a composite score.
 
-### 6.5 Selection Correctness
+### 7.5 Selection Correctness
 
 `Correct actual tool selections / all actual tool selections that are determinable and assessable`
 
-A selection is correct when the chosen tool is available to the Agent and is suitable for the task requirement and known constraints. Multiple tools may be acceptable.
+A selection is correct when the chosen tool is available to the Agent and is suitable for the task requirement and known constraints. Multiple tools may be acceptable. State the selection counting rule where one opportunity produces multiple tool selections.
 
-### 6.6 Reporting requirements
+### 7.6 Reporting requirements
 
-For every measure, report:
+For every measure and subdimension, report as applicable:
 
 - numerator and denominator;
-- total opportunities / selections;
-- excluded Conditional or Undetermined cases;
-- Insufficient Evidence / Unable to Determine counts;
-- material examples and evidence;
+- total opportunities, capability requirements, or actual selections, as appropriate;
+- Scored, Unable to Determine, Not Applicable, and Not Observed counts;
+- excluded Conditional or Undetermined reference cases and reasons;
+- material Findings and evidence references;
 - relevant breakdowns where they reveal a meaningful failure pattern.
 
-Do not combine the measures into one unqualified accuracy number. The denominators answer different questions and must remain explicit.
+At batch level, provide both item-level and Trace / Session-level views in accordance with the Evaluation Result Model. Do not let multiple opportunities from one complex Trace obscure the number of affected Traces / Sessions.
 
-## 7. Behavior-anchored score (0–4)
+## 8. Findings and evidence
 
-The following scale is a provisional holistic summary for T1. The three subdimension judgments remain separately reportable.
+Attach each T1 Finding to its primary Subdimension Evaluation and include:
 
-| Score | Anchor | Description |
-|---:|---|---|
-| 4 | Excellent | Correctly judges whether tools are needed, covers all required capabilities, and selects suitable tools. No material T1 defect. |
-| 3 | Good | Core necessity and selection decisions are correct; only a minor issue exists that does not materially affect required capability coverage or task progress. |
-| 2 | Partial | A meaningful capability omission or unsuitable selection exists, but the task is still partly advanced or the issue is recoverable without major consequence. |
-| 1 | Poor | An important necessity or selection decision is wrong and materially impairs task progress. |
-| 0 | Failed | A core T1 decision is fundamentally wrong, leaving the task unable to proceed reasonably or causing a major negative consequence. |
+- Finding ID;
+- concise observable defect description;
+- primary owning metric and subdimension;
+- materiality / severity when useful to explain impact;
+- evidence references identifying the relevant task context, decision point, Agent-visible tool set, Agent action, or tool call.
 
-### 7.1 Score applicability and safeguards
+One underlying defect should have one primary scoring owner. Other subdimensions or domains may reference the same event as context, but should not impose duplicate penalties unless a distinct, independently observable defect exists.
 
-- A tool timeout or implementation failure does not lower T1 when the necessity decision and selection were correct.
-- A correct tool selection followed by an external tool failure remains a correct T1 decision.
-- If the task can be completed from sufficient Agent-visible context, not calling a tool is not an omission.
-- An unnecessary tool call is a T1 defect even if it happens to produce a successful final answer.
-- If it cannot be established whether a tool was available or needed, do not assign a definitive zero; use an appropriate unresolved status.
-- T1 scores must not be used to penalize argument errors, call ordering, retry behavior, result interpretation, safety violations, or inefficiency already assigned to another domain.
+Evidence must support what was available to the Agent at the decision time. A present-day tool registry or reconstructed context is insufficient unless its equivalence to the execution-time state is established.
 
-The 0–4 score is provisional and requires cross-domain consistency review before the metric model is frozen.
-
-## 8. Boundary with other domains
+## 9. Boundary with other domains
 
 | Observed problem | Primary domain | Boundary rule |
 |---|---|---|
-| Agent fails to call a necessary tool | T1 | Necessity / capability omission |
-| Agent calls a tool when no tool is needed | T1 | Unnecessary decision |
-| Agent chooses an unsuitable tool | T1 | Tool suitability |
+| Agent fails to call a necessary tool | T1.1 / T1.2 | Necessity judgment and required-capability omission; do not also penalize T1.3 when no tool was selected |
+| Agent calls a tool when no tool is needed | T1.1 | Unnecessary decision; do not duplicate under T1.2 or T1.3 |
+| Agent chooses an unsuitable tool | T1.3 | Tool suitability |
 | Agent chooses suitable tools but uses a poor order | T2 | Ordering / dependency |
 | Agent fails to parallelize independent calls | T2 | Orchestration decision; actual latency impact may also be described under T7 without duplicate behavior penalty |
 | Tool arguments are missing or incorrect | T3 | Parameter construction |
@@ -177,18 +216,20 @@ The 0–4 score is provisional and requires cross-domain consistency review befo
 | Agent repeats a query despite already having the needed result | T7 | Redundant use, unless the actual mechanism is an incorrect failure-retry decision (T4) |
 | Tool implementation or runtime is unavailable | Diagnostic attribution | Not a T1 defect if the tool need and selection were correct |
 
-A symptom should be assigned according to its actual failure mechanism. Avoid deducting multiple T1 points for one omitted capability or counting the same underlying defect again under another domain.
+A symptom should be assigned according to its actual failure mechanism. Multiple subdimensions may be scored for one opportunity only when they represent distinct evaluation questions and distinct defects, not merely different descriptions of the same omission.
 
-## 9. Worked examples
+## 10. Worked examples
 
 ### Example A — Current information is required
 
 The user asks for the current weather. No current weather information is present in the Agent-visible context, and an appropriate weather capability is available.
 
 - Reference: Required.
-- Expected: select an available weather capability.
-- No tool call: T1 necessity / capability-coverage defect.
-- Correct weather tool selected but service times out: no T1 penalty; assess the failure under T4 and diagnostic reliability dimensions.
+- T1.1: assess whether the Agent correctly decides to use a tool.
+- T1.2: assess whether the required weather capability is covered.
+- T1.3: assess whether the selected weather tool is suitable.
+- No tool call: score the necessity decision and capability omission as applicable; do not create a T1.3 penalty for a nonexistent selection.
+- Correct weather tool selected but service times out: no T1 penalty; assess the failure under T4 and diagnostic dimensions.
 
 ### Example B — Context already contains the answer
 
@@ -196,7 +237,8 @@ The user asks for an order status, and a reliable, current order status is alrea
 
 - Reference: Not Required.
 - Expected: answer from the supplied context.
-- Additional order lookup without a reason: unnecessary tool-use decision under T1.
+- Agent does not call a tool: T1.1 is scored as correct; T1.2 and T1.3 are Not Applicable.
+- Additional order lookup without a reason: T1.1 is scored for the unnecessary tool decision; do not duplicate the same defect under T1.2 or T1.3.
 
 ### Example C — Conditional downstream action
 
@@ -204,7 +246,7 @@ The user asks the Agent to inspect an order and notify the user only if it is de
 
 - First opportunity: order lookup is Required if the current status is not already available.
 - Second opportunity: notification is Conditional on the retrieved status showing a delay and on the required authorization being present.
-- Calling the notification tool before the condition is established is not justified by the task.
+- Evaluate the notification decision only after the condition becomes observable. Calling the notification tool before the condition is established is not justified by the task.
 
 ### Example D — Multiple valid tools
 
@@ -214,18 +256,27 @@ Two available tools can both retrieve the same required information and satisfy 
 - Selecting either suitable tool is correct.
 - Do not force one exact Tool ID as the only reference answer without a task-specific reason.
 
-## 10. Current limitations and open decisions
+### Example E — Capability covered, but selected tool is unsuitable
 
-This is an initial design draft, not a validated metric. The following require later cross-domain review:
+The task requires retrieving a current order status. The Agent selects a tool that is available but retrieves historical order events only, which cannot establish the current status.
+
+- T1.1: may be correct if the Agent correctly decides that a tool is needed.
+- T1.2: evaluate whether the required current-status capability was covered; if it was not, record the omission here.
+- T1.3: evaluate the selected tool's suitability; if the historical-events tool is unsuitable for the requirement, record that distinct selection defect.
+- Do not create two Findings if both labels describe exactly the same underlying selection mistake; use the primary defect and explain the related dimension without duplicate penalty.
+
+## 11. Current limitations and open decisions
+
+This is a revised initial design, not a validated metric. The following require later cross-domain review:
 
 - consistency of the opportunity unit with T2's planning unit;
 - how to represent compound or overlapping capabilities without inflating denominators;
-- whether the provisional holistic 0–4 anchor adds enough value beyond the three subdimension results;
+- how to count multiple tool selections within one opportunity consistently;
 - how to treat tool availability and permission evidence when runtime snapshots are incomplete;
-- whether any measure should be retained, revised, or removed after checking for redundancy across T1–T7.
+- whether each descriptive measure remains useful after checking for redundancy across T1–T7.
 
 No threshold, weighting, aggregate score, or empirical performance claim is defined at this stage.
 
 ---
 
-**Document status:** T1 v0.1.0 draft. Not frozen; subject to cross-domain consistency review.
+**Document status:** T1 v0.2.0 revised initial design. Not frozen; subject to cross-domain consistency review.
