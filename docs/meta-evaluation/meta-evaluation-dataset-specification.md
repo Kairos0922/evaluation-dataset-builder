@@ -1,7 +1,7 @@
 # Meta-Evaluation Dataset Specification
 
 **Specification ID:** ME-DATA  
-**Version:** 0.4.0  
+**Version:** 0.5.0  
 **Status:** Draft for review  
 **Applies to:** Datasets and reference records used to evaluate the Evaluation Agent.
 
@@ -153,7 +153,7 @@ Do not build a complex annotation database for the Pilot unless the file-based p
 
 ### 4.7 Individual Evidence Claim Reference (A3)
 
-This record links an individual Evaluation Agent claim to the source evidence needed to judge A3. It prevents a list of evidence pointers from being mistaken for a judgment that the evidence actually supports the claim.
+This record links an individual Evaluation Agent Material Claim to the source evidence needed to judge A3. A Material Claim is a claim that could materially affect a score, issue finding, or user decision and requires evidential support under the output contract. Do not create a separate record for every incidental sentence. Claims that require support but have no supplied evidence MUST still be represented so they cannot escape the A3 denominator.
 
 Minimum fields:
 - `evidence_claim_id`
@@ -174,7 +174,7 @@ Reference validity and semantic support MUST remain separate. A source pointer m
 
 ### 4.8 Common reference metadata
 
-Every reference object in Sections 4.2–4.7 MUST carry or link to the following metadata, even when a field is stored in a shared Review Record rather than repeated inline:
+Every reference object from Sections 4.2–4.7 that is used in definitive scoring MUST carry or link to the following metadata, even when a field is stored in a shared Review Record rather than repeated inline. Draft candidates that are not used for scoring MAY retain a lighter record containing at least a stable ID, source link, candidate judgment/content, creator, and Draft/Provisional status. Complete the metadata contract before a reference is frozen for scored use:
 
 - `reference_confidence`
 - `review_status`
@@ -251,7 +251,7 @@ Resolve by clarifying the guideline, obtaining better evidence, narrowing the cl
 Every material reference judgment MUST follow a traceable lifecycle. The lifecycle applies to score references, issue references, pattern references, and root-cause references; the depth of review may vary with the claim's ambiguity and impact.
 
 1. **Draft:** A candidate judgment is recorded against an identified source item and a fixed Rubric/guideline version. Its evidence and rationale are captured. Draft is not eligible for definitive scoring.
-2. **Independent review:** Where feasible, the tester and user make first-pass judgments independently before seeing each other's decisions or the Evaluation Agent output. Each reviewer records their own judgment, evidence, and rationale. Independence is a process property and MUST be disclosed when it could not be maintained.
+2. **Review:** Apply the risk-based review intensity in Section 6.9. Where independent review is required or selected, the tester and user make first-pass judgments independently before seeing each other's decisions or the Evaluation Agent output. Each reviewer records their own judgment, evidence, and rationale. Independence is a process property and MUST be disclosed when it could not be maintained.
 3. **Comparison:** Compare material judgments and identify agreement, disagreement, missing evidence, or guideline ambiguity. Agreement is useful evidence of consistency, not proof of objective correctness.
 4. **Resolution:** Resolve only what the available evidence and agreed rules can resolve. Correct source/data defects, clarify an ambiguous Rubric or guideline, narrow the claim, or retain an unresolved status. The user owns the final interpretation of business Rubric semantics. The tester contributes source verification and an independent judgment. The Code Agent may propose evidence or alternatives but MUST NOT decide the dispute.
 5. **Freeze decision:** A reference may be marked Frozen only when the criteria in 6.5 are met and its confidence state is not Provisional. If they are not met, retain Draft, Disagreement, or Provisional status as appropriate.
@@ -268,7 +268,7 @@ A reference is eligible for Frozen only when all applicable conditions below are
 - The judgment is stated at a precise scope; it does not claim more than the evidence supports.
 - Material claims have locatable evidence references, or explicitly state why no source evidence is applicable.
 - The decision basis and reference confidence state are recorded.
-- Required independent review has been completed, or a documented reason explains why it was not possible and the limitation is accepted.
+- The review intensity required by Section 6.9 has been completed, or a documented reason explains any deviation and the limitation is accepted.
 - Material disagreements have either been resolved with a recorded rationale or remain explicitly unresolved and are excluded from definitive scoring.
 - The reviewer identity, timestamp, and reference version are recorded.
 - Hidden reference content is separated from Agent-visible inputs.
@@ -281,7 +281,7 @@ Use the strongest state justified by the *specific claim*, not by the record as 
 
 - **Verified Reference:** Use only for the part of a judgment established by deterministic facts, reproducible controlled behavior, or direct experimental evidence. State exactly what is verified. For example, a tool event's existence or parameter type may be verified mechanically; whether the Agent's overall strategy was appropriate may still require human semantic review.
 - **Human-reviewed Reference:** Use when a human has reviewed the judgment against the source and the agreed Rubric/guideline. Record who reviewed it, whether review was independent, and any unresolved limitations. This state does not imply external expert validation or objective certainty.
-- **Provisional Reference:** Use when the judgment is preliminary, based on one unconfirmed reviewer, Code Agent suggestions, incomplete evidence, or unresolved interpretation. It may guide exploration and guideline refinement, but MUST NOT be Frozen or counted in definitive metric denominators.
+- **Provisional Reference:** Use when the judgment is still a candidate, has not been checked against the source by a human, relies only on Code Agent suggestions, has incomplete evidence, or contains unresolved material interpretation. A single human review is not automatically Provisional: it MAY qualify as Human-reviewed Reference when the reviewer has checked the source against the fixed Rubric/guideline, recorded the evidence and rationale, and the claim is sufficiently clear for its assigned risk tier. Disclose that it was single-reviewed and apply independent sampling or escalation as specified in Section 6.9. Provisional References MUST NOT be Frozen or counted in definitive metric denominators.
 
 A single reference may contain subclaims with different confidence states. Do not upgrade the entire reference to Verified because one factual component is mechanically verifiable.
 
@@ -324,6 +324,22 @@ The Code Agent MUST NOT:
 - be described as an independent reviewer or expert.
 
 Every adopted Code Agent suggestion MUST be traceable to the human review decision that accepted it. An unreviewed suggestion remains Provisional.
+
+### 6.9 Risk-based review intensity
+
+Review effort MUST be proportionate to the ambiguity and impact of the reference judgment. Traceability is required for every reference used in scoring; two independent human reviews are not required for every item.
+
+Use the following operating tiers:
+
+- **Tier 1 — Deterministic / low ambiguity:** Use deterministic checks for facts fully determined by explicit rules. For a clear semantic judgment under a fixed Rubric, one human may review the source, record the judgment and rationale, and mark it Human-reviewed. Independently sample selected items to check that the process is being applied consistently.
+- **Tier 2 — Ordinary semantic judgment:** One human performs the initial review. The second reviewer independently reviews a risk-based sample, including varied Rubric dimensions, source types, and judgment outcomes. Expand review if sampling reveals systematic disagreement or guideline ambiguity.
+- **Tier 3 — High impact or high ambiguity:** Require two independent human first-pass judgments before comparison for material high-impact scores, disputed or novel Issue boundaries, open-discovery findings that may materially affect conclusions, and root-cause claims. The user resolves business-meaning disagreements; unresolved claims remain ineligible for definitive scoring.
+
+The review plan MUST state the tier, selection rationale, reviewer(s), and any sampling scope before Agent outputs are inspected. Do not invent a universal sample percentage. Select enough cases to exercise the relevant dimensions and risk types; if the sample is too small to support a reliability claim, report the limitation rather than implying statistical assurance.
+
+Escalate a lower-tier item when reviewers find disagreement, missing or contradictory evidence, unclear Rubric boundaries, unexpected Agent-only findings, or a potential critical error. If review reveals a systematic problem, pause scoring for the affected scope, clarify/version the guideline, and re-review affected references consistently.
+
+A single reviewer may produce a Human-reviewed Reference only when the source has been checked and the judgment is sufficiently clear for its tier. Reviewer count, independence, and unresolved limitations MUST remain visible. Review intensity does not upgrade confidence beyond what the evidence supports.
 
 ## 7. Controlled and open-discovery datasets
 
@@ -448,4 +464,4 @@ Failure to meet a requirement SHOULD lead to narrowing the Pilot scope or markin
 
 ---
 
-**Document status:** Draft v0.4 for review. The Pilot design is a process-feasibility proposal; no sample set, reference collection, or Evaluation Agent result is asserted to exist until actually created and reviewed.
+**Document status:** Draft v0.5 for review. The Pilot design is a process-feasibility proposal; no sample set, reference collection, or Evaluation Agent result is asserted to exist until actually created and reviewed.
