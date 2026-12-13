@@ -1,6 +1,6 @@
 # Tool Use Evaluation
 
-**Status:** Draft; staged design in progress  
+**Status:** Draft; final design review complete; awaiting controlled validation  
 **Current design stage:** Final Review — completed design-level audit and targeted repair  
 **Scope:** Evaluation of Agent / Skill tool-use quality
 
