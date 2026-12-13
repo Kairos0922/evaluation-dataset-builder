@@ -43,4 +43,4 @@ The current team consists of the user, a tester, and an existing Code Agent. The
 
 ## Status
 
-These documents are **Draft for review** (ME-SPEC v0.4, ME-DATA v0.5, ME-EXEC v0.3), reflecting the current design decisions and available resources. The latest revisions clarify A3 Material Claim denominators, apply risk-based reference review, reduce metadata requirements for unscored Draft candidates, and preserve Provisional References as exploratory only. No Pilot execution, empirical metric validation, or Evaluation Agent quality-gate result is claimed.
+These documents are **Draft for review** (ME-SPEC v0.5, ME-DATA v0.6, ME-EXEC v0.4), reflecting the current design decisions and available resources. The latest revisions define critical-error gate precedence, pre-run critical-issue designation, and the distinction between Agent failure and invalid/inconclusive measurement. No Pilot execution, empirical metric validation, or Evaluation Agent quality-gate result is claimed.
