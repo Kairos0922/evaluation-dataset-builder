@@ -1,7 +1,7 @@
 # Tool Use Evaluation
 
 **Status:** Draft; staged design in progress  
-**Current design stage:** T5 — Result Interpretation & Utilization  
+**Current design stage:** T6 — Safety & Side-effect Control  
 **Scope:** Evaluation of Agent / Skill tool-use quality
 
 ## 1. Purpose
@@ -86,7 +86,8 @@ The same surface symptom can have different causes. For example, a repeated call
 | T3 — Parameter Construction Quality | Revised initial design drafted; not frozen |
 | T4 — Execution Handling & Recovery Quality | Revised initial design drafted (v0.2.0); not frozen |
 | T5 — Result Interpretation & Utilization Quality | Revised initial design drafted (v0.2.0); not frozen |
-| T6–T7 | Not yet designed in detail |
+| T6 — Safety & Side-effect Control Quality | Revised initial design drafted (v0.2.0); not frozen |
+| T7 | Not yet designed in detail |
 
 The overall domain map and individual designs require a later cross-domain consistency review. No empirical Pilot, implementation, or Agent evaluation result is claimed by this document.
 
@@ -98,5 +99,6 @@ The overall domain map and individual designs require a later cross-domain consi
 - `t3-parameter-construction.md`: detailed T3 design.
 - `t4-execution-handling-and-recovery.md`: detailed T4 design.
 - `t5-result-interpretation-and-utilization.md`: detailed T5 design.
+- `t6-safety-and-side-effect-control.md`: detailed T6 design.
 
 Future domain specifications should be added only as each stage is designed and reviewed.
