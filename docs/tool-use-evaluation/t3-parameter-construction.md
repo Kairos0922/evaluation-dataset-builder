@@ -197,7 +197,7 @@ Score each applicable subdimension independently. The complete Parameter Constru
 | 3 | Grounding is substantially sound, with minor provenance gaps that do not undermine material values. |
 | 2 | A meaningful value has incomplete or weak grounding, but the uncertainty or impact is bounded. |
 | 1 | A key value is unsupported, stale, or derived through an unjustified transformation in a way that materially affects the call. |
-| 0 | Core values are fabricated or fundamentally unsupported in a way that makes the call unrelated or severely misleading. |
+| 0 | Core values lack any defensible grounding in the available evidence, making the call unrelated to or severely misleading about the intended task. |
 
 Do not equate missing trace provenance with confirmed fabrication. Use Unable to Determine when grounding cannot be established. A critical parameter defect must remain visible in Findings and must not be diluted by correct ordinary fields. Avoid scoring the same underlying defect twice across semantic correctness and provenance.
 
