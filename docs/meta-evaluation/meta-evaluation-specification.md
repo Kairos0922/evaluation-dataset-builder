@@ -154,7 +154,7 @@ For every aggregate, report total items, applicable denominator, excluded items,
 
 ### A3. Evidence Quality
 
-**Definition:** Whether evidence cited by the Evaluation Agent for individual evaluation claims is traceable to the source and substantively supports those claims.
+**Definition:** Whether the Evaluation Agent provides traceable evidence for material individual-evaluation claims that require support, and whether that evidence substantively supports those claims.
 
 A3 MUST report two separate sub-measures:
 
