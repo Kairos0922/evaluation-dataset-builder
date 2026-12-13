@@ -99,7 +99,7 @@ Before scoring, each metric protocol MUST define its matching unit, required sem
 
 A broad Agent claim MUST NOT be allowed to match multiple distinct references unless the protocol explicitly supports that mapping. One-to-one matching SHOULD be used where the task semantics permit it. Multi-label membership is allowed when the reference definition supports it.
 
-Semantic matching rules MUST be fixed before inspecting the held-out result. Unclear matches go to human review; they are not silently decided by a model judge.
+Semantic matching rules MUST be fixed before inspecting the held-out result. Unclear matches go to human review; they are not silently decided by a model judge. In this specification, human review means review by the user and/or tester under the current operating constraints; it MUST NOT be described as external expert validation.
 
 ### 5.3 Reference completeness and confidence
 
@@ -108,7 +108,7 @@ Every reference collection MUST state its completeness:
 - **Partial:** known items are recorded, but completeness is not claimed.
 - **Uncertain:** available evidence cannot support a reliable completeness judgment.
 
-Every material reference judgment MUST also carry an evidence/confidence state defined in ME-DATA: Verified Reference, Human-reviewed Reference, or Provisional Reference. These states describe the reference evidence, not the Evaluation Agent's performance.
+Every material reference judgment MUST also carry an evidence/confidence state defined in ME-DATA: Verified Reference, Human-reviewed Reference, or Provisional Reference. These states describe the reference evidence, not the Evaluation Agent's performance. Provisional References are exploratory only and MUST be excluded from definitive metric denominators.
 
 Recall and coverage MUST NOT be presented as definitive when the reference is Partial or Uncertain. A novel Agent finding absent from the initial reference set MUST be reviewed; it MUST NOT automatically be counted as a false positive.
 
@@ -133,7 +133,7 @@ For every aggregate, report total items, applicable denominator, excluded items,
 
 ### A1. Scoring Accuracy
 
-**Definition:** Agreement between the Evaluation Agent's score for a business Rubric dimension and a defensible human-reviewed reference score for the same Evaluation Item and Rubric version.
+**Definition:** Agreement between the Evaluation Agent's score for a business Rubric dimension and a defensible reference score for the same Evaluation Item and Rubric version. Semantic Rubric judgments require a Human-reviewed Reference. A Verified Reference MAY be used only where the score is fully determined by an explicit, deterministic rule; the verified scope and rule MUST be recorded.
 
 - **Unit:** Evaluation Item × Rubric Dimension.
 - **Reference:** source record, Rubric version, reference score, rationale, evidence references, reviewer, and reference confidence state.
@@ -174,7 +174,7 @@ A3 concerns evidence for an individual business evaluation. C2 concerns evidence
 
 - **Unit:** Issue Pattern.
 - **Controlled/exhaustive protocol:** compare semantically matched patterns using pattern-level Precision/Recall/F1 when reference completeness is defensible.
-- **Open-discovery protocol:** experts/reviewers independently inspect the Batch before seeing Agent output; Agent-only discoveries are then blindly reviewed for existence, evidence, distinct diagnostic meaning, scope, and novelty. Unreviewed discoveries remain Pending Review, not FP.
+- **Open-discovery protocol:** the user and/or tester independently inspect the Batch before seeing Agent output; Agent-only discoveries are then blindly reviewed for existence, evidence, distinct diagnostic meaning, scope, and novelty. Unreviewed discoveries remain Pending Review, not FP.
 - **Failure examples:** missing a material recurring pattern, inventing a pattern from coincidence, presenting a one-off as systemic without support, or merely renaming an existing pattern.
 - **Report:** controlled results and open-discovery review results separately. Do not combine them into one unqualified score.
 
