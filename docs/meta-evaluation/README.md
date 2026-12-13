@@ -40,8 +40,10 @@ The process must be executable by the user, one tester, and the existing Code Ag
 - Evaluate the Evaluation Agent, not the business Agent.
 - Keep the seven-metric model as the long-term capability map; execute Phase 1 (A1–A3) first.
 - Use independent references, deterministic checks, and risk-based human review.
+- Treat Trace/Session and the business Rubric as the basic inputs; additional Evaluation Context is optional and must be recorded only when actually supplied.
+- Judge conclusions against the information available to the Evaluation Agent; missing optional context alone does not invalidate a run.
 - Keep Agent quality separate from measurement validity and execution reliability.
 - Keep Critical Error Gates separate from metric averages.
 - Do not add metrics, agents, infrastructure, or process layers unless a demonstrated Pilot gap requires them.
 
-**Status:** Scope-frozen for Phase 1 Pilot design (ME-SPEC v0.6, ME-DATA v0.7, ME-EXEC v0.5). This is a design freeze, not an empirical validation result. No Pilot execution, threshold calibration, or Evaluation Agent pass/fail result is claimed.
+**Status:** Scope-frozen for Phase 1 Pilot design (ME-SPEC v0.7, ME-DATA v0.8, ME-EXEC v0.6). This is a design freeze, not an empirical validation result. No Pilot execution, threshold calibration, or Evaluation Agent pass/fail result is claimed.
