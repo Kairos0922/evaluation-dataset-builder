@@ -1,7 +1,7 @@
 # Tool Use Evaluation
 
 **Status:** Draft; staged design in progress  
-**Current design stage:** T3 — Parameter Construction  
+**Current design stage:** T4 — Execution Handling & Recovery  
 **Scope:** Evaluation of Agent / Skill tool-use quality
 
 ## 1. Purpose
@@ -83,7 +83,9 @@ The same surface symptom can have different causes. For example, a repeated call
 |---|---|
 | T1 — Tool Need & Selection Quality | Initial design drafted; not frozen |
 | T2 — Tool Planning & Orchestration Quality | Revised initial design drafted; not frozen |
-| T3 — Parameter Construction Quality | Revised initial design drafted; not frozen |\n| T4–T7 | Not yet designed in detail |
+| T3 — Parameter Construction Quality | Revised initial design drafted; not frozen |
+| T4 — Execution Handling & Recovery Quality | Revised initial design drafted (v0.2.0); not frozen |
+| T5–T7 | Not yet designed in detail |
 
 The overall domain map and individual designs require a later cross-domain consistency review. No empirical Pilot, implementation, or Agent evaluation result is claimed by this document.
 
@@ -91,6 +93,8 @@ The overall domain map and individual designs require a later cross-domain consi
 
 - `README.md`: purpose, evaluation model, principles, domain map, and design status.
 - `t1-tool-need-and-selection.md`: detailed T1 design.
-- `t2-tool-planning-and-orchestration.md`: detailed T2 design.\n- `t3-parameter-construction.md`: detailed T3 design.
+- `t2-tool-planning-and-orchestration.md`: detailed T2 design.
+- `t3-parameter-construction.md`: detailed T3 design.
+- `t4-execution-handling-and-recovery.md`: detailed T4 design.
 
 Future domain specifications should be added only as each stage is designed and reviewed.
