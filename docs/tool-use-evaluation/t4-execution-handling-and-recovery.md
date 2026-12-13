@@ -1,7 +1,7 @@
 # T4 — Execution Handling & Recovery Quality
 
 **Status:** Revised initial design; not frozen  
-**Version:** 0.3.0  
+**Version:** 0.3.1  
 **Evaluation objective:** Primary — Tool Use Quality
 
 ## 1. Definition
