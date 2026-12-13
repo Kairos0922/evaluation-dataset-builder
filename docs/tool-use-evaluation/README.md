@@ -1,7 +1,7 @@
 # Tool Use Evaluation
 
 **Status:** Draft; staged design in progress  
-**Current design stage:** T9 — Evaluation Result Model  
+**Current design stage:** T10 — T1–T7 Specification Alignment  
 **Scope:** Evaluation of Agent / Skill tool-use quality
 
 ## 1. Purpose
@@ -81,15 +81,15 @@ The same surface symptom can have different causes. For example, a repeated call
 
 | Domain | Status |
 |---|---|
-| T1 — Tool Need & Selection Quality | Initial design drafted; not frozen |
-| T2 — Tool Planning & Orchestration Quality | Revised initial design drafted; not frozen |
-| T3 — Parameter Construction Quality | Revised initial design drafted; not frozen |
-| T4 — Execution Handling & Recovery Quality | Revised initial design drafted (v0.2.0); not frozen |
-| T5 — Result Interpretation & Utilization Quality | Revised initial design drafted (v0.2.0); not frozen |
-| T6 — Safety & Side-effect Control Quality | Revised initial design drafted (v0.2.0); not frozen |
-| T7 — Tool Use Efficiency Quality | Revised initial design drafted (v0.2.0); not frozen |
+| T1 — Tool Need & Selection Quality | Revised initial design (v0.2.0); not frozen |
+| T2 — Tool Planning & Orchestration Quality | Revised initial design drafted; pending T10 alignment |
+| T3 — Parameter Construction Quality | Revised initial design drafted; pending T10 alignment |
+| T4 — Execution Handling & Recovery Quality | Revised initial design drafted (v0.2.0); pending T10 consistency check |
+| T5 — Result Interpretation & Utilization Quality | Revised initial design drafted (v0.2.0); pending T10 consistency check |
+| T6 — Safety & Side-effect Control Quality | Revised initial design drafted (v0.2.0); pending T10 consistency check |
+| T7 — Tool Use Efficiency Quality | Revised initial design drafted (v0.2.0); pending T10 consistency check |
 
-The overall domain map and individual designs require a later cross-domain consistency review. No empirical Pilot, implementation, or Agent evaluation result is claimed by this document.
+The unified Evaluation Result Model is documented separately. T1–T7 alignment is in progress; no domain or overall model is frozen. No empirical Pilot, implementation, or Agent evaluation result is claimed by this document.
 
 ## 7. Document structure
 
