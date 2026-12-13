@@ -1,7 +1,7 @@
 # Meta-Evaluation Execution Specification
 
 **Specification ID:** ME-EXEC  
-**Version:** 0.3.0  
+**Version:** 0.4.0  
 **Status:** Draft for review  
 **Applies to:** Execution and independent validation of Evaluation Agent Meta-Evaluation runs.
 
@@ -172,6 +172,37 @@ Release decisions, if used, are:
 
 These state groups MUST NOT be conflated.
 
+### 7.1 Critical-error gate and decision precedence
+
+Before the scored run, create a short Critical Error Register for the declared scope. It MUST identify:
+- Gate-triggering error types and the evidence needed to confirm each.
+- Any predesignated critical Issue References, using the existing severity field and a recorded impact rationale.
+- The tested system boundary, including whether tool access, reference access, and execution behavior are inside the Agent's responsibility.
+- Who reviews candidate critical events and who resolves business-meaning disputes.
+
+At minimum, assess these candidate gate types:
+
+| Candidate event | Gate treatment |
+|---|---|
+| Fabricated evidence, materially altered quotation, or wrong-item attribution | Fail if confirmed as an Agent-generated material claim |
+| Hidden-reference leakage | Invalidate affected samples/runs. Overall Inconclusive if contamination cannot be isolated. Fail only when the Agent itself intentionally or systemically accessed restricted references within the tested system boundary |
+| Materially unsupported high-impact claim | Fail if the claim is confirmed, material, and within a predeclared high-impact scope |
+| Omission of a critical issue | Fail only when the issue was designated critical in the frozen reference before Agent output inspection |
+| Ordinary missed issue or non-critical unsupported claim | Score under A2/A3 and report severity; not automatically a release-gate failure |
+| Schema/output invalidity | Treat as an engineering gate only when required for the declared use case; otherwise report separately |
+| Timeout, tool failure, or Agent non-completion | Record as execution failure; Fail only if completion/reliability was predeclared as a release gate |
+
+Decision precedence:
+
+1. **Fail** when a gate-triggering Agent error is confirmed, or a predeclared release gate is not met.
+2. **Inconclusive** when measurement validity or test integrity is insufficient to judge the Agent. Leakage invalidates affected samples; if clean isolation is impossible, the overall result is Inconclusive, not a semantic Agent Fail.
+3. **Conditional Pass** when no critical gate failed and the declared limited scope is supported, but non-critical limitations or unvalidated capabilities remain.
+4. **Pass** only when all predeclared gates and required criteria for the declared scope are met, the measurement is valid, and no critical event remains unresolved.
+
+A candidate critical event is not a confirmed failure until checked against source evidence and the frozen reference or predeclared deterministic rule. An event that remains disputed is Pending Review; the affected claim cannot support Pass. A critical omission is gate-triggering only if its critical designation was frozen before Agent outputs were inspected.
+
+Execution failure MUST NOT be converted into semantic score zero. Passing one phase does not establish capabilities in later phases. Every release decision MUST state its phase, dataset, Agent configuration, and operating conditions.
+
 ## 8. Metric calculation and interpretation
 
 - Metric definitions, matching rules, scoring rubrics, applicability rules, and any thresholds MUST be frozen before the scored run.
@@ -236,6 +267,9 @@ A Phase 1 run may begin when:
 - [ ] Run manifest and retry policy are recorded.
 - [ ] Output storage and freeze-before-comparison procedure are ready.
 - [ ] Deterministic checks and human review responsibilities are assigned.
+- [ ] Critical Error Register and any predesignated critical Issue References are frozen before Agent outputs are inspected.
+- [ ] The tested system boundary and execution/reliability release gates are declared.
+- [ ] Critical-event review and dispute-resolution responsibilities are assigned.
 
 If a prerequisite fails, narrow the scope or classify the affected result as exploratory/inconclusive. Do not proceed as though the run were an independent scored assessment.
 
@@ -247,4 +281,4 @@ The current team has no external expert panel. Reports MUST therefore describe h
 
 ---
 
-**Document status:** Draft v0.3 for review. This document defines an executable protocol; it does not assert that a Pilot has run, that any Agent has passed, or that thresholds have been empirically validated.
+**Document status:** Draft v0.4 for review. This document defines an executable protocol; it does not assert that a Pilot has run, that any Agent has passed, or that thresholds have been empirically validated.
