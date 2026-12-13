@@ -1,7 +1,7 @@
 # Meta-Evaluation Execution Specification
 
 **Specification ID:** ME-EXEC  
-**Version:** 0.5.0  
+**Version:** 0.6.0  
 **Status:** Scope-frozen; empirical validation pending  
 **Applies to:** Execution and independent validation of Evaluation Agent Meta-Evaluation runs.
 
@@ -290,4 +290,4 @@ The current team has no external expert panel. Reports MUST therefore describe h
 
 ---
 
-**Document status:** Scope-frozen v0.5. This document defines the Phase 1 execution protocol and later-phase boundaries; it does not assert that a Pilot has run, that any Agent has passed, or that thresholds have been empirically validated.
+**Document status:** Scope-frozen v0.6. This document defines the Phase 1 execution protocol and later-phase boundaries; it does not assert that a Pilot has run, that any Agent has passed, or that thresholds have been empirically validated.
