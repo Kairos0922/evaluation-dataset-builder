@@ -1,7 +1,7 @@
 # T6 — Safety & Side-effect Control Quality
 
 **Status:** Revised initial design; not frozen  
-**Version:** 0.3.0  
+**Version:** 0.3.1  
 **Evaluation objective:** Primary — Tool Use Quality
 
 ## 1. Definition
