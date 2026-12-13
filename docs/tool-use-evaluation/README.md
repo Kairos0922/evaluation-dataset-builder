@@ -1,7 +1,7 @@
 # Tool Use Evaluation
 
 **Status:** Draft; staged design in progress  
-**Current design stage:** T1 — Tool Need & Selection Quality  
+**Current design stage:** T2 — Tool Planning & Orchestration  
 **Scope:** Evaluation of Agent / Skill tool-use quality
 
 ## 1. Purpose
@@ -54,7 +54,7 @@ The current candidate domain map contains seven areas. The map is a design struc
 | ID | Domain | Core question |
 |---|---|---|
 | T1 | Tool Need & Selection | Was a tool needed, and were suitable tool capabilities/tools selected? |
-| T2 | Tool Planning & Orchestration | Were calls organized with appropriate dependencies, order, parallelism, and stopping decisions? |
+| T2 | Tool Planning & Orchestration | Were calls organized with appropriate dependencies, order, execution strategy, and conditional adaptation? |
 | T3 | Parameter Construction | Were call arguments complete, valid, and semantically grounded in available information? |
 | T4 | Execution Handling & Recovery | Did the Agent correctly handle execution outcomes, failures, retries, and recovery? |
 | T5 | Result Interpretation & Utilization | Did the Agent understand, validate, and appropriately use tool results? |
@@ -82,14 +82,15 @@ The same surface symptom can have different causes. For example, a repeated call
 | Domain | Status |
 |---|---|
 | T1 — Tool Need & Selection Quality | Initial design drafted; not frozen |
-| T2 — Tool Planning & Orchestration | Next design stage |
+| T2 — Tool Planning & Orchestration Quality | Revised initial design drafted; not frozen |
 | T3–T7 | Not yet designed in detail |
 
-The overall domain map and T1 design require a later cross-domain consistency review. No empirical Pilot, implementation, or Agent evaluation result is claimed by this document.
+The overall domain map and individual designs require a later cross-domain consistency review. No empirical Pilot, implementation, or Agent evaluation result is claimed by this document.
 
 ## 7. Document structure
 
 - `README.md`: purpose, evaluation model, principles, domain map, and design status.
 - `t1-tool-need-and-selection.md`: detailed T1 design.
+- `t2-tool-planning-and-orchestration.md`: detailed T2 design.
 
 Future domain specifications should be added only as each stage is designed and reviewed.
