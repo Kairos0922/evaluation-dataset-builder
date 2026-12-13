@@ -1,6 +1,6 @@
 # T7 — Tool Use Efficiency Quality
 
-**Version:** 0.3.0  
+**Version:** 0.3.1  
 **Status:** Revised initial design; not frozen  
 **Primary objective:** Tool Use Quality  
 **Evaluation scope:** Agent / Skill tool-use behavior
