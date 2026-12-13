@@ -160,8 +160,8 @@ Minimum fields:
 - `item_id`
 - `claim_text` or stable `claim_id`
 - `claim_type`: score justification, issue finding, or other individual-evaluation claim
-- `evidence_refs`
-- `reference_validity`: valid, invalid, or unable_to_determine
+- `evidence_refs` (MAY be empty when the Agent supplied no evidence)
+- `reference_validity`: valid, invalid, or unable_to_determine; assess only references actually supplied
 - `support_judgment`: supports, partially_supports, does_not_support, contradicts, or unable_to_determine
 - `rationale`
 - `reviewer_id` or linked `review_record_ids`
@@ -169,7 +169,7 @@ Minimum fields:
 - `review_status`
 - `version`
 
-Reference validity and semantic support MUST remain separate. A source pointer may be valid while the evidence does not support the claim. Deterministic checks MAY establish pointer validity; semantic support requires human review unless an explicit deterministic rule fully determines it.
+Reference validity and semantic support MUST remain separate. A source pointer may be valid while the evidence does not support the claim. When evidence is required but absent, record an empty evidence_refs list and a support_judgment of does_not_support; do not invent a reference-validity result for a reference that was not supplied. Deterministic checks MAY establish pointer validity; semantic support requires human review unless an explicit deterministic rule fully determines it.
 
 
 ### 4.8 Common reference metadata
@@ -195,7 +195,7 @@ Because the current team does not include an external expert panel, reference re
 |---|---|---|
 | Verified Reference | Supported by deterministic facts, reproducible controlled behavior, or direct experimental evidence within a stated scope | Suitable for corresponding objective checks; does not automatically verify semantic judgments beyond that scope |
 | Human-reviewed Reference | Reviewed by the user and/or tester against source evidence and the agreed Rubric; no claim of external expert validation | Usable with explicit qualification for the reviewed scope |
-| Provisional Reference | Candidate judgment assisted by Code Agent or one reviewer, not yet sufficiently checked | Exploratory analysis only; MUST NOT be treated as definitive test truth |
+| Provisional Reference | Candidate judgment not yet checked against source evidence by a human, based only on unreviewed Code Agent suggestions, materially incomplete, or affected by unresolved interpretation | Exploratory analysis only; MUST NOT be treated as definitive test truth |
 
 These are evidence/confidence states, not a ranking of Agent output quality.
 
