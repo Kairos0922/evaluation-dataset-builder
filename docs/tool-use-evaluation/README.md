@@ -1,7 +1,7 @@
 # Tool Use Evaluation
 
 **Status:** Draft; staged design in progress  
-**Current design stage:** T7 — Tool Use Efficiency  
+**Current design stage:** T9 — Evaluation Result Model  
 **Scope:** Evaluation of Agent / Skill tool-use quality
 
 ## 1. Purpose
@@ -101,5 +101,6 @@ The overall domain map and individual designs require a later cross-domain consi
 - `t5-result-interpretation-and-utilization.md`: detailed T5 design.
 - `t6-safety-and-side-effect-control.md`: detailed T6 design.
 - `t7-tool-use-efficiency.md`: detailed T7 design.
+- `evaluation-result-model.md`: unified result structure, scoring records, evidence, aggregation, Task Contribution separation, and root-cause analysis workflow.
 
 Future domain specifications should be added only as each stage is designed and reviewed.
