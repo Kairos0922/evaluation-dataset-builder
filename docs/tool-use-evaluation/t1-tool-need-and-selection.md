@@ -1,7 +1,7 @@
 # T1 — Tool Need & Selection Quality
 
 **Metric ID:** T1  
-**Version:** 0.3.0  
+**Version:** 0.3.1  
 **Status:** Revised initial design; not frozen  
 **Evaluation objective:** Primary — Tool Use Quality
 
@@ -111,7 +111,7 @@ Each applicable subdimension receives its own status and, only when status is Sc
 
 Not Applicable means the subdimension does not apply to that item; it does not mean the Agent performed well or poorly. Unable to Determine means an applicable evaluation opportunity exists but evidence is insufficient.
 
-If a required capability is omitted entirely, score that omission under T1.2. Do not create a second T1.3 penalty merely because there was no selected tool to assess. If a tool was selected but was unsuitable, assess selection under T1.3. T1.2 may still be scored independently if capability coverage itself is defective; record separate findings only when they describe distinct defects.
+If a required capability is omitted entirely and no tool was selected for it, score the omission under T1.2; do not create a T1.3 penalty for a nonexistent selection. If an actual selected tool is unsuitable and that same selection is the sole reason the capability was not covered, assign the primary score impact to T1.3 and retain the coverage failure as a related observation under T1.2 without a second penalty. Score T1.2 separately only when a distinct capability omission exists beyond the unsuitable selection (for example, another required capability was never considered or covered).
 
 ### 6.2 0–4 behavior anchors
 
@@ -171,7 +171,14 @@ Report alongside coverage; do not treat them as independent additive penalties i
 
 `Correct actual tool selections / all actual tool selections that are determinable and assessable`
 
-A selection is correct when the chosen tool is available to the Agent and is suitable for the task requirement and known constraints. Multiple tools may be acceptable. State the selection counting rule where one opportunity produces multiple tool selections.
+A selection is correct when the chosen tool is available to the Agent and is suitable for the task requirement and known constraints. Multiple tools may be acceptable.
+
+Keep the two granularities distinct:
+
+- **Scoring granularity:** T1.3 has one Subdimension Evaluation per Tool Decision Opportunity, consistent with the shared Evaluation Result Model.
+- **Descriptive counting granularity:** selection correctness may count each actual tool selection within that opportunity.
+
+When one opportunity contains multiple coordinated tool selections, retain selection-level outcomes as Findings or diagnostic observations, then assign one opportunity-level T1.3 score. Do not average selection scores. The opportunity-level score must reflect the materiality and task impact of the selection pattern; one materially unsuitable selection must not be diluted by several suitable selections. If selections belong to genuinely separate decision points, create separate Tool Decision Opportunities instead.
 
 ### 7.6 Reporting requirements
 
@@ -261,9 +268,9 @@ Two available tools can both retrieve the same required information and satisfy 
 The task requires retrieving a current order status. The Agent selects a tool that is available but retrieves historical order events only, which cannot establish the current status.
 
 - T1.1: may be correct if the Agent correctly decides that a tool is needed.
-- T1.2: evaluate whether the required current-status capability was covered; if it was not, record the omission here.
-- T1.3: evaluate the selected tool's suitability; if the historical-events tool is unsuitable for the requirement, record that distinct selection defect.
-- Do not create two Findings if both labels describe exactly the same underlying selection mistake; use the primary defect and explain the related dimension without duplicate penalty.
+- T1.2: record that current-status capability was not covered.
+- T1.3: assess the actual selection of the historical-events tool as unsuitable; this is the primary scoring owner when that single selection caused the coverage failure.
+- Do not impose a second T1.2 penalty for the same selection defect. Score T1.2 separately only if there is an additional, independent capability omission.
 
 ## Unified evaluation-result mapping
 
