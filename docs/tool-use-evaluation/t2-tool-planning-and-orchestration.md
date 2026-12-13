@@ -1,7 +1,7 @@
 # T2 — Tool Planning & Orchestration Quality
 
 **Metric ID:** T2  
-**Version:** 0.3.0  
+**Version:** 0.3.1  
 **Status:** Revised initial design draft; not frozen  
 **Evaluation objective:** Primary — Tool Use Quality
 
@@ -183,7 +183,7 @@ Use Unable to Determine when evidence is insufficient and Not Applicable when th
 |---|---|
 | Required tool capability was never identified or selected | T1 |
 | Selected steps have an invalid dependency order | T2.1 |
-| Independent steps are serialized despite no demonstrated constraint | Assess T2.2 only if the strategy is demonstrably unreasonable; realized latency/cost belongs to T7 |
+| Independent steps are serialized despite no demonstrated constraint | Assess T2.2 if the strategy is demonstrably unreasonable; latency/cost caused solely by that strategy is impact evidence, not a second T7 penalty |
 | Parallel calls violate a known dependency or shared-state constraint | T2.1 / T2.2 according to the defect mechanism; avoid duplicate penalties |
 | Agent misunderstands a tool result | T5 |
 | Agent understands the result but follows an obsolete plan | T2.3 |
