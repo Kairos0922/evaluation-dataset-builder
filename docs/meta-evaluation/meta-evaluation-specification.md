@@ -1,7 +1,7 @@
 # Meta-Evaluation Specification
 
 **Specification ID:** ME-SPEC  
-**Version:** 0.2.0  
+**Version:** 0.3.0  
 **Status:** Draft for review  
 **Applies to:** Evaluation Agent  
 **Normative language:** MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY express requirement strength.
@@ -278,4 +278,4 @@ The first Pilot MUST focus on A1–A3. It SHOULD use a small controlled dataset 
 
 ---
 
-**Document status:** Draft v0.2 for review. No Agent has been evaluated or passed by virtue of this specification. Thresholds and measurement validity remain subject to empirical testing.
+**Document status:** Draft v0.3 for review. No Agent has been evaluated or passed by virtue of this specification. Thresholds and measurement validity remain subject to empirical testing.
