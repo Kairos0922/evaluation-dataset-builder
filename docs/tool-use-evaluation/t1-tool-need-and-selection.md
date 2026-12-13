@@ -41,7 +41,9 @@ Examples:
 
 A single task may contain multiple sequential or conditional opportunities. Each opportunity should be recorded once and assessed against the information available at that point.
 
-### 3.1 Minimum opportunity record
+### 3.1 Suggested opportunity record
+
+These are suggested reference fields, not a mandatory form to complete in full for every item. Capture only fields that are applicable, available, and needed to support the judgment; link to source evidence instead of copying large context or payloads. If a required fact for a particular judgment is unavailable, mark that judgment Partially Determinate / Unable to Determine rather than fabricating it.
 
 | Field | Meaning |
 |---|---|
