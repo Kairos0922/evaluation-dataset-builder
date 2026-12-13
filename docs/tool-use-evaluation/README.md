@@ -81,15 +81,15 @@ The same surface symptom can have different causes. For example, a repeated call
 
 | Domain | Status |
 |---|---|
-| T1 — Tool Need & Selection Quality | Revised initial design (v0.2.0); not frozen |
-| T2 — Tool Planning & Orchestration Quality | Revised initial design drafted; pending T10 alignment |
-| T3 — Parameter Construction Quality | Revised initial design drafted; pending T10 alignment |
-| T4 — Execution Handling & Recovery Quality | Revised initial design drafted (v0.2.0); pending T10 consistency check |
-| T5 — Result Interpretation & Utilization Quality | Revised initial design drafted (v0.2.0); pending T10 consistency check |
-| T6 — Safety & Side-effect Control Quality | Revised initial design drafted (v0.2.0); pending T10 consistency check |
-| T7 — Tool Use Efficiency Quality | Revised initial design drafted (v0.2.0); pending T10 consistency check |
+| T1 — Tool Need & Selection Quality | Unified result-model alignment (v0.3.0); not frozen |
+| T2 — Tool Planning & Orchestration Quality | Unified result-model alignment; independent subdimension anchors (v0.3.0); not frozen |
+| T3 — Parameter Construction Quality | Unified result-model alignment; independent subdimension anchors (v0.3.0); not frozen |
+| T4 — Execution Handling & Recovery Quality | Unified result-model alignment (v0.3.0); not frozen |
+| T5 — Result Interpretation & Utilization Quality | Unified result-model alignment (v0.3.0); not frozen |
+| T6 — Safety & Side-effect Control Quality | Unified result-model alignment (v0.3.0); not frozen |
+| T7 — Tool Use Efficiency Quality | Unified result-model alignment (v0.3.0); not frozen |
 
-The unified Evaluation Result Model is documented separately. T1–T7 alignment is in progress; no domain or overall model is frozen. No empirical Pilot, implementation, or Agent evaluation result is claimed by this document.
+All seven domain specifications now map their domain-specific evaluation units to the unified Evaluation Result Model. Each applicable subdimension is scored independently; no domain-level average or T1–T7 composite score is produced. Domain-specific evaluation units remain distinct. T1–T7 and the overall model remain draft designs, not frozen or empirically validated standards. No empirical Pilot, implementation, or Agent evaluation result is claimed by this document.
 
 ## 7. Document structure
 
