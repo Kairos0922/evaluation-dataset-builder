@@ -150,6 +150,27 @@ For every material reference decision, retain:
 
 Do not build a complex annotation database for the Pilot unless the file-based process proves inadequate.
 
+
+### 4.7 Individual Evidence Claim Reference (A3)
+
+This record links an individual Evaluation Agent claim to the source evidence needed to judge A3. It prevents a list of evidence pointers from being mistaken for a judgment that the evidence actually supports the claim.
+
+Minimum fields:
+- `evidence_claim_id`
+- `item_id`
+- `claim_text` or stable `claim_id`
+- `claim_type`: score justification, issue finding, or other individual-evaluation claim
+- `evidence_refs`
+- `reference_validity`: valid, invalid, or unable_to_determine
+- `support_judgment`: supports, partially_supports, does_not_support, contradicts, or unable_to_determine
+- `rationale`
+- `reviewer_id` or linked `review_record_ids`
+- `reference_confidence`
+- `review_status`
+- `version`
+
+Reference validity and semantic support MUST remain separate. A source pointer may be valid while the evidence does not support the claim. Deterministic checks MAY establish pointer validity; semantic support requires human review unless an explicit deterministic rule fully determines it.
+
 ## 5. Reference confidence and review states
 
 Because the current team does not include an external expert panel, reference records MUST describe their actual evidence basis. Use these states:
@@ -170,7 +191,7 @@ Reference records SHOULD additionally use review status:
 - Frozen
 - Superseded
 
-A reference may be Frozen only when its evidence, scope, and reviewer status are recorded. Provisional references MUST NOT be silently promoted to Frozen.
+A reference may be Frozen only when its evidence, scope, decision basis, confidence state, and review status are recorded. Provisional References MUST NOT be marked Frozen or used as definitive scoring truth. A factual subclaim may be Frozen as Verified only within the exact scope established by deterministic or reproducible evidence; this does not freeze any broader semantic interpretation.
 
 ## 6. Human-in-the-loop reference construction
 
@@ -217,14 +238,14 @@ Every material reference judgment MUST follow a traceable lifecycle. The lifecyc
 2. **Independent review:** Where feasible, the tester and user make first-pass judgments independently before seeing each other's decisions or the Evaluation Agent output. Each reviewer records their own judgment, evidence, and rationale. Independence is a process property and MUST be disclosed when it could not be maintained.
 3. **Comparison:** Compare material judgments and identify agreement, disagreement, missing evidence, or guideline ambiguity. Agreement is useful evidence of consistency, not proof of objective correctness.
 4. **Resolution:** Resolve only what the available evidence and agreed rules can resolve. Correct source/data defects, clarify an ambiguous Rubric or guideline, narrow the claim, or retain an unresolved status. The user owns the final interpretation of business Rubric semantics. The tester contributes source verification and an independent judgment. The Code Agent may propose evidence or alternatives but MUST NOT decide the dispute.
-5. **Freeze decision:** A reference may be marked Frozen only when the criteria in 6.5 are met. If they are not met, retain Draft, Disagreement, or Provisional status as appropriate.
+5. **Freeze decision:** A reference may be marked Frozen only when the criteria in 6.5 are met and its confidence state is not Provisional. If they are not met, retain Draft, Disagreement, or Provisional status as appropriate.
 6. **Correction / supersession:** A frozen reference later found to be defective MUST NOT be overwritten in place. Create a new version or replacement reference, record the reason and evidence, link it to the superseded reference, and preserve the version used by every prior run.
 
 The lifecycle does not require a dedicated labeling platform. A versioned document or structured record plus a review log is sufficient.
 
 ### 6.5 Freeze criteria
 
-A reference is eligible for Frozen only when all applicable conditions below are satisfied:
+A reference is eligible for Frozen only when all applicable conditions below are satisfied and its confidence state is Verified Reference or Human-reviewed Reference. Provisional References are never eligible for Frozen:
 
 - The source item is identifiable, immutable for the relevant run, and complete enough for the claim being made.
 - The applicable Rubric and guideline versions are recorded.
@@ -244,7 +265,7 @@ Use the strongest state justified by the *specific claim*, not by the record as 
 
 - **Verified Reference:** Use only for the part of a judgment established by deterministic facts, reproducible controlled behavior, or direct experimental evidence. State exactly what is verified. For example, a tool event's existence or parameter type may be verified mechanically; whether the Agent's overall strategy was appropriate may still require human semantic review.
 - **Human-reviewed Reference:** Use when a human has reviewed the judgment against the source and the agreed Rubric/guideline. Record who reviewed it, whether review was independent, and any unresolved limitations. This state does not imply external expert validation or objective certainty.
-- **Provisional Reference:** Use when the judgment is preliminary, based on one unconfirmed reviewer, Code Agent suggestions, incomplete evidence, or unresolved interpretation. It may guide exploration and guideline refinement, but MUST NOT be counted as definitive scoring truth.
+- **Provisional Reference:** Use when the judgment is preliminary, based on one unconfirmed reviewer, Code Agent suggestions, incomplete evidence, or unresolved interpretation. It may guide exploration and guideline refinement, but MUST NOT be Frozen or counted in definitive metric denominators.
 
 A single reference may contain subclaims with different confidence states. Do not upgrade the entire reference to Verified because one factual component is mechanically verifiable.
 
