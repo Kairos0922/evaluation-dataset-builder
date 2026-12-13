@@ -70,8 +70,9 @@ A file-based manifest is sufficient for the Pilot. Do not build an orchestration
 
 ### Step 1 — Prepare and freeze inputs
 
-- Verify raw Trace/Session records, source provenance, anonymization, and context completeness.
+- Verify raw Trace/Session records, source provenance, and anonymization.
 - Freeze the business Rubric and the applicable metric protocols.
+- Additional Evaluation Context is optional. Do not require the business to provide Agent configuration, tool registries, business rules, or other context for every task. If optional context is supplied, record its source and applicable version/execution-time alignment, and distinguish it from information that exists elsewhere but was not exposed to the Agent.
 - Prepare references using the ME-DATA process.
 - Mark reference completeness and confidence states.
 - Freeze the dataset and reference versions.
@@ -79,7 +80,9 @@ A file-based manifest is sufficient for the Pilot. Do not build an orchestration
 
 ### Step 2 — Run the Evaluation Agent
 
-- Supply only the selected source records and user-defined business Rubric.
+- Supply the selected Trace/Session records and user-defined business Rubric, together with any optional Evaluation Context the business has chosen to provide for this task.
+- Do not require additional context as a condition of running the evaluation. The Agent MUST evaluate using the information actually supplied, qualify judgments that depend on unavailable information, and MUST NOT present unknown facts as established.
+- Preserve the actual Agent-visible input package, including which optional context was and was not supplied.
 - Preserve the required individual-first sequence: each Trace/Session is evaluated independently before batch diagnosis begins.
 - For Phase 1, run only the individual evaluation task; do not request Batch or Root Cause outputs as acceptance criteria.
 - Save complete inputs, outputs, tool interactions where available, errors, and attempt history.
@@ -125,6 +128,7 @@ Use three validation modes, with explicit boundaries:
 - Report numerator, denominator, excluded/unresolved counts, and material examples.
 - Separate Evaluation Agent Quality from Measurement Validity.
 - If references or execution integrity are inadequate, report Inconclusive for the affected claim.
+- The absence of optional Evaluation Context alone MUST NOT make a run Inconclusive. Where a specific claim cannot be judged because relevant information was not supplied, qualify or exclude that claim using the applicable result status; do not convert the information gap into an Agent failure.
 
 ## 6. Reference isolation and independence
 
