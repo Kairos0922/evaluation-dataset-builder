@@ -1,8 +1,8 @@
 # Meta-Evaluation Execution Specification
 
 **Specification ID:** ME-EXEC  
-**Version:** 0.4.0  
-**Status:** Draft for review  
+**Version:** 0.5.0  
+**Status:** Scope-frozen; empirical validation pending  
 **Applies to:** Execution and independent validation of Evaluation Agent Meta-Evaluation runs.
 
 ---
@@ -44,6 +44,11 @@ The Pilot phases are:
 | Later | Solution assessment | D1, D2, D3; D3 requires an implemented repair experiment |
 
 A Phase 1 result MUST NOT be described as validating Batch Diagnosis or Root Cause Analysis.
+
+### 3.1 Current execution boundary
+
+The current execution work is Phase 1 only: run the individual Trace/Session evaluation and assess A1–A3. Phase 2, Phase 3, and solution assessment are future extensions; their descriptions do not create current execution tasks or acceptance requirements. Do not build orchestration infrastructure for this specification. A file-based run manifest, separated reference files, saved Agent outputs, deterministic checks, and the defined human review are sufficient for the Pilot.
+
 
 ## 4. Minimal run configuration
 
@@ -281,4 +286,4 @@ The current team has no external expert panel. Reports MUST therefore describe h
 
 ---
 
-**Document status:** Draft v0.4 for review. This document defines an executable protocol; it does not assert that a Pilot has run, that any Agent has passed, or that thresholds have been empirically validated.
+**Document status:** Scope-frozen v0.5. This document defines the Phase 1 execution protocol and later-phase boundaries; it does not assert that a Pilot has run, that any Agent has passed, or that thresholds have been empirically validated.
