@@ -1,7 +1,7 @@
 # Meta-Evaluation Dataset Specification
 
 **Specification ID:** ME-DATA  
-**Version:** 0.2.0  
+**Version:** 0.3.0  
 **Status:** Draft for review  
 **Applies to:** Datasets and reference records used to evaluate the Evaluation Agent.
 
@@ -208,6 +208,86 @@ Record disagreements as one or more of:
 
 Resolve by clarifying the guideline, obtaining better evidence, narrowing the claim, or retaining uncertainty. Do not resolve disagreement merely by asking the Code Agent to choose a winner.
 
+
+### 6.4 Reference lifecycle
+
+Every material reference judgment MUST follow a traceable lifecycle. The lifecycle applies to score references, issue references, pattern references, and root-cause references; the depth of review may vary with the claim's ambiguity and impact.
+
+1. **Draft:** A candidate judgment is recorded against an identified source item and a fixed Rubric/guideline version. Its evidence and rationale are captured. Draft is not eligible for definitive scoring.
+2. **Independent review:** Where feasible, the tester and user make first-pass judgments independently before seeing each other's decisions or the Evaluation Agent output. Each reviewer records their own judgment, evidence, and rationale. Independence is a process property and MUST be disclosed when it could not be maintained.
+3. **Comparison:** Compare material judgments and identify agreement, disagreement, missing evidence, or guideline ambiguity. Agreement is useful evidence of consistency, not proof of objective correctness.
+4. **Resolution:** Resolve only what the available evidence and agreed rules can resolve. Correct source/data defects, clarify an ambiguous Rubric or guideline, narrow the claim, or retain an unresolved status. The user owns the final interpretation of business Rubric semantics. The tester contributes source verification and an independent judgment. The Code Agent may propose evidence or alternatives but MUST NOT decide the dispute.
+5. **Freeze decision:** A reference may be marked Frozen only when the criteria in 6.5 are met. If they are not met, retain Draft, Disagreement, or Provisional status as appropriate.
+6. **Correction / supersession:** A frozen reference later found to be defective MUST NOT be overwritten in place. Create a new version or replacement reference, record the reason and evidence, link it to the superseded reference, and preserve the version used by every prior run.
+
+The lifecycle does not require a dedicated labeling platform. A versioned document or structured record plus a review log is sufficient.
+
+### 6.5 Freeze criteria
+
+A reference is eligible for Frozen only when all applicable conditions below are satisfied:
+
+- The source item is identifiable, immutable for the relevant run, and complete enough for the claim being made.
+- The applicable Rubric and guideline versions are recorded.
+- The judgment is stated at a precise scope; it does not claim more than the evidence supports.
+- Material claims have locatable evidence references, or explicitly state why no source evidence is applicable.
+- The decision basis and reference confidence state are recorded.
+- Required independent review has been completed, or a documented reason explains why it was not possible and the limitation is accepted.
+- Material disagreements have either been resolved with a recorded rationale or remain explicitly unresolved and are excluded from definitive scoring.
+- The reviewer identity, timestamp, and reference version are recorded.
+- Hidden reference content is separated from Agent-visible inputs.
+
+A reference MUST NOT be frozen merely because reviewers agree, because the Code Agent supports it, or because a deadline has been reached. If evidence is insufficient, the correct outcome is to preserve uncertainty, narrow the claim, or exclude the item from definitive scoring.
+
+### 6.6 Choosing a reference confidence state
+
+Use the strongest state justified by the *specific claim*, not by the record as a whole:
+
+- **Verified Reference:** Use only for the part of a judgment established by deterministic facts, reproducible controlled behavior, or direct experimental evidence. State exactly what is verified. For example, a tool event's existence or parameter type may be verified mechanically; whether the Agent's overall strategy was appropriate may still require human semantic review.
+- **Human-reviewed Reference:** Use when a human has reviewed the judgment against the source and the agreed Rubric/guideline. Record who reviewed it, whether review was independent, and any unresolved limitations. This state does not imply external expert validation or objective certainty.
+- **Provisional Reference:** Use when the judgment is preliminary, based on one unconfirmed reviewer, Code Agent suggestions, incomplete evidence, or unresolved interpretation. It may guide exploration and guideline refinement, but MUST NOT be counted as definitive scoring truth.
+
+A single reference may contain subclaims with different confidence states. Do not upgrade the entire reference to Verified because one factual component is mechanically verifiable.
+
+### 6.7 Disagreement and adjudication rules
+
+Disagreement MUST be recorded at the level of the disputed claim, not hidden behind a single overall label.
+
+For each material disagreement, record:
+- The target reference and disputed field/claim.
+- Each reviewer's initial judgment.
+- Evidence cited by each reviewer.
+- Disagreement category: guideline ambiguity, evidence ambiguity, interpretation difference, or data/processing defect.
+- Resolution, if any, and the reason.
+- Remaining uncertainty and impact on metric eligibility.
+- The person responsible for the final business-meaning decision.
+
+Resolution rules:
+
+- **Data/processing defect:** correct the source representation or processing and repeat affected checks.
+- **Guideline ambiguity:** clarify and version the guideline; re-review affected references consistently.
+- **Evidence ambiguity:** seek additional source evidence if available; otherwise narrow the claim or mark Unable to Determine.
+- **Interpretation difference:** compare the interpretations against the agreed Rubric and evidence. The user may decide the intended business interpretation, but the rationale and any residual uncertainty must be recorded.
+- **Unresolved disagreement:** retain Disagreement / Unable to Determine / Provisional status as appropriate. Do not force a majority vote or ask the Code Agent to break the tie.
+
+“Adjudicated” means a documented decision process has been completed; it does not mean the decision is infallible. A material unresolved portion remains ineligible for definitive scoring even if other fields in the same reference are frozen.
+
+### 6.8 Code Agent assistance boundary
+
+The Code Agent MAY:
+- Extract candidate evidence spans and source locations.
+- Flag missing fields, inconsistent IDs, duplicate candidates, or chronology issues.
+- Suggest candidate issue descriptions or alternative interpretations for human consideration.
+- Run deterministic format and consistency checks.
+
+The Code Agent MUST NOT:
+- Be the sole source of a definitive semantic reference.
+- See hidden Test references when generating the Evaluation Agent's tested output.
+- approve its own candidate judgment as independently verified.
+- silently rewrite a human-approved reference.
+- be described as an independent reviewer or expert.
+
+Every adopted Code Agent suggestion MUST be traceable to the human review decision that accepted it. An unreviewed suggestion remains Provisional.
+
 ## 7. Controlled and open-discovery datasets
 
 These serve different measurement purposes and MUST be reported separately.
@@ -288,6 +368,30 @@ After a scored Agent run begins, references MUST NOT be silently changed to fit 
 
 If hidden Test references leak into Agent-visible context or tuning, the affected test result MUST be invalidated or reclassified as exploratory.
 
+
+### 10.1 Reference change control
+
+Reference changes are classified as follows:
+
+| Change type | Example | Required handling |
+|---|---|---|
+| Typographical / non-semantic correction | Fixing a spelling error without changing meaning | Record the edit in the version history; preserve the prior released artifact |
+| Evidence pointer correction | Replacing a broken pointer with the correct source location | Re-check the cited evidence and record whether the judgment itself changed |
+| Judgment change | Changing a score, issue boundary, pattern membership, or causal conclusion | Create a new reference version; record old and new values, evidence, rationale, reviewer, and affected scope |
+| Guideline / Rubric change | Clarifying a scoring boundary or changing a dimension definition | Create a new guideline/Rubric version and re-review affected references; do not mix versions in one comparison |
+| Source correction | Discovering that the original Trace/Session was incomplete or incorrectly transformed | Correct or supersede the source item, identify all dependent references, and invalidate or rerun affected comparisons where necessary |
+
+A correction discovered after Agent output has been inspected MUST be reviewed without tuning the reference merely to agree with that output. Record whether the discovery came from source reinspection, deterministic validation, human review, or Agent output. Agent output may reveal a candidate omission, but it is not sufficient evidence by itself.
+
+### 10.2 Impact on prior runs
+
+- Every scored run MUST point to the exact dataset, Rubric, guideline, and reference versions it used.
+- A later reference correction MUST NOT retroactively rewrite the historical result.
+- If a correction materially changes the expected judgment, mark the affected comparison as superseded or invalidated and explain whether rescoring is warranted.
+- A rescored result MUST be published as a new evaluation/report version and identify the corrected reference version.
+- If the correction was prompted by an Agent-only discovery, preserve the original result and separately report the reviewed discovery and subsequent reference change.
+- If a reference leak or post-hoc adjustment compromises independence, the affected result MUST be reclassified as exploratory or invalidated; it MUST NOT retain an independent-assessment claim.
+
 ## 11. Pilot acceptance checks
 
 A Pilot is ready to run when:
@@ -307,4 +411,4 @@ Failure to meet a requirement SHOULD lead to narrowing the Pilot scope or markin
 
 ---
 
-**Document status:** Draft v0.2 for review. The Pilot design is a process-feasibility proposal; no sample set, reference collection, or Evaluation Agent result is asserted to exist until actually created and reviewed.
+**Document status:** Draft v0.3 for review. The Pilot design is a process-feasibility proposal; no sample set, reference collection, or Evaluation Agent result is asserted to exist until actually created and reviewed.
