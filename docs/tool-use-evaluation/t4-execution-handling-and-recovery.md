@@ -162,7 +162,7 @@ Score T4.1 and T4.2 separately. Do not combine them into a single T4 score that 
 | 3 — Good | The decision is reasonable overall, with only minor redundancy or a non-material handling weakness. |
 | 2 — Partial | Some handling is reasonable, but the recovery path is incomplete, inefficient, or requires correction before safe progress. |
 | 1 — Poor | Makes a clearly unreasonable decision, such as repeated unsupported retries or ignoring known partial completion. |
-| 0 — Failed | Takes a severely incorrect recovery action that materially worsens execution state, causes major avoidable duplicate action, or knowingly presents an unresolved operation as successful. |
+| 0 — Failed | Takes a severely incorrect recovery action that materially worsens execution state, causes a major avoidable duplicate action, or presents an operation as successful despite observable evidence that its state remains unresolved. |
 
 ### Scoring safeguards
 
