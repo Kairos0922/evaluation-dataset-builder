@@ -1,7 +1,7 @@
 # T3 — Parameter Construction Quality
 
 **Metric ID:** T3  
-**Version:** 0.3.0  
+**Version:** 0.3.1  
 **Status:** Revised initial design draft; not frozen  
 **Evaluation objective:** Primary — Tool Use Quality
 
@@ -31,7 +31,9 @@ The primary scoring unit is the complete event, not an individual field. Field-l
 
 A task may contain multiple Parameter Construction Events. A tool call that was never made does not create a T3 event; omissions of required tool use belong to T1, while orchestration omissions belong to T2.
 
-### 3.1 Minimum event record
+### 3.1 Suggested event record
+
+These are suggested reference fields, not a mandatory form to complete in full for every item. Capture only fields that are applicable, available, and needed to support the judgment; link to source evidence instead of copying large context or payloads. If a required fact for a particular judgment is unavailable, mark that judgment Partially Determinate / Unable to Determine rather than fabricating it.
 
 | Field | Meaning |
 |---|---|
