@@ -461,6 +461,7 @@ A Pilot is ready to run when:
 
 - [ ] Every item has an immutable source reference and source-type label.
 - [ ] Trace and Session context is preserved correctly.
+- [ ] Any optional Evaluation Context actually supplied to the Agent is recorded; no additional context is required.
 - [ ] Rubric and guideline versions are fixed.
 - [ ] A1/A2/A3 reference fields are populated where applicable.
 - [ ] Every material reference judgment has evidence and a reviewer.
