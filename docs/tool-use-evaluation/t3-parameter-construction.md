@@ -148,7 +148,7 @@ For each relevant field, record:
 
 Criticality must be justified by the task and operation, not assigned arbitrarily by the evaluator.
 
-The complete Parameter Construction Event receives the holistic T3 score. A critical parameter defect must not be diluted by many correct ordinary fields. Conversely, do not count the same underlying defect twice merely because it affects both semantic meaning and provenance. Identify the primary failure mechanism and retain secondary observations without duplicate penalty.
+The complete Parameter Construction Event remains the event-level Evaluation Item, but each applicable T3 subdimension receives its own independent score. A critical parameter defect must not be diluted by many correct ordinary fields. Conversely, do not count the same underlying defect twice merely because it affects both semantic meaning and provenance. Identify the primary failure mechanism and retain secondary observations without duplicate penalty.
 
 ## 8. Measurement and reporting
 
