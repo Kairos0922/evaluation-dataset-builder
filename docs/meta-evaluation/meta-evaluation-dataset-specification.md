@@ -171,6 +171,22 @@ Minimum fields:
 
 Reference validity and semantic support MUST remain separate. A source pointer may be valid while the evidence does not support the claim. Deterministic checks MAY establish pointer validity; semantic support requires human review unless an explicit deterministic rule fully determines it.
 
+
+### 4.8 Common reference metadata
+
+Every reference object in Sections 4.2–4.7 MUST carry or link to the following metadata, even when a field is stored in a shared Review Record rather than repeated inline:
+
+- `reference_confidence`
+- `review_status`
+- `version`
+- `decision_basis`: deterministic, reproducible_controlled, human_semantic, or mixed
+- `reference_scope`: the exact claim, dimension, item, batch, or causal scope covered
+- `guideline_version` and applicable Rubric version
+- `review_record_ids`, linking reviewer identity, decision, rationale, evidence, and timestamp
+- `supersedes_reference_id` when this version replaces an earlier reference
+
+A field may be stored once in a linked Review Record; the requirement is that it is retrievable and unambiguous, not that it is duplicated across files. This shared metadata contract applies equally to Evaluation, Issue, Pattern, Root Cause, and Individual Evidence Claim references.
+
 ## 5. Reference confidence and review states
 
 Because the current team does not include an external expert panel, reference records MUST describe their actual evidence basis. Use these states:
