@@ -1,7 +1,7 @@
 # Meta-Evaluation Specification
 
 **Specification ID:** ME-SPEC  
-**Version:** 0.4.0  
+**Version:** 0.5.0  
 **Status:** Draft for review  
 **Applies to:** Evaluation Agent  
 **Normative language:** MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY express requirement strength.
@@ -222,7 +222,7 @@ These are not additional core semantic metrics and MUST NOT be averaged indiscri
 - **Robustness:** test sensitivity to irrelevant formatting/noise and responsiveness to controlled changes in material facts.
 - **Output Validity:** schema and required-field checks; treat as an engineering gate, not proof of semantic correctness.
 - **Execution Reliability:** completion, timeout, retry, and tool-failure statistics; report separately from semantic quality.
-- **Critical Errors:** predefine high-impact failures such as fabricated evidence, hidden-reference leakage, or materially unsupported high-impact claims. Report each occurrence and its disposition.
+- **Critical Errors:** define gate-triggering failures before the scored run. At minimum consider confirmed fabricated/materially altered evidence, hidden-reference leakage that compromises the run, materially unsupported high-impact claims, and omission of a predesignated critical issue. Record the evidence, scope, validation basis, and disposition for every candidate event. A confirmed gate-triggering Agent error MUST NOT be offset by strong scores elsewhere.
 - **Calibration:** defer until confidence outputs and sufficient suitable reference data exist.
 - **Evidence grounding:** covered by A3 and C2; do not create a duplicate aggregate metric.
 
@@ -249,7 +249,20 @@ Do not claim broad construct validity from a small Pilot. Record the tested scop
 - Thresholds MUST be calibrated empirically for a declared use case. Do not invent thresholds to make a candidate pass.
 - Use Development data for iteration, Validation data for protocol/threshold selection, and a held-out Test set for independent assessment. A small Pilot is process validation, not statistical proof of generalization.
 
-Release decisions, if used, are Pass, Conditional Pass, Fail, or Inconclusive and MUST be based on prespecified scope and gates. Inconclusive is not Pass.
+Release decisions, if used, are Pass, Conditional Pass, Fail, or Inconclusive and MUST be based on prespecified scope and gates. Apply the following precedence:
+
+1. **Fail:** A gate-triggering Evaluation Agent error is confirmed within the declared evaluation scope. A single confirmed critical event is sufficient; it is not averaged against other metrics. Also Fail when a required capability or operational condition explicitly designated as a release gate is not met.
+2. **Inconclusive:** The measurement cannot support a trustworthy judgment because references are unreliable, the protocol/denominator is invalid, material reviewer disputes remain unresolved, or test integrity is compromised. Hidden-reference leakage invalidates affected samples/runs; if the affected scope cannot be cleanly isolated, the overall result is Inconclusive rather than a semantic Agent Fail. Intentional or systemic leakage caused by the Agent's access behavior may itself be a confirmed Agent failure if that behavior is within the tested system boundary.
+3. **Conditional Pass:** No critical gate has failed and the evidence supports the declared limited scope, but one or more non-critical limitations, metric weaknesses, or unvalidated capabilities remain. State the conditions and excluded scope explicitly.
+4. **Pass:** All predeclared gates and required metric criteria for the declared scope are met, the measurement is valid, and no unresolved critical event remains.
+
+Do not classify an event as a critical Agent error until it has been checked against source evidence and the frozen reference or other predeclared rule. If the event itself cannot be confirmed, retain it as Pending Review or Inconclusive for the affected claim. A critical event discovered only after inspecting Agent output MUST be reviewed against the original source and cannot be accepted solely because the Agent reported it.
+
+A critical omission is gate-triggering only when the omitted issue was designated critical in the frozen reference before the Agent output was inspected. Ordinary missed issues remain part of A2 and its severity reporting; they do not automatically become release-gate failures.
+
+Execution Failure is not a semantic score of zero. Report operational failure separately. It may cause Fail only when completion/reliability was explicitly declared a release gate before the run; otherwise, classify affected semantic measurements as Execution Failure and determine whether the remaining scope is sufficient or Inconclusive.
+
+A release decision applies only to the declared phase, dataset, configuration, and operating conditions. Passing A1–A3 does not establish B1–C2 or solution capability.
 
 ## 10. Required metric report fields
 
@@ -279,4 +292,4 @@ The first Pilot MUST focus on A1–A3. It SHOULD use a small controlled dataset 
 
 ---
 
-**Document status:** Draft v0.4 for review. No Agent has been evaluated or passed by virtue of this specification. Thresholds and measurement validity remain subject to empirical testing.
+**Document status:** Draft v0.5 for review. No Agent has been evaluated or passed by virtue of this specification. Thresholds and measurement validity remain subject to empirical testing.
