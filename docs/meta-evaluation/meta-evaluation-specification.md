@@ -1,7 +1,7 @@
 # Meta-Evaluation Specification
 
 **Specification ID:** ME-SPEC  
-**Version:** 0.6.0  
+**Version:** 0.7.0  
 **Status:** Scope-frozen; empirical validation pending  
 **Applies to:** Evaluation Agent  
 **Normative language:** MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY express requirement strength.
@@ -308,4 +308,4 @@ The first Pilot MUST focus on A1–A3. It SHOULD use a small controlled dataset 
 
 ---
 
-**Document status:** Scope-frozen v0.6. No Agent has been evaluated or passed by virtue of this specification. Thresholds, measurement validity, and practical feasibility remain subject to Pilot validation.
+**Document status:** Scope-frozen v0.7. No Agent has been evaluated or passed by virtue of this specification. Thresholds, measurement validity, and practical feasibility remain subject to Pilot validation.
