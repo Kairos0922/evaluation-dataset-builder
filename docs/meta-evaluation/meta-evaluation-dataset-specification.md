@@ -1,7 +1,7 @@
 # Meta-Evaluation Dataset Specification
 
 **Specification ID:** ME-DATA  
-**Version:** 0.3.0  
+**Version:** 0.4.0  
 **Status:** Draft for review  
 **Applies to:** Datasets and reference records used to evaluate the Evaluation Agent.
 
@@ -432,4 +432,4 @@ Failure to meet a requirement SHOULD lead to narrowing the Pilot scope or markin
 
 ---
 
-**Document status:** Draft v0.3 for review. The Pilot design is a process-feasibility proposal; no sample set, reference collection, or Evaluation Agent result is asserted to exist until actually created and reviewed.
+**Document status:** Draft v0.4 for review. The Pilot design is a process-feasibility proposal; no sample set, reference collection, or Evaluation Agent result is asserted to exist until actually created and reviewed.
