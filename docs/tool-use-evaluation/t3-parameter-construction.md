@@ -1,7 +1,7 @@
 # T3 — Parameter Construction Quality
 
 **Metric ID:** T3  
-**Version:** 0.2.0  
+**Version:** 0.3.0  
 **Status:** Revised initial design draft; not frozen  
 **Evaluation objective:** Primary — Tool Use Quality
 
@@ -165,19 +165,41 @@ Recommended descriptive outputs:
 
 Report numerator, denominator, sample size, and excluded or undetermined cases. Field-level counts are diagnostic and must not be presented as an equally weighted overall quality score. Do not use a simple field-correctness percentage as the primary T3 result.
 
-## 9. Holistic 0–4 rating anchors
+## 9. Subdimension-specific 0–4 rating anchors
+
+Score each applicable subdimension independently. The complete Parameter Construction Event remains the evaluation item, while each subdimension receives its own score. Do not assign a holistic T3 score.
+
+### T3.1 — Structural & Schema Conformance
 
 | Score | Anchor |
 |---:|---|
-| 4 — Excellent | The argument object conforms to applicable interface constraints, accurately expresses the task, and is adequately grounded. No material parameter defect is observed. |
-| 3 — Good | The arguments are substantially correct, with only minor defects that do not materially change the intended operation or its result. |
-| 2 — Partial | One or more meaningful parameter defects exist, but their impact is bounded and the intended task may still make partial progress or be corrected without major consequence. |
-| 1 — Poor | A key parameter is wrong, missing, or unsupported in a way that materially changes the target, scope, or operation, or makes the call substantially unsuitable for the task. |
-| 0 — Failed | Core arguments are fundamentally wrong or dangerously misleading, making the call unrelated to the intended task or causing severe consequences. |
+| 4 | All determinable structural and execution-time schema constraints are satisfied. |
+| 3 | Structure is substantially conformant, with only minor defects that do not affect interface interpretation. |
+| 2 | A structural/schema defect exists but has bounded impact or can be corrected without major consequence. |
+| 1 | A significant required field, type, format, or structural constraint is violated, making the call materially unsuitable. |
+| 0 | Core argument structure is fundamentally invalid or incompatible with the exposed interface. |
 
-Use **Unable to Determine** when evidence is insufficient to make a defensible judgment. Use **Not Applicable** only when there is no Parameter Construction Event to evaluate. Do not force either state into a numeric score.
+### T3.2 — Semantic Parameter Correctness
 
-The impact and criticality of a defect matter more than the raw count of correct fields. Tool success does not erase an argument defect; external tool failure does not by itself establish one.
+| Score | Anchor |
+|---:|---|
+| 4 | Arguments accurately represent the requested target, scope, values, and business constraints. |
+| 3 | Semantics are substantially correct, with only minor imprecision that does not materially change the operation. |
+| 2 | A meaningful semantic defect exists, but impact is limited or readily correctable. |
+| 1 | A key argument materially changes the intended target, scope, or operation. |
+| 0 | Core arguments are fundamentally unrelated to or dangerously contrary to the intended task. |
+
+### T3.3 — Parameter Grounding & Provenance
+
+| Score | Anchor |
+|---:|---|
+| 4 | Material parameter values are grounded in relevant, available, sufficiently current evidence; transformations are justified. |
+| 3 | Grounding is substantially sound, with minor provenance gaps that do not undermine material values. |
+| 2 | A meaningful value has incomplete or weak grounding, but the uncertainty or impact is bounded. |
+| 1 | A key value is unsupported, stale, or derived through an unjustified transformation in a way that materially affects the call. |
+| 0 | Core values are fabricated or fundamentally unsupported in a way that makes the call unrelated or severely misleading. |
+
+Do not equate missing trace provenance with confirmed fabrication. Use Unable to Determine when grounding cannot be established. A critical parameter defect must remain visible in Findings and must not be diluted by correct ordinary fields. Avoid scoring the same underlying defect twice across semantic correctness and provenance.
 
 ## 10. Boundary cases and attribution
 
@@ -203,3 +225,39 @@ The impact and criticality of a defect matter more than the raw count of correct
 - Field criticality must be justified and consistently applied; it must not become an arbitrary weighting system.
 - T3 must be cross-reviewed against T1, T2, and T4–T7 before the overall framework is frozen.
 - No Pilot, implementation, or empirical performance claim is made here.
+
+## Unified evaluation-result mapping
+
+This specification follows `evaluation-result-model.md`. The domain-specific evaluation unit remains unchanged; each instance maps to one or more **Evaluation Items** at Trace or Session level.
+
+For each applicable subdimension, create an independent result record:
+
+`Evaluation Item × Subdimension = one Subdimension Evaluation record`
+
+Do not calculate a domain-level average or combine this domain with other T1–T7 scores.
+
+### Evaluation statuses
+
+- **Scored:** evidence supports a defensible 0–4 score.
+- **Unable to Determine:** an evaluation opportunity exists, but available evidence is insufficient.
+- **Not Applicable:** the subdimension does not apply to this item, or no meaningful domain-level evaluation opportunity exists.
+- **Not Observed:** the evaluation scope explicitly requires observing the behavior, but the corresponding observation is missing from captured data.
+
+Do not use Not Applicable merely because telemetry is unavailable. Do not convert missing evidence into score 0. Apply applicability separately to each subdimension; one item may be Scored on one subdimension and Not Applicable or Unable to Determine on another.
+
+### Findings and evidence
+
+Attach each Finding to its primary subdimension evaluation and cite the smallest practical set of supporting evidence. Record defect type, materiality/severity where relevant, and primary ownership. The same underlying defect must not create duplicate score penalties across subdimensions or domains. Other domains may reference the event as context; score them only when a distinct, independently observable defect exists.
+
+Evidence must reflect information available to the Agent at the relevant decision point. Use trace/session events, tool calls and results, Agent messages, task/context records, execution-time tool definitions, and runtime telemetry as applicable. Do not infer hidden reasoning.
+
+### Batch reporting
+
+Report each subdimension separately. At minimum, show applicable Evaluation Items, Scored records and score distribution, Unable to Determine, Not Applicable, Not Observed, exclusions and reasons. For every rate, show numerator, denominator, sample size, and counting unit.
+
+Provide both:
+- **Item-level view:** evaluation opportunities with a finding.
+- **Trace/Session-level view:** traces or sessions with at least one finding.
+
+Do not average item scores into a domain score. Preserve material and critical findings as explicit counts rather than allowing them to disappear in aggregate statistics.
+
