@@ -1,7 +1,7 @@
 # Meta-Evaluation Execution Specification
 
 **Specification ID:** ME-EXEC  
-**Version:** 0.2.0  
+**Version:** 0.3.0  
 **Status:** Draft for review  
 **Applies to:** Execution and independent validation of Evaluation Agent Meta-Evaluation runs.
 
@@ -100,9 +100,11 @@ Use three validation modes, with explicit boundaries:
 - Keep the validation script/check version.
 
 **B. Human Semantic Review**
+- Apply the risk-based review intensity defined in ME-DATA Section 6.9; do not require two independent reviews for every reference.
 - User and/or tester inspect score judgments, issue correctness, evidence support, pattern meaning, and causal interpretation as applicable.
-- Reviewers compare Agent output with source evidence and frozen references.
+- Reviewers compare Agent output with source evidence and frozen references. High-impact or high-ambiguity judgments require two independent first-pass reviews; ordinary judgments may use one reviewer with risk-based independent sampling.
 - Code Agent suggestions may be considered as leads, but a human must accept, reject, or leave them unresolved with a reason.
+- Record reviewer count, independence, sampling scope, and unresolved limitations. A single completed human review may support a Human-reviewed Reference when ME-DATA Section 6.9 criteria are met.
 - This is human review under current resource constraints; it MUST NOT be labelled external expert validation.
 
 **C. Experimental Validation**
@@ -227,6 +229,7 @@ A Phase 1 run may begin when:
 - [ ] Trace/Session inputs and source provenance are frozen.
 - [ ] Business Rubric and versions are fixed.
 - [ ] Reference judgments have evidence and reviewer identity.
+- [ ] A risk-based review plan is recorded, including which judgments require dual review and which use independent sampling.
 - [ ] Provisional references are excluded from definitive scoring.
 - [ ] Tester/user independent first-pass review has been performed where planned.
 - [ ] Agent-visible package contains no hidden references or reviewer notes.
@@ -244,4 +247,4 @@ The current team has no external expert panel. Reports MUST therefore describe h
 
 ---
 
-**Document status:** Draft v0.2 for review. This document defines an executable protocol; it does not assert that a Pilot has run, that any Agent has passed, or that thresholds have been empirically validated.
+**Document status:** Draft v0.3 for review. This document defines an executable protocol; it does not assert that a Pilot has run, that any Agent has passed, or that thresholds have been empirically validated.
