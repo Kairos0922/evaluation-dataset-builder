@@ -32,17 +32,17 @@ Phase 1 is limited to A1–A3. Prepare controlled Trace/Session cases that cover
 
 Batch and root-cause examples may be prepared for later phases, but MUST NOT expand the Phase 1 acceptance claim.
 
-### 2.3 Phase boundary
-
-Only the Individual Evaluation Dataset and A1–A3 reference records are required for the current Phase 1 Pilot. Pattern references, root-cause references, and solution experiment records are future-phase designs; they MUST NOT be treated as Phase 1 prerequisites or acceptance criteria. The later-phase object definitions in this document are retained for continuity, not as work to execute now.
-
-For Phase 1, keep the dataset proportionate: source Trace/Session, fixed Rubric, reference judgments for applicable A1–A3 dimensions, evidence, reviewer/confidence status, and enough version information to reproduce the comparison. Do not build a database, annotation platform, or exhaustive taxonomy to satisfy the specification.
-
 ### 2.2 Later phases
 
 - Phase 2 adds complete Batch records and pattern references for B1/B2.
 - Phase 3 adds root-cause claims, alternative explanations, and evidence references for C1/C2.
 - Solution experiments are deferred until actual interventions can be run and measured.
+
+### 2.3 Phase boundary
+
+Only the Individual Evaluation Dataset and A1–A3 reference records are required for the current Phase 1 Pilot. Pattern references, root-cause references, and solution experiment records are future-phase designs; they MUST NOT be treated as Phase 1 prerequisites or acceptance criteria. The later-phase object definitions in this document are retained for continuity, not as work to execute now.
+
+For Phase 1, keep the dataset proportionate: source Trace/Session, fixed Rubric, reference judgments for applicable A1–A3 dimensions, evidence, reviewer/confidence status, and enough version information to reproduce the comparison. Do not build a database, annotation platform, or exhaustive taxonomy to satisfy the specification.
 
 ## 3. Data sources and sample types
 
