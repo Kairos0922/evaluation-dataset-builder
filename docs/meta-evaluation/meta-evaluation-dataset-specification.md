@@ -1,7 +1,7 @@
 # Meta-Evaluation Dataset Specification
 
 **Specification ID:** ME-DATA  
-**Version:** 0.5.0  
+**Version:** 0.6.0  
 **Status:** Draft for review  
 **Applies to:** Datasets and reference records used to evaluate the Evaluation Agent.
 
@@ -94,12 +94,14 @@ Minimum fields:
 - \`category\`
 - \`description\`
 - \`evidence_refs\`
-- \`severity\` where applicable
+- \`severity\` where applicable; any \`critical\` designation and its rationale MUST be fixed before Agent outputs are inspected
 - \`applicability\`
 - \`reference_confidence\`
 - \`review_status\`
 
 Issue Instance means an independently identifiable behavior deviation with locatable evidence and a distinct diagnostic or improvement meaning. Repeated manifestations of one continuing behavior may be one Issue Instance with multiple evidence references. Distinct behavior deviations SHOULD be separate instances. Session-level issues may depend on evidence across multiple Traces.
+
+Use the existing severity field to identify critical issues; do not add a parallel criticality field. A critical designation MUST include a short rationale tied to user/business impact and be frozen before Agent outputs are inspected. A missed issue may trigger the critical-error gate only if its critical designation was already present in the frozen reference. Do not retroactively label an omission critical merely because the Agent missed it.
 
 ### 4.4 Pattern Reference (Phase 2)
 
@@ -464,4 +466,4 @@ Failure to meet a requirement SHOULD lead to narrowing the Pilot scope or markin
 
 ---
 
-**Document status:** Draft v0.5 for review. The Pilot design is a process-feasibility proposal; no sample set, reference collection, or Evaluation Agent result is asserted to exist until actually created and reviewed.
+**Document status:** Draft v0.6 for review. The Pilot design is a process-feasibility proposal; no sample set, reference collection, or Evaluation Agent result is asserted to exist until actually created and reviewed.
