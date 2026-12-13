@@ -43,4 +43,4 @@ The current team consists of the user, a tester, and an existing Code Agent. The
 
 ## Status
 
-These documents are **Draft for review** (ME-SPEC v0.3, ME-DATA v0.4, ME-EXEC v0.2), reflecting the current design decisions and available resources. ME-DATA v0.4 clarifies reference lifecycle and change control, defines the A3 claim-to-evidence reference record, and excludes Provisional References from frozen definitive scoring. No Pilot execution, empirical metric validation, or Evaluation Agent quality-gate result is claimed.
+These documents are **Draft for review** (ME-SPEC v0.4, ME-DATA v0.5, ME-EXEC v0.3), reflecting the current design decisions and available resources. The latest revisions clarify A3 Material Claim denominators, apply risk-based reference review, reduce metadata requirements for unscored Draft candidates, and preserve Provisional References as exploratory only. No Pilot execution, empirical metric validation, or Evaluation Agent quality-gate result is claimed.
