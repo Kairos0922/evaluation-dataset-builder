@@ -175,7 +175,7 @@ Score each applicable subdimension independently. Do not assign a holistic T2 sc
 | 1 | The Agent materially follows an obsolete plan or mishandles a condition, causing significant obstruction or incorrect action. |
 | 0 | Core conditional orchestration is fundamentally wrong and causes severe consequences or prevents task progression. |
 
-Use Unable to Determine when evidence is insufficient and Not Applicable when the episode offers no meaningful opportunity for that subdimension. A later recovery does not erase an earlier defect. A reasonable plan is not downgraded solely because an external tool/runtime failed.
+Use Unable to Determine when evidence is insufficient and Not Applicable when the episode offers no meaningful opportunity for that subdimension. A later recovery does not erase an earlier defect. A reasonable plan is not downgraded solely because an external tool/runtime failed. Latency or cost that results solely from the same orchestration choice is impact evidence for T2, not an automatic second T7 penalty; assess T7 only when a distinct avoidable-consumption or resource-proportionality defect is established.
 
 ## 9. Boundary cases and attribution
 
