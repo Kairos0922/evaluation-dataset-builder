@@ -43,4 +43,4 @@ The current team consists of the user, a tester, and an existing Code Agent. The
 
 ## Status
 
-These documents are **Draft v0.2 for review**, reflecting the current design decisions and available resources. They do not claim that a Pilot has been executed, that the metrics have been empirically validated, or that the Evaluation Agent has passed any quality gate.
+These documents are **Draft for review** (ME-SPEC v0.2, ME-DATA v0.3, ME-EXEC v0.2), reflecting the current design decisions and available resources. ME-DATA v0.3 clarifies the reference lifecycle, freeze criteria, confidence states, disagreement handling, and change control. No Pilot execution, empirical metric validation, or Evaluation Agent quality-gate result is claimed.
