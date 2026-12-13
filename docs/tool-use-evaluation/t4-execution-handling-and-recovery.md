@@ -1,7 +1,7 @@
 # T4 — Execution Handling & Recovery Quality
 
 **Status:** Revised initial design; not frozen  
-**Version:** 0.2.0  
+**Version:** 0.3.0  
 **Evaluation objective:** Primary — Tool Use Quality
 
 ## 1. Definition
@@ -204,6 +204,42 @@ These measures are descriptive and diagnostic. They are not to be mechanically a
 - Recovery references may permit multiple valid actions; no single ideal action is required where alternatives are reasonable.
 - Tool failure, task non-completion, and Agent handling quality remain separate concepts.
 
+## Unified evaluation-result mapping
+
+This specification follows `evaluation-result-model.md`. The domain-specific evaluation unit remains unchanged; each instance maps to one or more **Evaluation Items** at Trace or Session level.
+
+For each applicable subdimension, create an independent result record:
+
+`Evaluation Item × Subdimension = one Subdimension Evaluation record`
+
+Do not calculate a domain-level average or combine this domain with other T1–T7 scores.
+
+### Evaluation statuses
+
+- **Scored:** evidence supports a defensible 0–4 score.
+- **Unable to Determine:** an evaluation opportunity exists, but available evidence is insufficient.
+- **Not Applicable:** the subdimension does not apply to this item, or no meaningful domain-level evaluation opportunity exists.
+- **Not Observed:** the evaluation scope explicitly requires observing the behavior, but the corresponding observation is missing from captured data.
+
+Do not use Not Applicable merely because telemetry is unavailable. Do not convert missing evidence into score 0. Apply applicability separately to each subdimension; one item may be Scored on one subdimension and Not Applicable or Unable to Determine on another.
+
+### Findings and evidence
+
+Attach each Finding to its primary subdimension evaluation and cite the smallest practical set of supporting evidence. Record defect type, materiality/severity where relevant, and primary ownership. The same underlying defect must not create duplicate score penalties across subdimensions or domains. Other domains may reference the event as context; score them only when a distinct, independently observable defect exists.
+
+Evidence must reflect information available to the Agent at the relevant decision point. Use trace/session events, tool calls and results, Agent messages, task/context records, execution-time tool definitions, and runtime telemetry as applicable. Do not infer hidden reasoning.
+
+### Batch reporting
+
+Report each subdimension separately. At minimum, show applicable Evaluation Items, Scored records and score distribution, Unable to Determine, Not Applicable, Not Observed, exclusions and reasons. For every rate, show numerator, denominator, sample size, and counting unit.
+
+Provide both:
+- **Item-level view:** evaluation opportunities with a finding.
+- **Trace/Session-level view:** traces or sessions with at least one finding.
+
+Do not average item scores into a domain score. Preserve material and critical findings as explicit counts rather than allowing them to disappear in aggregate statistics.
+
+
 ## 10. Status
 
-This is a revised initial design (v0.2.0), not a frozen specification. It has undergone a design-level boundary and redundancy review only. No empirical Pilot or implementation is claimed.
+This is a revised initial design (v0.3.0), not a frozen specification. It has undergone a design-level boundary and redundancy review only. No empirical Pilot or implementation is claimed.
