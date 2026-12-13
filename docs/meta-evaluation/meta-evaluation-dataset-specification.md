@@ -1,8 +1,8 @@
 # Meta-Evaluation Dataset Specification
 
 **Specification ID:** ME-DATA  
-**Version:** 0.6.0  
-**Status:** Draft for review  
+**Version:** 0.7.0  
+**Status:** Scope-frozen; empirical validation pending  
 **Applies to:** Datasets and reference records used to evaluate the Evaluation Agent.
 
 ---
@@ -31,6 +31,12 @@ These are logical dataset layers, not a requirement to build separate databases 
 Phase 1 is limited to A1–A3. Prepare controlled Trace/Session cases that cover score judgments, issue presence/absence, and evidence traceability/support.
 
 Batch and root-cause examples may be prepared for later phases, but MUST NOT expand the Phase 1 acceptance claim.
+
+### 2.3 Phase boundary
+
+Only the Individual Evaluation Dataset and A1–A3 reference records are required for the current Phase 1 Pilot. Pattern references, root-cause references, and solution experiment records are future-phase designs; they MUST NOT be treated as Phase 1 prerequisites or acceptance criteria. The later-phase object definitions in this document are retained for continuity, not as work to execute now.
+
+For Phase 1, keep the dataset proportionate: source Trace/Session, fixed Rubric, reference judgments for applicable A1–A3 dimensions, evidence, reviewer/confidence status, and enough version information to reproduce the comparison. Do not build a database, annotation platform, or exhaustive taxonomy to satisfy the specification.
 
 ### 2.2 Later phases
 
@@ -466,4 +472,4 @@ Failure to meet a requirement SHOULD lead to narrowing the Pilot scope or markin
 
 ---
 
-**Document status:** Draft v0.6 for review. The Pilot design is a process-feasibility proposal; no sample set, reference collection, or Evaluation Agent result is asserted to exist until actually created and reviewed.
+**Document status:** Scope-frozen v0.7. Phase 1 dataset requirements are limited to A1–A3. The Pilot remains a process-feasibility exercise; no sample set, reference collection, or Evaluation Agent result is asserted to exist until actually created and reviewed.
