@@ -32,7 +32,7 @@ The seven metrics in Section 4 define the long-term capability model. **Only A1â
 
 Later phases remain part of the design map, but their detailed protocols are not prerequisites for completing or reporting Phase 1. A Phase 1 conclusion MUST be limited to A1â€“A3 and the tested data, Rubric, Agent configuration, and operating conditions.
 
-### 2.2 Non-goals
+### 2.3 Non-goals
 
 - Defining universal business evaluation dimensions or Rubrics.
 - Treating the Evaluation Agent's self-assessment as proof of correctness.
