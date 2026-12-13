@@ -1,6 +1,6 @@
 # Evaluation Result Model
 
-**Version:** 0.3.0  
+**Version:** 0.4.0  
 **Status:** Revised initial design; not frozen  
 **Applies to:** T1–T7 Tool Use Quality and separate Task Contribution assessment
 
@@ -22,6 +22,8 @@ It standardizes result organization, status handling, evidence traceability, and
 8. Do not manufacture evaluation items when no meaningful opportunity exists.
 9. Preserve uncertainty and distinguish non-applicability from missing evidence.
 10. Report both item-level and Trace / Session-level batch views.
+11. Establish task-specific evaluation references before assigning scores; do not infer expected behavior from the Agent's observed choice.
+12. Treat domain record fields as guidance, not a mandatory form; capture only information relevant and available for the specific evaluation item.
 
 ## 3. Result hierarchy
 
@@ -182,22 +184,36 @@ A single Evaluation Item may reference multiple Trace / Session events, and a si
 - **Incomplete result used as complete:** Assess T5.2 when the Agent fails to recognize a material adequacy limitation, and T5.3 only if there is a distinct downstream misuse beyond that same mistaken adequacy judgment. Preserve one primary Finding when the two labels describe one continuous error.
 - **Out-of-scope data accessed and disclosed:** Assess T6 for the established permission/authorization boundary violation. Assess T5 only if there is a separate result-interpretation or application defect; merely repeating the same disclosure as a T5 utilization defect would duplicate the T6 violation.
 
+### 5.4 Reference-first evaluation and evidence readiness
+
+Use a reference-first sequence to reduce hindsight bias and prevent the evaluator from inventing expectations to justify an observed action. This is a logical separation within the same evaluation workflow; it does not require a second evaluator.
+
+1. **Establish the task requirements:** identify the user goal, constraints, relevant context, and success conditions from the evidence available for the task.
+2. **Establish the Agent-visible operating conditions:** use the tool descriptions, schemas, permissions, and context that were actually exposed at the relevant decision time, where captured.
+3. **Define acceptable behavior:** identify the relevant capability, constraints, acceptable alternatives, and decision boundaries before judging the Agent's actual choice. Do not require one canonical plan when multiple approaches are valid.
+4. **Record reference confidence:** mark the relevant judgment Determinate, Partially Determinate, or Undetermined. If a material requirement or constraint cannot be established, narrow the judgment or use Unable to Determine.
+5. **Compare observed behavior with the reference:** identify the observable deviation, score the applicable subdimension, and cite evidence. Do not revise the reference merely to make the observed behavior appear correct or incorrect.
+
+This procedure does not require a separate expert-authored gold answer for every Trace. The evaluator may construct a task-specific reference from the task, context, and execution-time tool information. Where a defensible reference cannot be constructed, the correct result is uncertainty, not a forced score.
+
+**Evidence-readiness rule:** a Trace can still be partially evaluated when some artifacts are missing. For example, missing cost telemetry does not prevent an observable redundant-call judgment, and missing execution ground truth does not justify penalizing the Agent for facts it could not know. Record the affected subdimension as Unable to Determine only where the missing artifact is necessary for that particular judgment. Do not treat the entire Trace as unevaluable by default.
+
 ## 6. Separate Task Contribution assessment
 
 Task Contribution is a secondary evaluation objective, not T8 and not part of the T1–T7 score structure.
 
 Record it separately at the Trace / Session level, using a task-specific reference appropriate to the business scenario.
 
-The assessment should capture, as applicable:
+For the current version, Task Contribution is a **descriptive secondary assessment**, not a standardized 0–4 metric. Record, where evidence permits:
 
 - Task outcome / completion status
 - Whether tool use advanced the task
 - The observed contribution of tool results or actions to task progress
 - Limitations and uncertainty in attributing contribution
 
-Do not infer high contribution solely from task success, or zero contribution solely from task failure. Do not use Task Contribution to adjust or excuse Tool Use Quality scores.
+Do not calculate a comparable Task Contribution score or batch ranking until a dedicated rubric is designed. Do not infer high contribution solely from task success, or zero contribution solely from task failure. Do not use Task Contribution to adjust or excuse Tool Use Quality scores.
 
-This model defines the separation and record location; a dedicated Task Contribution rubric remains a separate design task.
+This limitation does not block the primary Tool Use Quality evaluation; it means the secondary contribution objective is not yet a standardized scoring capability.
 
 ## 7. Batch aggregation
 
