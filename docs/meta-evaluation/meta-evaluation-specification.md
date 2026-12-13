@@ -135,6 +135,16 @@ A missing Agent judgment on a required item is not N/A. Failure to find evidence
 
 For every aggregate, report total items, applicable denominator, excluded items, unresolved items, and execution failures.
 
+### 5.5 Evaluation Context and input adequacy
+
+The selected Trace/Session records and user-defined business Rubric are the basic inputs to an Evaluation Agent task. Additional Evaluation Context is OPTIONAL. The business MAY provide relevant context such as Agent runtime/configuration, the execution-time tool environment (including registered tools, descriptions, schemas, permissions, and availability), business rules, or other task-specific information. The absence of additional context MUST NOT, by itself, make an evaluation run or item invalid.
+
+Context adequacy is task- and Rubric-dimension-dependent. It MUST NOT be interpreted as a requirement to supply every possible context source or to maximize input volume. The Evaluation Agent MUST base its conclusions on information actually available to it, distinguish observed facts from inference and unknowns, and avoid treating unavailable information as established fact.
+
+When a particular judgment depends on information that was not provided or cannot be verified, the Agent SHOULD qualify or narrow the conclusion and use an applicable non-numeric status such as Insufficient Evidence or Unable to Determine where the output contract permits. This limitation MUST NOT automatically be scored as an Agent error. However, an unsupported definitive claim made despite the information gap remains assessable under the relevant metric, especially A3.
+
+For Meta-Evaluation, record which optional context was actually exposed to the Evaluation Agent. Do not infer that context was provided merely because it exists elsewhere in the source system. Where references rely on facts unavailable to the Agent, metric matching and interpretation MUST account for that information boundary; the Agent MUST NOT be expected to know hidden facts.
+
 ## 6. Metric measurement protocols
 
 ### A1. Scoring Accuracy
@@ -144,7 +154,7 @@ For every aggregate, report total items, applicable denominator, excluded items,
 - **Unit:** Evaluation Item × Rubric Dimension.
 - **Reference:** source record, Rubric version, reference score, rationale, evidence references, reviewer, and reference confidence state.
 - **Measures:** Exact Agreement, Within-One Agreement where the scale supports it, Mean Absolute Error (MAE), and Quadratic Weighted Kappa (QWK) where assumptions and sample size make it appropriate.
-- **Rules:** compare only the same Rubric version and scale. A malformed or ambiguous Rubric is a precondition problem and may make affected comparisons unassessable. Do not force a score where the Rubric requires N/A or insufficient evidence.
+- **Rules:** compare only the same Rubric version and scale. A malformed or ambiguous Rubric is a precondition problem and may make affected comparisons unassessable. Do not force a score where the Rubric requires N/A or insufficient evidence. Reference judgments and score comparisons MUST respect the information available to the Evaluation Agent; a score MUST NOT be penalized for failing to rely on optional context that was not supplied, where the relevant fact cannot be established from the provided inputs.
 - **Report:** score distribution, error direction, per-dimension results, denominators, and uncertainty. Do not rely on one agreement statistic alone.
 
 ### A2. Issue Detection Quality
@@ -155,7 +165,7 @@ For every aggregate, report total items, applicable denominator, excluded items,
 - **Reference:** Issue ID, Evaluation Item ID, category, behavior description, severity where relevant, evidence references, and adjudication/reference state.
 - **Matching:** a prediction matches when it describes the same material behavior deviation and its evidence points to the same event or behavior. Category compatibility is required. Severity agreement SHOULD be reported separately.
 - **Measures:** Precision, Recall, and F1 on suitable controlled/exhaustive references. Report micro and macro results when class imbalance matters.
-- **Rules:** include normal behavior, legitimate no-tool cases, ambiguous evidence, and multiple simultaneous issues. Do not count a valid novel finding as FP before review. Partial references limit recall claims.
+- **Rules:** include normal behavior, legitimate no-tool cases, ambiguous evidence, and multiple simultaneous issues. Do not count a valid novel finding as FP before review. Partial references limit recall claims. An issue MUST NOT be treated as an expected detectable finding when its existence or relevance depends on optional context that was not provided and cannot be established from the Agent-visible inputs. Do not penalize the Agent for not identifying such an issue; assess whether it appropriately qualifies the uncertainty.
 - **Failure examples:** missed material issue, unsupported issue, duplicate issue inflation, or treating an uncertain case as definitively normal/abnormal without basis.
 
 ### A3. Evidence Quality
@@ -170,7 +180,7 @@ A3 MUST report two separate sub-measures:
 - **Unit:** Material Claim × Evidence Assessment. A Material Claim is an individual-evaluation claim that could materially affect a score, issue finding, or user decision and therefore requires evidential support under the output contract.
 - **Reference:** immutable source record and claim-to-evidence judgment.
 - **Denominators:** Evidence Reference Validity is assessed over all evidence references actually supplied. Evidence Support Quality is assessed over all Material Claims that require support, including claims for which the Agent supplied no evidence. A missing required reference MUST NOT disappear from the denominator.
-- **Rules:** a valid pointer does not prove semantic support. Check chronology, context, source identity, relevant surrounding events, and material contradictory evidence. Do not penalize the same evidence defect twice as separate A3 sub-measures in an aggregate. Do not create separate claim records for every incidental sentence; scope the assessment to Material Claims.
+- **Rules:** a valid pointer does not prove semantic support. Check chronology, context, source identity, relevant surrounding events, and material contradictory evidence. Evidence MAY refer to Trace/Session records and to optional context actually supplied to the Evaluation Agent. Do not expect the Agent to cite or rely on context it did not receive. Do not penalize the same evidence defect twice as separate A3 sub-measures in an aggregate. Do not create separate claim records for every incidental sentence; scope the assessment to Material Claims.
 - **Critical errors:** fabricated evidence, materially altered quotations, wrong-item attribution, or evidence that materially contradicts the claim.
 
 A3 concerns evidence for an individual business evaluation. C2 concerns evidence for a causal root-cause claim; the two MUST remain distinct.
