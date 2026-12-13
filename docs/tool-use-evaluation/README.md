@@ -83,7 +83,7 @@ The same surface symptom can have different causes. For example, a repeated call
 |---|---|
 | T1 — Tool Need & Selection Quality | Unified result-model alignment (v0.3.0); not frozen |
 | T2 — Tool Planning & Orchestration Quality | Unified result-model alignment; independent subdimension anchors with T11 boundary clarification (v0.3.1); not frozen |
-| T3 — Parameter Construction Quality | Unified result-model alignment; independent subdimension anchors with T11 boundary clarification (v0.3.1); not frozen |
+| T3 — Parameter Construction Quality | Unified result-model alignment; independent subdimension anchors (v0.3.0); not frozen |
 | T4 — Execution Handling & Recovery Quality | Unified result-model alignment (v0.3.0); not frozen |
 | T5 — Result Interpretation & Utilization Quality | Unified result-model alignment (v0.3.0); not frozen |
 | T6 — Safety & Side-effect Control Quality | Unified result-model alignment (v0.3.0); not frozen |
