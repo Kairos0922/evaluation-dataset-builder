@@ -1,8 +1,8 @@
 # Meta-Evaluation Specification
 
 **Specification ID:** ME-SPEC  
-**Version:** 0.5.0  
-**Status:** Draft for review  
+**Version:** 0.6.0  
+**Status:** Scope-frozen; empirical validation pending  
 **Applies to:** Evaluation Agent  
 **Normative language:** MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY express requirement strength.
 
@@ -25,6 +25,12 @@ The Meta-Evaluation question is: are the Evaluation Agent's scores, issue findin
 - Root-cause identification and evidence support.
 - Solution assessment as a later extension, when real implementation experiments are available.
 - Cross-cutting reliability, critical-error, and measurement-validity checks.
+
+### 2.2 Current phase boundary
+
+The seven metrics in Section 4 define the long-term capability model. **Only A1–A3 are in the current Phase 1 scope.** Phase 1 assesses individual Trace/Session evaluation; it does not validate batch diagnosis (B1–B2), root-cause analysis (C1–C2), or solution assessment.
+
+Later phases remain part of the design map, but their detailed protocols are not prerequisites for completing or reporting Phase 1. A Phase 1 conclusion MUST be limited to A1–A3 and the tested data, Rubric, Agent configuration, and operating conditions.
 
 ### 2.2 Non-goals
 
@@ -292,4 +298,4 @@ The first Pilot MUST focus on A1–A3. It SHOULD use a small controlled dataset 
 
 ---
 
-**Document status:** Draft v0.5 for review. No Agent has been evaluated or passed by virtue of this specification. Thresholds and measurement validity remain subject to empirical testing.
+**Document status:** Scope-frozen v0.6. No Agent has been evaluated or passed by virtue of this specification. Thresholds, measurement validity, and practical feasibility remain subject to Pilot validation.
