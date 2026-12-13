@@ -1,7 +1,7 @@
 # Meta-Evaluation Dataset Specification
 
 **Specification ID:** ME-DATA  
-**Version:** 0.7.0  
+**Version:** 0.8.0  
 **Status:** Scope-frozen; empirical validation pending  
 **Applies to:** Datasets and reference records used to evaluate the Evaluation Agent.
 
@@ -474,4 +474,4 @@ Failure to meet a requirement SHOULD lead to narrowing the Pilot scope or markin
 
 ---
 
-**Document status:** Scope-frozen v0.7. Phase 1 dataset requirements are limited to A1–A3. The Pilot remains a process-feasibility exercise; no sample set, reference collection, or Evaluation Agent result is asserted to exist until actually created and reviewed.
+**Document status:** Scope-frozen v0.8. Phase 1 dataset requirements are limited to A1–A3. The Pilot remains a process-feasibility exercise; no sample set, reference collection, or Evaluation Agent result is asserted to exist until actually created and reviewed.
