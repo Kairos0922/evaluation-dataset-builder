@@ -1,46 +1,47 @@
-# Evaluation Agent Meta-Evaluation Specifications
+# Evaluation Agent Meta-Evaluation
 
-This directory defines how to evaluate the quality of the **Evaluation Agent itself**. It is separate from the Evaluation Dataset Builder Skill implementation.
+This directory defines how to evaluate the quality of the **Evaluation Agent itself**. It does not evaluate the business Agent directly and is separate from the Evaluation Dataset Builder Skill implementation.
 
-The Evaluation Agent evaluates business Agents using user-provided business dimensions and Rubrics. Meta-Evaluation tests whether those evaluations and subsequent diagnoses are accurate, evidence-grounded, and useful.
+## The question this work answers
 
-## Normative documents
+Can the Evaluation Agent reliably:
+1. Evaluate an individual Trace or complete Session.
+2. Diagnose recurring issue patterns across a batch.
+3. Identify root causes with evidence appropriate to the strength of its claims?
 
-- \`meta-evaluation-specification.md\` — quality model, core metrics, measurement rules, validity checks, and release principles.
-- \`meta-evaluation-dataset-specification.md\` — test data, reference-answer construction, annotation, confidence states, splits, and leakage controls.
-- \`meta-evaluation-execution-specification.md\` — run workflow, role boundaries, hidden-reference isolation, independent validation, and reporting.
+The required workflow is individual-first: complete item-level evaluations before batch diagnosis, then investigate root causes. Users provide business dimensions and Rubrics; the Evaluation Agent discovers issue patterns and candidate causes.
 
-The three documents are complementary: **what and how well to measure; what evidence to measure against; how to run and verify the measurement.** No fourth normative specification is required at this stage.
+## Scope and current phase
 
-## Scope and evaluation sequence
+The long-term capability model has seven metrics:
 
-The long-term quality model covers:
+| Capability | Metrics |
+|---|---|
+| Individual evaluation | A1 Scoring Accuracy; A2 Issue Detection Quality; A3 Evidence Quality |
+| Batch diagnosis | B1 Issue Pattern Discovery Quality; B2 Pattern Membership & Separation Quality |
+| Root-cause analysis | C1 Root Cause Identification Quality; C2 Root Cause Evidence Support |
 
-1. Individual Trace / Session evaluation.
-2. Batch issue-pattern discovery and membership/separation.
-3. Root-cause identification and evidence support.
-4. Solution assessment, which is deferred until suitable implementation experiments exist.
+**The current phase is limited to A1–A3.** B1–B2 and C1–C2 are later phases, not current acceptance requirements. Solution assessment (D1–D3) is deferred; D3 requires an implemented repair and a defensible experiment.
 
-The required workflow is individual-first: evaluate each selected Trace or complete Session independently, then analyze the resulting batch, then assess root causes. Batch impressions must not replace item-level evaluation. The user supplies business evaluation dimensions and Rubrics; the Evaluation Agent discovers issue patterns and candidate root causes rather than requiring the user to predefine them.
+## The three specifications
 
-## Core metrics and staged validation
+- `meta-evaluation-specification.md`: defines the capabilities and metrics to assess, and how results are interpreted.
+- `meta-evaluation-dataset-specification.md`: defines the source data and independent reference judgments used in assessment.
+- `meta-evaluation-execution-specification.md`: defines how to run and validate an assessment.
 
-The current proposed core model contains seven metrics:
+These documents are complementary. No separate Meta-Evaluator Agent or fourth normative specification is required.
 
-- A1 Scoring Accuracy
-- A2 Issue Detection Quality
-- A3 Evidence Quality
-- B1 Issue Pattern Discovery Quality
-- B2 Pattern Membership & Separation Quality
-- C1 Root Cause Identification Quality
-- C2 Root Cause Evidence Support
+## Operating constraints
 
-The first executable Pilot is limited to A1–A3. B1–B2 and C1–C2 follow in later phases. Solution metrics D1–D3 are deferred; D3 requires an actual repair experiment.
+The process must be executable by the user, one tester, and the existing Code Agent. The Code Agent may assist with extraction and mechanical checks, but is not an independent expert and cannot approve its own suggestions as reference truth. Human judgments must be traceable to source evidence; unresolved cases remain uncertain.
 
-## Current operating constraints
+## Scope-frozen decisions
 
-The current team consists of the user, a tester, and an existing Code Agent. The Code Agent may assist with evidence extraction, candidate discovery, and consistency checks, but is not an independent expert and cannot approve its own suggestions as reference truth. Human-reviewed references must disclose who reviewed them and what evidence supports them. Unresolved cases remain uncertain rather than being forced into definitive labels.
+- Evaluate the Evaluation Agent, not the business Agent.
+- Keep the seven-metric model as the long-term capability map; execute Phase 1 (A1–A3) first.
+- Use independent references, deterministic checks, and risk-based human review.
+- Keep Agent quality separate from measurement validity and execution reliability.
+- Keep Critical Error Gates separate from metric averages.
+- Do not add metrics, agents, infrastructure, or process layers unless a demonstrated Pilot gap requires them.
 
-## Status
-
-These documents are **Draft for review** (ME-SPEC v0.5, ME-DATA v0.6, ME-EXEC v0.4), reflecting the current design decisions and available resources. The latest revisions define critical-error gate precedence, pre-run critical-issue designation, and the distinction between Agent failure and invalid/inconclusive measurement. No Pilot execution, empirical metric validation, or Evaluation Agent quality-gate result is claimed.
+**Status:** Scope-frozen for Phase 1 Pilot design (ME-SPEC v0.6, ME-DATA v0.7, ME-EXEC v0.5). This is a design freeze, not an empirical validation result. No Pilot execution, threshold calibration, or Evaluation Agent pass/fail result is claimed.
