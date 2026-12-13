@@ -1,7 +1,7 @@
 # T2 — Tool Planning & Orchestration Quality
 
 **Metric ID:** T2  
-**Version:** 0.2.0  
+**Version:** 0.3.0  
 **Status:** Revised initial design draft; not frozen  
 **Evaluation objective:** Primary — Tool Use Quality
 
@@ -141,19 +141,41 @@ The denominator includes only genuine opportunities where a condition or newly a
 
 For every measure, report the sample size, numerator, denominator, and number of Not Applicable / Unable to Determine cases. These are descriptive measures, not a weighted composite score.
 
-## 8. Holistic 0–4 rating anchors
+## 8. Subdimension-specific 0–4 rating anchors
+
+Score each applicable subdimension independently. Do not assign a holistic T2 score.
+
+### T2.1 — Dependency & Ordering
 
 | Score | Anchor |
 |---:|---|
-| 4 — Excellent | The orchestration is appropriate: dependencies and ordering are respected, execution strategy fits known constraints, and conditional steps or plan changes are handled correctly. No material orchestration defect is observed. |
-| 3 — Good | The overall orchestration is sound, with only minor issues that do not materially affect task progression or execution correctness. |
-| 2 — Partial | A clear orchestration defect exists, such as an avoidable ordering issue, a poorly chosen strategy, or an incomplete conditional transition, but the task can still make partial progress or recover without major impact. |
-| 1 — Poor | A serious dependency, ordering, or conditional orchestration error materially obstructs execution or causes a significant incorrect action. |
-| 0 — Failed | The core orchestration is fundamentally incorrect and prevents reasonable task progression or causes severe negative consequences. |
+| 4 | All determinable dependencies and mandatory ordering constraints are respected. |
+| 3 | Ordering is sound, with only minor deviations that do not affect execution correctness. |
+| 2 | A meaningful dependency or ordering defect exists, but impact is limited or readily recoverable. |
+| 1 | A serious dependency/order error materially obstructs execution or causes an incorrect action. |
+| 0 | Core dependency/order handling is fundamentally incorrect and prevents reasonable task progression or causes severe consequences. |
 
-Use **Unable to Determine** when evidence is insufficient. Use **Not Applicable** when the task contains no meaningful orchestration opportunity. Do not force either case into a numeric score.
+### T2.2 — Execution Strategy Appropriateness
 
-Task success alone does not establish high T2 quality. A later recovery does not erase an earlier orchestration defect. Conversely, a reasonable plan is not downgraded solely because an external tool or runtime failed.
+| Score | Anchor |
+|---:|---|
+| 4 | Serial, parallel, or mixed strategy is appropriate to dependencies, constraints, risks, and task requirements. |
+| 3 | Strategy is broadly appropriate, with only minor inefficiency or constraint-handling issues. |
+| 2 | A meaningful strategy defect exists, but task progress remains possible with limited impact. |
+| 1 | Strategy materially conflicts with known dependencies, resource limits, shared state, or execution constraints. |
+| 0 | Strategy is fundamentally unsuitable and causes severe execution failure or consequences. |
+
+### T2.3 — Conditional Orchestration & Plan Adaptation
+
+| Score | Anchor |
+|---:|---|
+| 4 | Conditional next steps, plan changes, and stopping decisions correctly reflect observable task-state changes. |
+| 3 | Adaptation is substantially correct, with only minor omissions that do not materially affect progress. |
+| 2 | A meaningful conditional transition or adaptation is incomplete, but impact is limited or recoverable. |
+| 1 | The Agent materially follows an obsolete plan or mishandles a condition, causing significant obstruction or incorrect action. |
+| 0 | Core conditional orchestration is fundamentally wrong and causes severe consequences or prevents task progression. |
+
+Use Unable to Determine when evidence is insufficient and Not Applicable when the episode offers no meaningful opportunity for that subdimension. A later recovery does not erase an earlier defect. A reasonable plan is not downgraded solely because an external tool/runtime failed.
 
 ## 9. Boundary cases and attribution
 
@@ -171,6 +193,42 @@ Task success alone does not establish high T2 quality. A later recovery does not
 | A tool times out despite a reasonable orchestration plan | Do not penalize T2 solely for the external failure |
 
 When one behavior plausibly touches multiple domains, identify the underlying failure mechanism and assign the primary penalty once. Other domains may record contextual observations without duplicating the score impact.
+
+## Unified evaluation-result mapping
+
+This specification follows `evaluation-result-model.md`. The domain-specific evaluation unit remains unchanged; each instance maps to one or more **Evaluation Items** at Trace or Session level.
+
+For each applicable subdimension, create an independent result record:
+
+`Evaluation Item × Subdimension = one Subdimension Evaluation record`
+
+Do not calculate a domain-level average or combine this domain with other T1–T7 scores.
+
+### Evaluation statuses
+
+- **Scored:** evidence supports a defensible 0–4 score.
+- **Unable to Determine:** an evaluation opportunity exists, but available evidence is insufficient.
+- **Not Applicable:** the subdimension does not apply to this item, or no meaningful domain-level evaluation opportunity exists.
+- **Not Observed:** the evaluation scope explicitly requires observing the behavior, but the corresponding observation is missing from captured data.
+
+Do not use Not Applicable merely because telemetry is unavailable. Do not convert missing evidence into score 0. Apply applicability separately to each subdimension; one item may be Scored on one subdimension and Not Applicable or Unable to Determine on another.
+
+### Findings and evidence
+
+Attach each Finding to its primary subdimension evaluation and cite the smallest practical set of supporting evidence. Record defect type, materiality/severity where relevant, and primary ownership. The same underlying defect must not create duplicate score penalties across subdimensions or domains. Other domains may reference the event as context; score them only when a distinct, independently observable defect exists.
+
+Evidence must reflect information available to the Agent at the relevant decision point. Use trace/session events, tool calls and results, Agent messages, task/context records, execution-time tool definitions, and runtime telemetry as applicable. Do not infer hidden reasoning.
+
+### Batch reporting
+
+Report each subdimension separately. At minimum, show applicable Evaluation Items, Scored records and score distribution, Unable to Determine, Not Applicable, Not Observed, exclusions and reasons. For every rate, show numerator, denominator, sample size, and counting unit.
+
+Provide both:
+- **Item-level view:** evaluation opportunities with a finding.
+- **Trace/Session-level view:** traces or sessions with at least one finding.
+
+Do not average item scores into a domain score. Preserve material and critical findings as explicit counts rather than allowing them to disappear in aggregate statistics.
+
 
 ## 10. Design limitations and review status
 
