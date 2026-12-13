@@ -31,7 +31,9 @@ A **Tool Orchestration Episode** is a bounded part of a task in which two or mor
 
 A task may contain multiple episodes. A simple task with one independent tool call and no meaningful orchestration decision may be marked **Not Applicable** for T2. Do not manufacture an episode solely to force a score.
 
-### 3.1 Minimum episode record
+### 3.1 Suggested episode record
+
+These are suggested reference fields, not a mandatory form to complete in full for every item. Capture only fields that are applicable, available, and needed to support the judgment; link to source evidence instead of copying large context or payloads. If a required fact for a particular judgment is unavailable, mark that judgment Partially Determinate / Unable to Determine rather than fabricating it.
 
 | Field | Meaning |
 |---|---|
