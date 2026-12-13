@@ -69,13 +69,15 @@ Minimum fields:
 - \`source_type\`: real, controlled_constructed, contrast, or counterfactual
 - \`source_version\` or immutable source reference
 - \`raw_record_ref\`
-- \`context_refs\` where required
+- \`context_refs\` (OPTIONAL; may be empty or omitted when no additional context is supplied)
 - \`anonymization_status\`
 - \`split\`: development, validation, or test
 - \`coverage_tags\`
 - \`notes\`
 
 A Session MUST preserve chronology, turn relationships, and relevant cross-Trace context. It MUST NOT be flattened into an unordered set of Trace labels.
+
+Additional Evaluation Context is OPTIONAL and is not a prerequisite for an Evaluation Item. When context is supplied, each referenced context asset SHOULD identify, as applicable, its type, source, version or execution-time timestamp, and whether it was actually exposed to the Evaluation Agent. Typical optional context includes Agent runtime/configuration, the execution-time tool environment, business rules, and task-specific information. These are examples, not a mandatory checklist. A context asset's existence in an external system MUST NOT be treated as proof that it was supplied to the Agent. An item with no additional context remains valid; adequacy is judged against the specific evaluation claim and the information available to the Agent.
 
 ### 4.2 Evaluation Reference
 
