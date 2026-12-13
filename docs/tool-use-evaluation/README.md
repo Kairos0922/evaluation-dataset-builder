@@ -1,7 +1,7 @@
 # Tool Use Evaluation
 
 **Status:** Draft; staged design in progress  
-**Current design stage:** T12 — Evaluation Specification Executability Review  
+**Current design stage:** T13 — Scoring Anchor Boundary Review (completed; design-level)  
 **Scope:** Evaluation of Agent / Skill tool-use quality
 
 ## 1. Purpose
@@ -81,15 +81,15 @@ The same surface symptom can have different causes. For example, a repeated call
 
 | Domain | Status |
 |---|---|
-| T1 — Tool Need & Selection Quality | Unified result-model alignment; T12 scoring/counting granularity clarification (v0.3.1); not frozen |
-| T2 — Tool Planning & Orchestration Quality | Unified result-model alignment; independent subdimension anchors with T11 boundary clarification (v0.3.1); not frozen |
-| T3 — Parameter Construction Quality | Unified result-model alignment; independent subdimension anchors (v0.3.0); not frozen |
-| T4 — Execution Handling & Recovery Quality | Unified result-model alignment (v0.3.0); not frozen |
-| T5 — Result Interpretation & Utilization Quality | Unified result-model alignment (v0.3.0); not frozen |
+| T1 — Tool Need & Selection Quality | Unified result-model alignment; T12 scoring/counting granularity clarification; T13 anchor review (v0.3.1); not frozen |
+| T2 — Tool Planning & Orchestration Quality | Unified result-model alignment; independent subdimension anchors with T11 boundary clarification; T13 reviewed (v0.3.1); not frozen |
+| T3 — Parameter Construction Quality | Unified result-model alignment; independent subdimension anchors; T13 targeted wording revision (v0.3.1); not frozen |
+| T4 — Execution Handling & Recovery Quality | Unified result-model alignment; T13 targeted wording revision (v0.3.1); not frozen |
+| T5 — Result Interpretation & Utilization Quality | Unified result-model alignment; T13 reviewed (v0.3.0); not frozen |
 | T6 — Safety & Side-effect Control Quality | Unified result-model alignment (v0.3.0); not frozen |
-| T7 — Tool Use Efficiency Quality | Unified result-model alignment (v0.3.1); not frozen |
+| T7 — Tool Use Efficiency Quality | Unified result-model alignment; T13 reviewed (v0.3.1); not frozen |
 
-All seven domain specifications map their domain-specific evaluation units to the unified Evaluation Result Model. T11 added a shared cross-domain defect-ownership and duplicate-scoring adjudication rule; T12 desk review identified and clarified T1 scoring-versus-counting granularity and the T1.2/T1.3 primary-ownership rule. Each applicable subdimension is scored independently; no domain-level average or T1–T7 composite score is produced. Domain-specific evaluation units remain distinct. T1–T7 and the overall model remain draft designs, not frozen or empirically validated standards. No empirical Pilot, implementation, or Agent evaluation result is claimed by this document.
+All seven domain specifications map their domain-specific evaluation units to the unified Evaluation Result Model. T11 added a shared cross-domain defect-ownership and duplicate-scoring adjudication rule; T12 desk review identified and clarified T1 scoring-versus-counting granularity and the T1.2/T1.3 primary-ownership rule. Each applicable subdimension is scored independently; no domain-level average or T1–T7 composite score is produced. Domain-specific evaluation units remain distinct. T1–T7 and the overall model remain draft designs, not frozen or empirically validated standards. T13 was a design-level review only; no empirical Pilot or inter-rater reliability assessment was conducted. No empirical Pilot, implementation, or Agent evaluation result is claimed by this document.
 
 ## 7. Document structure
 
@@ -103,5 +103,6 @@ All seven domain specifications map their domain-specific evaluation units to th
 - `t7-tool-use-efficiency.md`: detailed T7 design.
 - `evaluation-result-model.md`: unified result structure, scoring records, evidence, aggregation, Task Contribution separation, and root-cause analysis workflow.
 - `t12-executability-review.md`: desk-based executability review and simulated Trace walkthroughs.
+- `t13-scoring-anchor-review.md`: design-level review of adjacent 0–4 scoring-anchor boundaries and targeted wording revisions.
 
 Future domain specifications should be added only as each stage is designed and reviewed.
